@@ -875,3 +875,26 @@ Dokumentasi resmi TikTok menyatakan nama organisasi ditampilkan kepada pengguna 
 Jika Clipkeo saat ini hanya nama produk/proyek dan belum ada entitas bisnis terdaftar, jangan membuat organisasi dulu. Dokumentasi Register Your App menyatakan organisasi direkomendasikan tetapi tidak wajib dan app dapat didaftarkan di bawah akun developer individual. Evaluasi jalur individual terlebih dahulu, lalu ikuti persyaratan review produk/API yang berlaku.
 
 Referensi resmi: https://developers.tiktok.com/docs/en/preparation-stage ; https://developers.tiktok.com/docs/en/working-with-organizations ; https://developers.tiktok.com/docs/en/getting-started-create-an-app .
+
+
+### G. Konfirmasi badan usaha pemilik Clipkeo — 2026-11-29
+
+Pemilik proyek mengonfirmasi bahwa Clipkeo berada di bawah badan usaha terdaftar bernama **PT. Clipkeo Global Media**.
+
+Keputusan onboarding TikTok:
+- Nama organisasi yang akan digunakan: **PT. Clipkeo Global Media**, dengan ejaan/punctuation yang sama persis seperti nama badan usaha pada dokumen legal resmi (akta/AHU dan NIB). Jika penulisan resmi berbeda dari teks yang dikonfirmasi di chat, ikuti dokumen legal.
+- Nama aplikasi/brand tetap **Clipkeo**.
+- App owner pada TikTok Developer Portal harus organisasi PT. Clipkeo Global Media, bukan akun developer personal, karena perusahaan adalah pemilik platform. TikTok merekomendasikan organisasi untuk aplikasi yang dimiliki/dikelola tim; app dapat dipilih atas nama organisasi saat registrasi.
+- Gunakan alamat email perusahaan yang dikelola dan dapat dipulihkan oleh perusahaan untuk akun developer, bila tersedia. Jangan berbagi password akun developer; undang anggota sebagai Admin/Member sesuai kebutuhan.
+
+Sumber resmi: https://developers.tiktok.com/docs/en/getting-started-create-an-app ; https://developers.tiktok.com/docs/en/working-with-organizations . TikTok menyatakan nama organisasi mewakili nama lengkap entitas bisnis dan ditampilkan kepada pengguna; pada panduan organisasi terkait, nama tidak dapat diubah setelah dibuat. Pastikan nama tepat sebelum menekan Create.
+
+Persiapan data perusahaan:
+1. Nama legal lengkap sesuai dokumen.
+2. Email resmi perusahaan untuk pengelolaan akun developer.
+3. Alamat dan negara registrasi perusahaan (Indonesia).
+4. Dokumen legal perusahaan yang tersedia (mis. akta/AHU dan NIB) untuk kebutuhan verifikasi jika diminta.
+5. Identitas serta bukti kewenangan perwakilan perusahaan bila proses business verification diminta.
+6. Website resmi HTTPS dan halaman Privacy Policy serta Terms of Service yang dapat diakses publik.
+
+Status: nama badan usaha sudah dikonfirmasi oleh pemilik. Akun TikTok for Developers, organisasi, aplikasi, dan approval produk/scope masih belum dibuat/diperoleh.
