@@ -760,11 +760,69 @@ Pengamatan pengguna terhadap platform sejenis seperti TryBuzzer dan TernakKlip m
 - [x] Pengguna menyetujui arah produk Connected Social Accounts & Automated Submission Validation.
 - [x] Platform sasaran awal ditetapkan sebagai TikTok, Instagram, dan YouTube.
 - [x] TikTok disepakati sebagai kandidat pilot pertama, dengan syarat kelayakan API resmi.
-- [ ] Audit implementasi linked social account yang sudah ada; bedakan verifikasi manual dari OAuth/API connection.
-- [ ] Buat provider/API capability matrix berdasarkan dokumentasi resmi dan akses developer yang tersedia.
+- [x] Audit awal implementasi linked social account existing; halaman saat ini menambah username manual, bukan OAuth/API connection. Detail audit di bagian 17.
+- [x] Buat provider/API capability matrix awal dari dokumentasi resmi TikTok, Meta, dan Google. Persetujuan aplikasi dan uji akses developer tetap belum dilakukan.
 - [ ] Buat proof-of-concept OAuth satu platform tanpa mengubah alur submission produksi.
 - [ ] Tetapkan schema dan endpoint setelah hasil audit; pertahankan fallback submission manual.
 - [ ] Implementasikan pilot, automated tests, dan uji end-to-end pada perangkat Android Clipper.
 - [ ] Perbarui roadmap dan handoff pada setiap keputusan API, approval provider, perubahan schema, dan hasil test.
 
 **Status keseluruhan:** disetujui sebagai arah pengembangan dan masuk backlog Tahap 5. Belum ada implementasi social OAuth/API yang dibuat dalam pembaruan dokumentasi ini.
+
+---
+
+## 17. Hasil Audit Awal dan Kelayakan API Platform — 2026-11-28
+
+### A. Temuan kode existing pada branch fix/security-authentication
+Audit dilakukan terhadap source branch yang menjadi acuan; ini adalah pembacaan kode, bukan hasil pengujian runtime.
+
+- Model App\Models\LinkedAccount dan relasi User::linkedAccounts() sudah tersedia.
+- Tabel linked_accounts dibuat di migration monolitik 2026_01_12_094226_create_clipsquad_full_schema.php. Kolom yang tersedia saat ini: user_id, provider_name, username, provider_id nullable, profile_url nullable, verified_at nullable, dan timestamps.
+- LinkedAccountController::store() saat ini menerima provider_name dan username dari form website, memeriksa benturan username, lalu menyimpan akun. Controller secara eksplisit belum mengisi provider_id dan verified_at; ini belum merupakan verifikasi kepemilikan oleh provider.
+- Website memiliki route index/store/delete untuk linked accounts. Flutter hanya memanggil GET /my-social-accounts untuk menampilkan akun yang telah didaftarkan; belum terlihat endpoint Flutter untuk memulai OAuth, menambah akun, atau memutuskan koneksi.
+- SubmissionFormScreen masih mengirim linked_account_id, video_link, current_views, caption_content, dan analytics_file secara manual.
+- Endpoint Android POST /api/campaigns/{id}/submit berada sebagai closure di routes/api.php. Kode tersebut memeriksa bahwa linked account milik user yang login, mengekstrak ID video, mencocokkan platform campaign, dan memeriksa duplikasi video ID. Pemeriksaan itu belum membuktikan kepemilikan video melalui API media sosial.
+- Jalur submission website memakai SubmissionController::store() melalui route web. Jalur API Android dan jalur web perlu disatukan pada service/domain validation yang sama sebelum aturan otomatis ditambahkan, agar hasil validasi tidak berbeda antarplatform.
+- laravel/socialite dan google/apiclient sudah menjadi dependency. Route Socialite yang ditemukan pada audit awal adalah untuk Google sign-in aplikasi, bukan bukti integrasi OAuth akun TikTok/Instagram/YouTube. Jangan menggunakan callback Google login untuk proses linking akun sosial.
+
+### B. Matriks kelayakan awal berdasarkan dokumentasi resmi
+1. **TikTok — kandidat pilot pertama**
+   - TikTok Login Kit memakai OAuth 2.0. TikTok Display API memerlukan akses/approval untuk Login Kit dan TikTok API serta scope user.info.basic dan video.list.
+   - /v2/video/list/ dapat menampilkan video publik terbaru dari akun yang telah memberi izin.
+   - /v2/video/query/ dapat memeriksa apakah video ID yang dikirim memang milik akun TikTok yang mengotorisasi aplikasi.
+   - Video Object mendokumentasikan field view_count, like_count, comment_count, share_count, create_time, dan share_url.
+   - Kesimpulan: paling sesuai untuk proof-of-concept pemilihan video + verifikasi ownership + snapshot views, dengan syarat app, product, dan scopes disetujui TikTok.
+   - Referensi resmi: https://developers.tiktok.com/docs/en/login-kit-overview ; https://developers.tiktok.com/docs/en/display-api-get-started ; https://developers.tiktok.com/docs/en/tiktok-api-v2-video-query ; https://developers.tiktok.com/docs/en/tiktok-api-v2-video-object
+
+2. **YouTube — kandidat tahap berikutnya**
+   - OAuth diperlukan untuk mengidentifikasi channel milik pengguna (channels.list dengan mine=true) dan mengakses data privat yang diizinkan.
+   - Video upload channel dapat ditemukan melalui uploads playlist dan playlistItems.list.
+   - YouTube Analytics API menggunakan OAuth scope yt-analytics.readonly untuk laporan aktivitas seperti views; akses harus sesuai otorisasi channel yang bersangkutan.
+   - Referensi resmi: https://developers.google.com/youtube/data/guides/authentication ; https://developers.google.com/youtube/data/docs/v3/guides/implementation/videos ; https://developers.google.com/youtube/analytics/reference/reports/query
+
+3. **Instagram — perlu batasan produk yang jelas**
+   - Instagram API hanya menyediakan data media yang dimiliki akun Instagram profesional; media dari akun personal tidak didukung oleh endpoint yang diperiksa.
+   - Instagram Login menggunakan permission instagram_business_basic; akses insight dan field metrik memiliki permission serta batasan tersendiri. Field views tertentu tidak tersedia secara seragam pada semua jenis login/endpoint.
+   - Kesimpulan: jangan menjanjikan koneksi untuk semua akun Instagram. Untuk pilot/rollout, akun personal harus tetap memiliki fallback manual sampai kelayakan akses resmi terbukti.
+   - Referensi resmi: https://developers.facebook.com/docs/instagram-platform/reference/instagram-media/ ; https://developers.facebook.com/docs/insights/references/
+
+### C. Rekomendasi urutan implementasi yang diperbarui
+1. **Persiapan akses developer TikTok:** pastikan pemilik proyek memiliki akun TikTok for Developers, dapat membuat aplikasi, menambahkan Login Kit dan Display API, mengatur redirect URI, serta mengajukan scope yang diperlukan. Status approval belum diketahui.
+2. **Proof-of-concept backend:** OAuth state/CSRF protection, pertukaran authorization code di server, penyimpanan token terenkripsi, token expiry/refresh, dan disconnect/revoke. Jangan menaruh client secret atau token di Flutter.
+3. **Account linking UI Flutter:** tampilkan tombol Connect TikTok, identitas provider yang dikonfirmasi API, status connected/expired/revoked, last sync, dan disconnect.
+4. **Video picker:** panggil API resmi untuk daftar video akun yang sudah terhubung, lalu simpan provider video ID dan metadata minimum.
+5. **Submission validation service:** satukan jalur web dan API Android; validasi video ownership melalui endpoint provider, platform campaign, tanggal, syarat caption/hashtag/mention jika tersedia, dan duplikasi.
+6. **Metric snapshots:** simpan views dan metrik lain beserta source, captured_at, dan status sinkronisasi. Jangan menganggap API error atau field yang tidak tersedia sebagai nol views.
+7. **Pilot terkontrol:** gunakan akun developer/test dan campaign test; bandingkan hasil otomatis dengan bukti manual sebelum mengaktifkan validasi otomatis untuk pengguna umum.
+
+### D. Pekerjaan yang sudah dan belum dilakukan
+- [x] Audit awal model, controller, migration, route, tampilan linked accounts, dan form submission Android.
+- [x] Identifikasi dua jalur submission (API Android dan web) yang harus menggunakan aturan validasi bersama.
+- [x] Riset awal kemampuan API resmi ketiga platform.
+- [ ] Konfirmasi akses akun TikTok for Developers dan status app/product/scope approval.
+- [ ] Buat diagram alur OAuth serta kontrak API internal.
+- [ ] Implementasikan OAuth pilot; belum ada perubahan kode fitur dalam audit ini.
+- [ ] Uji API dengan akun developer/test dan bukti respons yang aman (tanpa token).
+- [ ] Setelah pilot terbukti, finalisasi schema migration dan provider adapter.
+
+**Status:** audit awal selesai. Belum ada OAuth, penyimpanan token, video picker, atau sinkronisasi metrik yang diimplementasikan. Manual username linking dan manual submission tetap menjadi perilaku existing sampai pilot teruji.
