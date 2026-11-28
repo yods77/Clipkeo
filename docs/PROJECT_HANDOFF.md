@@ -1177,3 +1177,26 @@ Referensi resmi:
 - https://developers.tiktok.com/docs/en/preparation-stage
 - https://developers.tiktok.com/docs/en/working-with-organizations
 - https://developers.tiktok.com/docs/en/getting-started-create-an-app
+
+
+### I. Konfirmasi pemilik badan usaha Clipkeo — 2026-11-29
+
+Pemilik proyek mengonfirmasi bahwa Clipkeo berada di bawah badan usaha terdaftar **PT. Clipkeo Global Media**.
+
+Keputusan:
+- TikTok Developer Organization name: **PT. Clipkeo Global Media**. Sebelum membuat organisasi, cocokkan ejaan dan tanda baca persis dengan nama legal pada dokumen perusahaan (akta/AHU dan NIB); nama organisasi perlu dipastikan benar karena panduan TikTok menyatakan nama organisasi ditampilkan kepada pengguna dan tidak dapat diubah setelah dibuat.
+- App/brand name tetap **Clipkeo**.
+- Saat membuat app, pilih organisasi PT. Clipkeo Global Media sebagai app owner.
+- Sebaiknya akun developer dikelola menggunakan email perusahaan yang dapat dipulihkan oleh perusahaan. Jangan berbagi password; tambahkan anggota melalui role Admin/Member.
+
+Persiapan:
+1. Nama badan usaha persis seperti dokumen legal.
+2. Email perusahaan yang akan mengelola Developer Portal.
+3. Alamat dan negara registrasi perusahaan (Indonesia).
+4. Dokumen legal yang tersedia, seperti akta/AHU dan NIB, untuk disiapkan bila diminta TikTok.
+5. Data perwakilan yang berwenang beserta bukti kewenangannya jika business verification diminta.
+6. Domain resmi HTTPS, Privacy Policy, dan Terms of Service yang dapat diakses publik.
+
+Dokumentasi: https://developers.tiktok.com/docs/en/getting-started-create-an-app ; https://developers.tiktok.com/docs/en/working-with-organizations .
+
+Status: nama badan usaha telah dikonfirmasi; developer account, organization, app, Login Kit/Display API products, scopes, dan review belum dibuat atau disetujui.
