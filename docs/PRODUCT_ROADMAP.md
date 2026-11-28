@@ -819,10 +819,31 @@ Audit dilakukan terhadap source branch yang menjadi acuan; ini adalah pembacaan 
 - [x] Audit awal model, controller, migration, route, tampilan linked accounts, dan form submission Android.
 - [x] Identifikasi dua jalur submission (API Android dan web) yang harus menggunakan aturan validasi bersama.
 - [x] Riset awal kemampuan API resmi ketiga platform.
-- [ ] Konfirmasi akses akun TikTok for Developers dan status app/product/scope approval.
+- [x] Konfirmasi status akses developer: pemilik proyek belum memiliki akun TikTok for Developers dan belum membuat aplikasi.
+- [ ] Daftarkan akun TikTok for Developers melalui https://developers.tiktok.com/signup.
+- [ ] Buat organisasi pemilik Clipkeo (disarankan, bukan prasyarat wajib) dan daftarkan aplikasi setelah aset dasar siap.
 - [ ] Buat diagram alur OAuth serta kontrak API internal.
 - [ ] Implementasikan OAuth pilot; belum ada perubahan kode fitur dalam audit ini.
 - [ ] Uji API dengan akun developer/test dan bukti respons yang aman (tanpa token).
 - [ ] Setelah pilot terbukti, finalisasi schema migration dan provider adapter.
 
 **Status:** audit awal selesai. Belum ada OAuth, penyimpanan token, video picker, atau sinkronisasi metrik yang diimplementasikan. Manual username linking dan manual submission tetap menjadi perilaku existing sampai pilot teruji.
+
+
+---
+
+## 18. Status Onboarding TikTok Developer — 2026-11-28
+
+Pemilik proyek telah mengonfirmasi:
+- Akun TikTok for Developers: belum tersedia.
+- Aplikasi TikTok Developer untuk Clipkeo: belum dibuat.
+
+Langkah berikutnya:
+1. Daftar akun developer menggunakan email aktif di https://developers.tiktok.com/signup.
+2. Selesaikan verifikasi email dan persetujuan Developer Terms.
+3. Masuk ke Developer Portal.
+4. Buat organisasi yang mewakili pemilik Clipkeo (sangat disarankan untuk aplikasi nyata, tetapi tidak wajib).
+5. Sebelum menekan Connect an app, siapkan nama/deskripsi aplikasi, ikon, situs resmi, Terms of Service URL, Privacy Policy URL, platform target, dan redirect URI HTTPS.
+6. Setelah aplikasi terdaftar, tambahkan Login Kit dan TikTok API/Display API, kemudian periksa scopes serta status approval. Jangan menganggap akses API sudah aktif hanya karena akun atau app berhasil dibuat.
+
+Belum ada akun developer, app, client key, client secret, OAuth callback, atau kode integrasi yang dibuat. Jangan meminta atau menyimpan secret melalui chat. Tahap implementasi tetap menunggu developer account dan konfigurasi produk/API yang disetujui.
