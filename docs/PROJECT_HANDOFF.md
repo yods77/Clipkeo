@@ -5,7 +5,8 @@
 > **Terakhir diperbarui:** 2026-11-28  
 > **Repository:** https://github.com/yods77/Clipkeo  
 > **Branch kerja:** `fix/security-authentication`  
-> **Commit terbaru terkonfirmasi:** `7d31dd4` — `Fix campaign image URLs on Android`  
+> **Commit aplikasi terbaru sebelum pembaruan dokumentasi:** `b29f84c` — `Harden FCM delivery response and request timeouts`  
+> **Roadmap social integration:** commit dokumentasi `02b7990` — Connected Social Accounts & Automated Submission Validation  
 > **Aturan penting:** jangan merge ke `main` tanpa instruksi eksplisit dari pemilik proyek.
 
 ---
@@ -956,3 +957,134 @@ Keputusan role/platform yang sudah dikonfirmasi:
 - [ ] Jalankan `git status -sb`, `git log -1 --oneline`, dan `git fetch origin` pada awal sesi berikutnya. Pertahankan semua pekerjaan di `fix/security-authentication`; jangan merge ke `main` tanpa instruksi eksplisit.
 
 Aturan keselamatan tetap berlaku: jangan menaruh `.env`, secret Xendit, callback token, password, PIN, atau kredensial ke Git/dokumen/chat; jangan membuat payout baru, approve ulang, refund manual, atau mengubah saldo/ledger secara manual saat menguji callback yang sudah ada.
+
+
+---
+
+## 22. Pembaruan 2026-11-28 — Campaign Reminder dan Connected Social Accounts
+
+Bagian ini menjadi titik handoff setelah pekerjaan Campaign Reminder dan keputusan arah integrasi akun media sosial. Baca bagian ini bersama docs/PRODUCT_ROADMAP.md bagian 16.
+
+### A. Status Git dan dokumentasi
+- Repository: yods77/Clipkeo.
+- Branch kerja: fix/security-authentication; jangan merge ke main tanpa persetujuan eksplisit.
+- Commit aplikasi terbaru sebelum pembaruan dokumentasi ini: b29f84c — Harden FCM delivery response and request timeouts.
+- Roadmap diperbarui pada commit dokumentasi 02b7990 dengan Tahap 5: Connected Social Accounts & Automated Submission Validation.
+- Perubahan pada bagian ini ditulis langsung ke branch GitHub. Pengguna tetap harus memeriksa git status -sb, git log -1 --oneline, dan git fetch origin pada working tree lokal sebelum menjalankan migration/test. Jangan menganggap working tree lokal sudah sinkron atau bersih.
+- Branch main tidak disentuh.
+
+### B. Campaign Reminder — implementasi di branch, belum diverifikasi lokal
+**Keputusan pengguna**
+- Frekuensi: dua kali sehari.
+- Waktu: 12:00 WIB dan 18:00 WIB.
+- Zona waktu: Asia/Jakarta.
+- Aplikasi Android hanya untuk Clipper. Admin menggunakan website.
+
+**File yang ditambahkan/diubah pada branch**
+- clipkeo web/app/Console/Commands/SendCampaignReminders.php — command campaigns:send-reminders.
+- clipkeo web/app/Services/CampaignReminderSender.php — menyusun dan mengirim push reminder serta menyimpan notifikasi database.
+- clipkeo web/app/Notifications/CampaignReminderNotification.php — notifikasi inbox dengan type campaign_reminder.
+- clipkeo web/database/migrations/2026_11_28_000001_create_campaign_reminder_logs_table.php — tabel log dengan unique key campaign, clipper, tanggal, dan slot.
+- clipkeo web/tests/Feature/CampaignReminderTest.php — empat skenario automated test.
+- clipkeo web/routes/console.php — scheduler twiceDaily(12, 18) dengan timezone Asia/Jakarta dan withoutOverlapping().
+- clipkeo web/app/Http/Controllers/NotificationController.php — membuka notifikasi campaign reminder menuju detail campaign jika masih aktif, atau daftar campaign jika sudah tidak aktif.
+- clipkeo web/app/Helpers/FcmHelper.php — memeriksa HTTP status dan respons FCM v1, menambahkan timeout koneksi/request, serta tidak mencatat token atau private key ke log.
+
+**Kriteria penerima yang diterapkan**
+- Campaign berstatus active.
+- Remaining budget lebih dari Rp100 (nilai batas ini masih perlu dikonfirmasi terhadap aturan bisnis submission yang berlaku).
+- Deadline kosong atau belum terlewati.
+- User memiliki role clipper dan FCM token tidak kosong.
+- User belum memiliki submission untuk campaign tersebut.
+- Log unik mencegah pengiriman ulang pada campaign, clipper, tanggal, dan slot waktu yang sama.
+- Jika FCM gagal, reservasi log dilepas agar dapat dicoba ulang pada pemanggilan berikutnya.
+- Jika push berhasil tetapi penyimpanan notifikasi database gagal, push tidak dikirim ulang hanya karena kegagalan inbox; kegagalan database dicatat sebagai warning.
+
+**Bukti dan batas verifikasi**
+- [x] Sebelum perubahan Campaign Reminder, pengguna telah mengonfirmasi pengiriman FCM manual berhasil saat aplikasi terbuka, berjalan di background, dan ditutup.
+- [x] FCM token akun uji Clipper yoga4331 pernah diverifikasi tersimpan; panjang token 142 karakter. Jangan salin nilai token ke dokumen, issue, log, atau chat.
+- [x] File Firebase service-account tersedia secara lokal; project ID yang terlihat adalah clipkeo. Isi private key/email credential tidak boleh disalin ke Git atau dokumen.
+- [ ] Migration campaign_reminder_logs belum dilaporkan dijalankan pada database lokal.
+- [ ] php artisan test --filter=CampaignReminderTest belum dilaporkan dijalankan. Empat test yang ditulis mencakup penerima eligible, pencegahan duplikasi, slot 18:00, dan skip di luar slot.
+- [ ] php artisan schedule:list belum dilaporkan diperiksa setelah update.
+- [ ] php artisan schedule:work belum dilaporkan dijalankan.
+- [ ] Pengiriman reminder otomatis nyata pada slot 12:00/18:00 belum diuji setelah perubahan FcmHelper. Keberhasilan uji FCM manual sebelumnya tidak otomatis membuktikan versi helper terbaru sudah lulus.
+- [ ] Deep link/payload campaign reminder pada Android perlu diverifikasi; notifikasi database website memiliki route, tetapi penanganan tap FCM di Flutter belum dinyatakan lulus untuk type baru ini.
+
+**Catatan implementasi yang harus ditinjau sebelum produksi**
+1. Kondisi remaining_budget > 100 memakai angka hard-coded. Konfirmasi bahwa batas minimum ini sesuai dengan validasi submission dan aturan bisnis; pindahkan ke konfigurasi/konstanta domain bila perlu.
+2. whereDoesntHave('submissions') mengecualikan clipper yang pernah mengirim submission apa pun pada campaign itu, termasuk jika submission sebelumnya ditolak. Putuskan apakah clipper yang ditolak boleh submit ulang; sesuaikan query dan test dengan kebijakan tersebut.
+3. Command mengirim ke seluruh clipper eligible pada database yang menjalankan command. Pengujian end-to-end harus memakai database lokal/staging dan data uji terkontrol; jangan menjalankan command pada produksi sebelum dry-run/preview penerima tersedia dan disetujui.
+4. Scheduler Laravel membutuhkan pemanggilan terjadwal. Pada server Linux biasanya OS cron menjalankan php artisan schedule:run setiap menit; untuk pengujian lokal Windows gunakan php artisan schedule:work pada terminal yang tetap hidup. Jangan menganggap penambahan routes/console.php saja otomatis menjalankan scheduler.
+5. Pertimbangkan dry-run mode, ringkasan jumlah target sebelum kirim, monitoring kegagalan, dan queue jika volume campaign/clipper meningkat.
+6. Uji apakah tabel notifications dan relasi notifiable tersedia serta apakah Android membutuhkan handler khusus untuk membuka detail campaign.
+7. Verifikasi apakah deadline_at di-cast sebagai datetime pada model Bounty sebelum memanggil copy()/timezone conversion.
+8. Jangan menandai fitur selesai atau mengaktifkan scheduler produksi sebelum migration, automated tests, uji FCM, anti-duplicate, dan skenario kegagalan lulus.
+
+**Langkah verifikasi lokal berikutnya**
+1. Sinkronkan branch secara aman dan periksa status lokal terlebih dahulu.
+2. Jalankan php artisan migrate setelah backup lokal yang sesuai.
+3. Jalankan php artisan test --filter=CampaignReminderTest.
+4. Jalankan php artisan schedule:list dan pastikan slot 12:00 serta 18:00 menggunakan Asia/Jakarta.
+5. Periksa implementasi notification tap pada Flutter dan website.
+6. Tambahkan dry-run/preview penerima sebelum menguji pengiriman ke lebih dari satu akun.
+7. Uji satu campaign dan satu akun Clipper khusus di lokal/staging, lalu verifikasi log, inbox, dan perangkat Android.
+8. Baru setelah semua gate lulus, siapkan konfigurasi scheduler production. Jangan mengirim notifikasi massal ke user sungguhan sebagai tes pertama.
+
+### C. Keputusan produk baru — Connected Social Accounts & Automated Submission Validation
+**Keputusan pengguna**
+- Pengguna menyetujui arah agar Clipper menghubungkan akun media sosial langsung ke Clipkeo, kemudian memilih konten dan menjalani pemeriksaan kepemilikan/validasi secara lebih terintegrasi.
+- Platform sasaran: TikTok, Instagram, dan YouTube.
+- TikTok adalah kandidat pilot pertama, dengan syarat akses API resmi, permission, dan kelayakan teknis terbukti.
+- Android tetap khusus Clipper; Publisher dan Admin tetap menggunakan website.
+
+**Status**
+- [x] Arah produk disetujui dan dicatat di docs/PRODUCT_ROADMAP.md bagian 16 serta Tahap 5.
+- [x] Acceptance criteria, risiko, rancangan domain, fallback manual, dan urutan tahap telah dicatat.
+- [ ] Belum ada implementasi OAuth/API social integration yang dibuat melalui pembaruan dokumentasi ini.
+- [ ] Keberadaan menu/model linked social account pada kode saat ini belum membuktikan OAuth resmi, akses daftar video, atau sinkronisasi views sudah berfungsi.
+
+**Prinsip teknis yang tidak boleh dilanggar**
+- Gunakan OAuth dan API resmi platform; jangan meminta atau menyimpan password media sosial.
+- Gunakan scope minimum, consent eksplisit, state/CSRF protection, PKCE jika didukung, dan redirect URI tervalidasi.
+- Token access/refresh disimpan terenkripsi di backend, tidak dikirim ke Flutter sebagai secret permanen, dan tidak masuk log.
+- Sediakan refresh, expiry, disconnect, revoke, serta penghapusan data sesuai kebijakan privasi.
+- Jangan gunakan scraping, private endpoint, endpoint tidak terdokumentasi, atau automasi login yang mengumpulkan password.
+- API platform memiliki batasan berbeda. Jangan menjanjikan daftar video, views, atau metrik lain sebelum proof-of-concept dan permission resmi membuktikannya.
+- Pertahankan jalur submission manual untuk akun/platform yang tidak didukung, API outage, token dicabut, atau metrik tidak tersedia.
+- Metrik harus disimpan sebagai snapshot bertanggal dan bersumber; kegagalan API tidak boleh dianggap sebagai nol views.
+- Jangan mengubah validasi menjadi auto-approval atau auto-payout tanpa keputusan anti-fraud, kebijakan reward, dan idempotency yang disetujui.
+
+**Urutan kerja social integration**
+1. Audit linked social account yang sudah ada di Flutter/Laravel: model, migration, controller, route, UI, flow verifikasi, dan field yang tersimpan.
+2. Buat matriks kemampuan API resmi TikTok, Instagram, dan YouTube: jenis akun, permission/scopes, proses review aplikasi, endpoint, metrik, kuota, expiry, dan batas kebijakan.
+3. Buat proof-of-concept OAuth satu platform (TikTok sebagai kandidat) tanpa mengubah submission produksi.
+4. Implementasikan account connection aman, token lifecycle, disconnect, dan audit.
+5. Jika API mengizinkan, buat pemilih konten dan validasi ownership/content ID.
+6. Implementasikan metrik snapshot, job sync, retry/backoff, rate-limit handling, dan manual-review fallback.
+7. Perluas provider Instagram/YouTube setelah pilot stabil.
+
+**Perintah pencarian awal yang dapat dipakai pada working tree**
+    Get-ChildItem ".\clipkeo web\app" -Recurse -Filter *.php |
+      Select-String -Pattern "LinkedAccount|linked_accounts|social|oauth|access_token|refresh_token|tiktok|instagram|youtube"
+
+    Get-ChildItem ".\clipkeo app\lib" -Recurse -Filter *.dart |
+      Select-String -Pattern "linked|social|oauth|access_token|tiktok|instagram|youtube"
+
+Setelah pencarian, baca file yang benar-benar ditemukan; jangan berasumsi nama model/tabel atau membuat migration baru sebelum memahami skema existing.
+
+### D. Prioritas sesi berikutnya
+1. Verifikasi lokal Campaign Reminder (migration, test, scheduler, FCM, deep link) sebelum menambah fitur baru.
+2. Selesaikan temuan authorization Publisher-only pada endpoint deposit yang sudah dicatat di bagian 21/riwayat sebelumnya; jangan menganggap UI-only sebagai proteksi.
+3. Audit linked social account existing dan buat API feasibility matrix.
+4. Lakukan proof-of-concept OAuth satu platform dengan akun developer/test; jangan mengubah alur submission produksi sampai gate keamanan dan API lulus.
+5. Setelah setiap perubahan kode atau hasil test, perbarui kedua dokumen ini dan catat commit SHA serta hasil aktual.
+
+### E. Instruksi wajib untuk percakapan/pengembang berikutnya
+- Baca docs/PROJECT_HANDOFF.md dan docs/PRODUCT_ROADMAP.md, terutama roadmap bagian 16 dan handoff bagian 22.
+- Periksa branch, commit, dan working tree lokal; jangan menghapus perubahan lokal.
+- Pertahankan branch fix/security-authentication; jangan merge ke main tanpa persetujuan eksplisit.
+- Bedakan implementasi yang sudah ada di branch, yang sudah diuji lokal/perangkat, dan yang baru berupa rencana.
+- Jangan menganggap Campaign Reminder lulus sebelum test/migration/scheduler/FCM lokal dikonfirmasi.
+- Jangan mulai social OAuth sebelum audit linked account existing dan feasibility API resmi.
+- Jangan mencatat token FCM, OAuth token, private key Firebase, .env, password, PIN, atau secret Xendit di Git, dokumen, log, atau chat.
