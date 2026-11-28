@@ -1143,7 +1143,15 @@ Bagian ini melanjutkan keputusan produk di bagian 22.C dan merujuk pada docs/PRO
 - Jangan auto-approve submission atau auto-payout hanya karena API mengembalikan video ID/views.
 - Jangan menganggap API access approved hanya karena app berhasil dibuat di developer portal.
 
-### E. Satu tindakan yang dibutuhkan dari pemilik proyek
-Konfirmasi apakah akun TikTok for Developers sudah tersedia dan apakah pemilik proyek dapat membuat aplikasi serta menambahkan produk Login Kit dan Display API. Jangan kirim Client Secret, access token, refresh token, atau kredensial ke chat. Jika belum memiliki akun developer, langkah berikutnya adalah membuat akun tersebut dan memeriksa proses persetujuan aplikasi.
+### E. Status onboarding pemilik proyek (dikonfirmasi 2026-11-28)
+- Akun TikTok for Developers: belum tersedia.
+- Aplikasi TikTok Developer untuk Clipkeo: belum dibuat.
+- Tindakan berikutnya: daftar di https://developers.tiktok.com/signup, verifikasi email, lalu masuk Developer Portal.
+- Setelah akun aktif, buat organisasi pemilik Clipkeo (disarankan untuk integrasi nyata, tetapi bukan prasyarat wajib). Siapkan aset aplikasi sebelum registrasi: nama/deskripsi, ikon 1024x1024 PNG/JPG/JPEG (maksimum 5 MB), situs resmi, Terms of Service URL, Privacy Policy URL, platform target, dan redirect URI HTTPS.
+- Setelah app dibuat, tambahkan Login Kit dan TikTok API/Display API; periksa scope `user.info.basic` dan `video.list` serta status approval. Membuat akun/app saja belum berarti API sudah disetujui.
+- Jangan kirim Client Secret, access token, refresh token, authorization code, atau kredensial ke chat. Semua secret harus dikelola server-side.
+
+### F. Next action
+Pemilik proyek menyelesaikan pendaftaran akun developer. Setelah itu, lanjutkan konfigurasi organisasi dan persiapan registrasi aplikasi; jangan mulai implementasi OAuth sebelum Client Key, produk, redirect URI, scopes, dan persetujuan API dapat diverifikasi dengan aman.
 
 **Status audit:** linked account existing dan dua jalur submission sudah dipetakan; feasibility awal TikTok/YouTube/Instagram sudah diteliti. OAuth, video picker, provider verification, dan metric sync belum diimplementasikan atau diuji.
