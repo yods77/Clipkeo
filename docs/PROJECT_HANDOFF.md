@@ -1155,3 +1155,14 @@ Bagian ini melanjutkan keputusan produk di bagian 22.C dan merujuk pada docs/PRO
 Pemilik proyek menyelesaikan pendaftaran akun developer. Setelah itu, lanjutkan konfigurasi organisasi dan persiapan registrasi aplikasi; jangan mulai implementasi OAuth sebelum Client Key, produk, redirect URI, scopes, dan persetujuan API dapat diverifikasi dengan aman.
 
 **Status audit:** linked account existing dan dua jalur submission sudah dipetakan; feasibility awal TikTok/YouTube/Instagram sudah diteliti. OAuth, video picker, provider verification, dan metric sync belum diimplementasikan atau diuji.
+
+
+### G. App-registration preflight blockers from repository audit
+- Android Gradle namespace/applicationId are still com.example.clipkeo_mobile. Treat as placeholder until a permanent production package ID is chosen.
+- Android release build currently signs with the debug signing config. A secure production release signing configuration is still required.
+- web/.env.example contains APP_URL=http://localhost; the production HTTPS domain has not been confirmed.
+- A Privacy Policy view exists at resources/views/pages/privacy.blade.php, but its public URL has not been verified and its text needs review for TikTok OAuth/account data, metrics, retention, disconnect/deletion, and privacy contact.
+- No dedicated Terms of Service page was found in the audited repository paths.
+- Android Play Store listing URL/distribution status is unknown.
+
+Do not register Android production details using the placeholder package ID or debug signing. Do not use localhost as the official website URL. Before production app registration, choose the final package ID, prepare release signing, confirm the public HTTPS domain, publish Terms and updated Privacy Policy, and decide whether Android distribution is ready. Create the OAuth redirect URI only after the production domain and backend callback route are agreed.
