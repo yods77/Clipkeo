@@ -5,7 +5,7 @@
 > **Tanggal baseline:** 2026-11-27  
 > **Repository:** https://github.com/yods77/Clipkeo  
 > **Branch acuan:** `fix/security-authentication`  
-> **Pembaruan terakhir:** 2026-11-28 — commit branch `7d31dd4`  
+> **Pembaruan terakhir:** 2026-11-28 — perencanaan integrasi akun media sosial dan validasi submission terhubung; kode fitur belum diimplementasikan  
 > **Baseline kode yang ditinjau:** commit `36d668e84a32b77adaf129e1d4dfa58150d39175`  
 > **Penting:** item roadmap adalah rekomendasi/temuan audit, bukan klaim bahwa fitur sudah tersedia atau sudah diuji. Verifikasi ulang kode dan perilaku aktual sebelum implementasi.
 
@@ -234,6 +234,23 @@ Urutan ini adalah rekomendasi prioritas, bukan janji jadwal. Pekerjaan aktual di
 - [ ] Gamification yang transparan dan tidak mendorong perilaku spam.
 - [ ] Program loyalitas/tiers setelah ekonomi reward tervalidasi.
 - **Gate:** fitur growth didasarkan pada data aktivasi, retention, repeat campaign, dan unit economics—bukan sekadar menambah menu.
+
+### Tahap 5 — Connected Social Accounts & Automated Submission Validation (P1/P2)
+- [ ] Audit fitur linked social account yang sudah terlihat pada Flutter/Laravel: model, migration, controller, route, UI, mekanisme verifikasi, dan data yang benar-benar tersimpan. Jangan membuat skema duplikat sebelum audit.
+- [ ] Buat matriks kelayakan API resmi untuk TikTok, Instagram, dan YouTube: jenis akun yang didukung, scope/permission, proses app review, endpoint konten dan metrik, batas kuota, token lifetime, serta batasan regional/kebijakan.
+- [ ] Lakukan proof-of-concept integrasi satu platform terlebih dahulu. TikTok menjadi kandidat pilot pertama, tetapi hanya dilanjutkan jika akses API dan permission resmi yang dibutuhkan benar-benar tersedia.
+- [ ] Bangun OAuth/account connection dengan consent eksplisit, state/CSRF protection, PKCE bila didukung, redirect URI yang tervalidasi, token expiry/refresh/revoke, dan enkripsi token di sisi server.
+- [ ] Jangan pernah meminta atau menyimpan password akun media sosial pengguna. Jangan menggunakan scraping, private endpoint, browser automation yang menyamar, atau cara yang melanggar kebijakan platform.
+- [ ] Tampilkan akun terhubung pada aplikasi Android Clipper: platform, handle, identitas akun yang diverifikasi, status koneksi, izin yang diberikan, waktu sinkronisasi terakhir, dan aksi disconnect/reconnect.
+- [ ] Bangun provider adapter per platform agar perbedaan API tidak menyebar ke domain submission: misalnya TikTok provider, Instagram provider, dan YouTube provider dengan kontrak internal yang konsisten.
+- [ ] Jika API mengizinkan, sediakan pemilihan video dari akun terhubung sehingga Clipper tidak perlu menempelkan URL secara manual. Pertahankan input URL/manual verification sebagai fallback untuk platform, jenis akun, atau izin yang belum mendukung akses API.
+- [ ] Validasi submission terhadap akun terhubung: kepemilikan video, platform, ketersediaan konten, tanggal publikasi, campaign yang dipilih, syarat caption/mention/hashtag bila relevan, dan duplikasi konten lintas submission/campaign.
+- [ ] Sinkronkan metrik yang memang diizinkan API. Simpan snapshot bertanggal dan sumber datanya agar perubahan views dapat diaudit; jangan menganggap metrik selalu real-time atau tersedia untuk semua jenis akun.
+- [ ] Tambahkan job queue, retry/backoff, rate-limit handling, token refresh, pencatatan kegagalan sinkronisasi, dan monitoring kuota API.
+- [ ] Sediakan jalur manual review untuk akun/video yang tidak dapat diverifikasi otomatis, API outage, token dicabut, private/deleted content, atau data metrik yang tidak tersedia.
+- [ ] Admin tetap bekerja melalui website. Aplikasi Android tetap berfokus pada Clipper; jangan membuat fitur administrasi bergantung pada aplikasi Android.
+- **Gate:** satu platform pilot dapat dihubungkan dan diputuskan kembali dengan aman; identitas akun dan kepemilikan video diverifikasi melalui API resmi; submission yang tidak memenuhi syarat ditolak dengan alasan jelas; metrik memiliki timestamp/sumber; fallback manual tetap berjalan; token/secret tidak bocor; automated tests dan uji perangkat lulus.
+- **Catatan status:** ini adalah keputusan arah produk dan backlog yang disetujui pengguna, bukan fitur yang sudah tersedia. Keberadaan menu/model linked social account pada kode saat ini belum membuktikan OAuth resmi, akses API konten, atau sinkronisasi metrik sudah berfungsi.
 
 ## 8. Metrik produk dan operasi
 
@@ -672,3 +689,82 @@ Keputusan produk yang dikonfirmasi:
 - [ ] Audit `apiBaseUrl` lama (`$baseUrl/clipsquad/public/api`) secara terpisah terhadap route API aktif sebelum mengubahnya; jangan mencampurkannya dengan perbaikan gambar yang sudah lulus uji.
 
 Kesimpulan: notifikasi in-app deposit Publisher untuk Admin website dan tampilan gambar campaign pada website serta Android telah berhasil dikonfirmasi. Commit terbaru branch kerja adalah `7d31dd4`; branch `main` tidak diubah.
+
+
+---
+
+## 16. Roadmap Baru — Connected Social Accounts & Automated Submission Validation (2026-11-28)
+
+### A. Keputusan produk
+Pengguna menyetujui arah pengembangan agar akun media sosial Clipper dapat dihubungkan langsung ke Clipkeo, sehingga pemilihan konten, pemeriksaan kepemilikan, dan pembacaan metrik yang diizinkan platform dapat dilakukan secara lebih terintegrasi. Tujuannya mengurangi ketergantungan pada input URL dan pemeriksaan manual, bukan menghapus kontrol moderasi yang masih diperlukan.
+
+Pengamatan pengguna terhadap platform sejenis seperti TryBuzzer dan TernakKlip menjadi pemicu eksplorasi. Rincian teknis atau cakupan akses API kompetitor tidak dianggap terverifikasi dan tidak boleh dijadikan asumsi implementasi.
+
+### B. Target pengalaman Clipper
+1. Clipper membuka menu akun sosial pada aplikasi Android.
+2. Clipper memilih platform dan diarahkan ke proses otorisasi resmi milik platform.
+3. Setelah consent berhasil, Clipkeo menampilkan identitas akun yang terhubung dan status verifikasinya.
+4. Jika API resmi mengizinkan, Clipper dapat memilih konten dari akun tersebut tanpa menempelkan URL secara manual.
+5. Backend memeriksa kepemilikan konten dan persyaratan campaign.
+6. Backend mengambil metrik yang diizinkan, menyimpan snapshot bertanggal, dan memperbarui status validasi.
+7. Jika akses API tidak tersedia atau gagal, pengguna tetap dapat memakai jalur submission manual yang sudah ada dan kasusnya dapat masuk pemeriksaan manual.
+
+### C. Batas arsitektur dan keamanan
+- Integrasi harus menggunakan OAuth dan API resmi tiap platform, dengan permission paling minimum dan consent yang jelas.
+- Password media sosial tidak boleh diminta atau disimpan oleh Clipkeo.
+- OAuth state/CSRF protection wajib; gunakan PKCE bila didukung provider; redirect URI harus dibatasi dan divalidasi.
+- Access token dan refresh token (jika digunakan) hanya disimpan di backend, dienkripsi saat tersimpan, tidak dikirim ke Flutter setelah proses callback, dan tidak boleh muncul pada log, analytics, atau crash report.
+- Sediakan token refresh, expiry handling, disconnect, revoke, dan penghapusan data koneksi sesuai kebijakan privasi.
+- Jangan menggunakan scraping, private API, endpoint tidak terdokumentasi, atau automasi login yang mengumpulkan password.
+- API platform berbeda dalam permission, jenis akun, kuota, metrik, dan kebijakan. Jangan menjanjikan fitur pemilihan video atau views otomatis sebelum proof-of-concept dan persetujuan API membuktikan aksesnya.
+- Metrik views dapat tertunda, dibatasi, atau berubah. Simpan snapshot beserta waktu pengambilan dan asal data; jangan menimpa riwayat sebelumnya tanpa audit.
+- Validasi otomatis tidak boleh langsung memicu pembayaran hadiah tanpa aturan anti-fraud, idempotency, dan approval policy yang telah disepakati.
+
+### D. Strategi platform dan urutan implementasi
+1. **Discovery/audit:** petakan implementasi linked social account yang sudah ada di branch, termasuk model, migration, route, controller, UI, dan cara verifikasinya.
+2. **API feasibility:** buat matriks TikTok, Instagram, dan YouTube berdasarkan dokumentasi resmi dan akses yang benar-benar disetujui. TikTok adalah kandidat pilot pertama, bukan komitmen bahwa semua endpoint/metrik pasti tersedia.
+3. **Pilot account connection:** implementasikan OAuth untuk satu platform dengan consent, token encryption, expiry, refresh, disconnect, dan test keamanan.
+4. **Content selection & ownership:** jika API mengizinkan, tampilkan daftar video dan verifikasi bahwa video berasal dari akun terhubung.
+5. **Automated validation:** cek campaign, waktu publikasi, kepemilikan, aturan konten, status publik, dan duplikasi; simpan hasil serta alasan penolakan.
+6. **Metric synchronization:** sinkronkan hanya metrik yang tersedia secara resmi, melalui queue dan rate-limit handling; simpan snapshot historis.
+7. **Additional providers:** perluas ke Instagram dan YouTube setelah provider pertama stabil dan manfaat/biaya operasional terukur.
+
+### E. Rancangan domain (proposal, belum menjadi skema final)
+- Social account connection: user pemilik, provider/platform, provider account ID, handle/display name, granted scopes, status koneksi, verified_at, token expiry, last_synced_at, dan metadata non-rahasia.
+- Credential storage: access/refresh token terenkripsi di server; secret tidak tersedia untuk client.
+- Provider adapter: interface seragam untuk OAuth exchange, account profile, content listing, content detail, metrics, refresh/revoke jika provider mendukung.
+- Submission validation record: provider account ID, content ID/permalink, validation status, rule results, checked_at, dan alasan gagal.
+- Metric snapshot: submission/content ID, metrik yang tersedia, source/provider, captured_at, dan version/response metadata yang aman.
+- Sync job/log: status, attempt, rate-limit/retry, error category tanpa credential, dan waktu sinkronisasi.
+- Nama tabel, kolom, relasi, dan strategi migrasi baru ditentukan setelah audit skema linked account yang sudah ada. Jangan membuat tabel baru secara spekulatif.
+
+### F. Pembagian pengalaman per peran
+- **Clipper / Android:** menghubungkan akun, melihat status koneksi, memilih video (jika didukung), mengirim submission, melihat hasil validasi dan metrik.
+- **Publisher / website:** tetap membuat campaign, mengatur brief/syarat, meninjau submission dan hasil; tidak perlu login ke akun sosial Clipper.
+- **Admin / website:** melihat bukti validasi, status sinkronisasi, alasan kegagalan, riwayat perubahan, serta melakukan manual review/override dengan audit trail. Aplikasi Android tetap khusus Clipper.
+
+### G. Acceptance criteria
+- Akun terhubung hanya setelah otorisasi resmi dan consent pengguna.
+- Identitas akun yang disimpan cocok dengan identitas yang dikembalikan provider.
+- Pengguna dapat melihat, menyambungkan ulang, dan memutuskan koneksi.
+- Tidak ada password media sosial yang diterima/disimpan.
+- Token dienkripsi, dibatasi scope-nya, dan tidak bocor ke client/log.
+- Video hanya lolos ownership validation jika provider memberi bukti yang memadai.
+- Konten duplikat dan submission di luar aturan campaign dapat dideteksi dengan hasil yang dapat diaudit.
+- Data metrik menyertakan waktu pengambilan dan sumber; kegagalan API tidak dianggap sebagai nol views.
+- Jalur manual tetap tersedia untuk platform/akun yang tidak didukung atau saat API bermasalah.
+- Tidak ada pembayaran otomatis baru sebelum aturan reward dan anti-fraud disetujui serta diuji.
+- Test backend, Flutter, keamanan OAuth, rate-limit, token expiry/revoke, dan skenario API outage lulus.
+
+### H. Status dan next action
+- [x] Pengguna menyetujui arah produk Connected Social Accounts & Automated Submission Validation.
+- [x] Platform sasaran awal ditetapkan sebagai TikTok, Instagram, dan YouTube.
+- [x] TikTok disepakati sebagai kandidat pilot pertama, dengan syarat kelayakan API resmi.
+- [ ] Audit implementasi linked social account yang sudah ada; bedakan verifikasi manual dari OAuth/API connection.
+- [ ] Buat provider/API capability matrix berdasarkan dokumentasi resmi dan akses developer yang tersedia.
+- [ ] Buat proof-of-concept OAuth satu platform tanpa mengubah alur submission produksi.
+- [ ] Tetapkan schema dan endpoint setelah hasil audit; pertahankan fallback submission manual.
+- [ ] Implementasikan pilot, automated tests, dan uji end-to-end pada perangkat Android Clipper.
+- [ ] Perbarui roadmap dan handoff pada setiap keputusan API, approval provider, perubahan schema, dan hasil test.
+
+**Status keseluruhan:** disetujui sebagai arah pengembangan dan masuk backlog Tahap 5. Belum ada implementasi social OAuth/API yang dibuat dalam pembaruan dokumentasi ini.
