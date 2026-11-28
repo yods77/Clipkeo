@@ -6,7 +6,7 @@
 > **Repository:** https://github.com/yods77/Clipkeo  
 > **Branch kerja:** `fix/security-authentication`  
 > **Commit aplikasi terbaru sebelum pembaruan dokumentasi:** `b29f84c` — `Harden FCM delivery response and request timeouts`  
-> **Roadmap social integration:** commit dokumentasi `02b7990` — Connected Social Accounts & Automated Submission Validation  
+> **Roadmap social integration:** commit dokumentasi awal `02b7990`; audit kode dan API terbaru dicatat pada `7a69d53`  
 > **Aturan penting:** jangan merge ke `main` tanpa instruksi eksplisit dari pemilik proyek.
 
 ---
@@ -1081,10 +1081,69 @@ Setelah pencarian, baca file yang benar-benar ditemukan; jangan berasumsi nama m
 5. Setelah setiap perubahan kode atau hasil test, perbarui kedua dokumen ini dan catat commit SHA serta hasil aktual.
 
 ### E. Instruksi wajib untuk percakapan/pengembang berikutnya
-- Baca docs/PROJECT_HANDOFF.md dan docs/PRODUCT_ROADMAP.md, terutama roadmap bagian 16 dan handoff bagian 22.
+- Baca docs/PROJECT_HANDOFF.md dan docs/PRODUCT_ROADMAP.md, terutama roadmap bagian 16–17 dan handoff bagian 22–23.
 - Periksa branch, commit, dan working tree lokal; jangan menghapus perubahan lokal.
 - Pertahankan branch fix/security-authentication; jangan merge ke main tanpa persetujuan eksplisit.
 - Bedakan implementasi yang sudah ada di branch, yang sudah diuji lokal/perangkat, dan yang baru berupa rencana.
 - Jangan menganggap Campaign Reminder lulus sebelum test/migration/scheduler/FCM lokal dikonfirmasi.
 - Jangan mulai social OAuth sebelum audit linked account existing dan feasibility API resmi.
 - Jangan mencatat token FCM, OAuth token, private key Firebase, .env, password, PIN, atau secret Xendit di Git, dokumen, log, atau chat.
+
+
+---
+
+## 23. Hasil Audit Kode dan API — Connected Social Accounts (2026-11-28)
+
+Bagian ini melanjutkan keputusan produk di bagian 22.C dan merujuk pada docs/PRODUCT_ROADMAP.md bagian 16–17. Audit dilakukan pada source branch fix/security-authentication; belum ada pengujian OAuth/API runtime atau perubahan kode fitur.
+
+### A. Kondisi linked account saat ini
+- Tabel linked_accounts sudah dibuat dalam migration 2026_01_12_094226_create_clipsquad_full_schema.php.
+- Kolom existing: user_id, provider_name, username, provider_id (nullable), profile_url (nullable), verified_at (nullable), dan timestamps.
+- LinkedAccountController::store() menerima username manual dari website. provider_id dan verified_at belum diisi melalui verifikasi provider.
+- Route web linked accounts saat ini hanya index, store manual, dan delete.
+- Flutter membaca akun melalui GET /api/my-social-accounts; belum ditemukan route API untuk OAuth start/callback, add account, disconnect, refresh, atau listing video.
+- SubmissionFormScreen masih meminta video link, views, caption, dan file analytics secara manual.
+- Endpoint submission Android berada sebagai closure di routes/api.php; endpoint web menggunakan SubmissionController::store(). Keduanya memiliki jalur kode berbeda. Sebelum mengaktifkan validasi otomatis, pindahkan aturan domain ke service yang dapat dipakai bersama oleh kedua jalur.
+- Model/schema saat ini belum memiliki storage credential, granted scopes, token expiry, status koneksi, atau last-sync metadata.
+- laravel/socialite dan google/apiclient sudah ada, tetapi integrasi Socialite yang terlihat pada audit adalah Google sign-in Clipkeo. Ini tidak boleh disamakan dengan OAuth account-linking TikTok, Instagram, atau YouTube.
+
+### B. Kelayakan API platform berdasarkan dokumentasi resmi yang diperiksa
+**TikTok — pilot pertama**
+- Login Kit memakai OAuth 2.0; akses Display API membutuhkan approval produk Login Kit dan TikTok API serta scopes user.info.basic dan video.list.
+- Display API dapat mengambil video publik terbaru dari akun yang memberi izin melalui /v2/video/list/.
+- /v2/video/query/ dapat memverifikasi bahwa video ID yang diminta memang milik akun yang mengotorisasi aplikasi.
+- Video Object mendukung field view_count, like_count, comment_count, share_count, create_time, dan share_url.
+- Referensi: https://developers.tiktok.com/docs/en/login-kit-overview ; https://developers.tiktok.com/docs/en/display-api-get-started ; https://developers.tiktok.com/docs/en/tiktok-api-v2-video-query ; https://developers.tiktok.com/docs/en/tiktok-api-v2-video-object
+
+**YouTube — kandidat kedua**
+- OAuth dibutuhkan untuk mengidentifikasi channel milik pengguna melalui channels.list(mine=true) dan mengambil daftar upload melalui uploads playlist serta playlistItems.list.
+- YouTube Analytics API memerlukan OAuth; scope yt-analytics.readonly menyediakan akses laporan metrik non-moneter seperti views sesuai otorisasi channel.
+- Referensi: https://developers.google.com/youtube/data/guides/authentication ; https://developers.google.com/youtube/data/reference/rest/v3/playlistItems/list ; https://developers.google.com/youtube/analytics/reference/reports/query
+
+**Instagram — kandidat setelah batasan akun dipahami**
+- Endpoint Instagram Media yang diperiksa hanya mengembalikan data media milik akun Instagram profesional; media akun personal tidak didukung.
+- Instagram Login menggunakan permission instagram_business_basic; insight dan field metrik tertentu memiliki batasan permission/endpoint.
+- Jangan menjanjikan integrasi untuk seluruh akun Instagram. Fallback manual diperlukan bagi akun personal atau kasus yang tidak dapat diakses API resmi.
+- Referensi: https://developers.facebook.com/docs/instagram-platform/reference/instagram-media/ ; https://developers.facebook.com/docs/insights/references/
+
+### C. Urutan kerja teknis yang disepakati untuk sesi berikutnya
+1. **Akses developer TikTok:** konfirmasi pemilik proyek memiliki akun TikTok for Developers dan dapat membuat app, menambahkan Login Kit + Display API, mendaftarkan redirect URI, dan meminta scopes. Approval belum diketahui.
+2. **OAuth backend:** buat state/CSRF protection, authorization-code exchange server-side, token encryption, expiry/refresh, disconnect/revoke. Client secret dan token tidak boleh dikirim atau disimpan di Flutter.
+3. **Flutter account linking:** tombol Connect TikTok, tampilan akun hasil verifikasi provider, status koneksi, reconnect, dan disconnect.
+4. **Video picker:** ambil video dari akun terhubung melalui Display API dan simpan provider video ID serta metadata minimum.
+5. **Shared submission validation:** satukan jalur API Android dan web; validasi kepemilikan melalui provider, platform campaign, tanggal, syarat konten yang tersedia, dan duplikasi.
+6. **Metrics snapshots:** simpan metrik yang diizinkan beserta provider, waktu pengambilan, dan status sinkronisasi. API error atau field yang tidak tersedia tidak boleh diperlakukan sebagai nol.
+7. **Controlled pilot:** uji dengan akun developer/test dan campaign test; bandingkan hasil API dengan bukti manual sebelum rollout.
+
+### D. Hal yang belum boleh dilakukan
+- Jangan membuat migration token/schema final sebelum OAuth proof-of-concept berhasil dan kebutuhan field provider diketahui.
+- Jangan menghapus flow username manual atau screenshot analytics sebelum pilot memenuhi acceptance criteria.
+- Jangan menyimpan access token, refresh token, client secret, atau authorization code dalam log, Flutter preferences, atau response API ke client.
+- Jangan memakai scraping, private API, atau automasi login dengan password.
+- Jangan auto-approve submission atau auto-payout hanya karena API mengembalikan video ID/views.
+- Jangan menganggap API access approved hanya karena app berhasil dibuat di developer portal.
+
+### E. Satu tindakan yang dibutuhkan dari pemilik proyek
+Konfirmasi apakah akun TikTok for Developers sudah tersedia dan apakah pemilik proyek dapat membuat aplikasi serta menambahkan produk Login Kit dan Display API. Jangan kirim Client Secret, access token, refresh token, atau kredensial ke chat. Jika belum memiliki akun developer, langkah berikutnya adalah membuat akun tersebut dan memeriksa proses persetujuan aplikasi.
+
+**Status audit:** linked account existing dan dua jalur submission sudah dipetakan; feasibility awal TikTok/YouTube/Instagram sudah diteliti. OAuth, video picker, provider verification, dan metric sync belum diimplementasikan atau diuji.
