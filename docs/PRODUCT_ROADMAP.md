@@ -847,3 +847,23 @@ Langkah berikutnya:
 6. Setelah aplikasi terdaftar, tambahkan Login Kit dan TikTok API/Display API, kemudian periksa scopes serta status approval. Jangan menganggap akses API sudah aktif hanya karena akun atau app berhasil dibuat.
 
 Belum ada akun developer, app, client key, client secret, OAuth callback, atau kode integrasi yang dibuat. Jangan meminta atau menyimpan secret melalui chat. Tahap implementasi tetap menunggu developer account dan konfigurasi produk/API yang disetujui.
+
+
+### E. Preflight aplikasi dari audit source code (2026-11-28)
+Pemeriksaan tambahan pada branch menunjukkan registrasi platform belum siap:
+- Android Gradle applicationId dan namespace masih com.example.clipkeo_mobile; ini tampak sebagai placeholder, bukan identitas package produksi yang telah ditetapkan.
+- Build type release masih memakai signingConfigs.getByName("debug"). Signing release final belum dikonfigurasi.
+- .env.example masih memakai APP_URL=http://localhost; domain publik/HTTPS belum dapat dikonfirmasi dari konfigurasi ini.
+- View Privacy Policy tersedia di resources/views/pages/privacy.blade.php, tetapi URL publiknya belum dapat diverifikasi dan isinya perlu ditinjau untuk menjelaskan pemrosesan data TikTok/OAuth.
+- Tidak ditemukan halaman Terms of Service khusus dalam daftar source path yang diaudit.
+- Android app listing / Play Store URL belum dikonfirmasi.
+
+Tindak lanjut sebelum app registration:
+1. Tetapkan domain produksi HTTPS untuk Clipkeo.
+2. Siapkan Terms of Service dan perbarui Privacy Policy khusus data akun sosial, OAuth, token, metrik, retensi, penghapusan/disconnect, serta kontak privasi.
+3. Tetapkan applicationId produksi yang unik dan permanen.
+4. Siapkan release signing key yang aman; jangan memakai debug key untuk produksi.
+5. Pastikan status distribusi Android (sudah di Play Store atau belum) dan detail yang dapat diberikan ke TikTok.
+6. Buat redirect URI HTTPS setelah domain dan route callback backend disepakati.
+
+Jangan mendaftarkan konfigurasi Android produksi menggunakan com.example.clipkeo_mobile atau debug signing. Jangan mengisi website URL dengan localhost.
