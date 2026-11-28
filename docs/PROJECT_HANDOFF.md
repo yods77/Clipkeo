@@ -1147,7 +1147,7 @@ Bagian ini melanjutkan keputusan produk di bagian 22.C dan merujuk pada docs/PRO
 - Akun TikTok for Developers: belum tersedia.
 - Aplikasi TikTok Developer untuk Clipkeo: belum dibuat.
 - Tindakan berikutnya: daftar di https://developers.tiktok.com/signup, verifikasi email, lalu masuk Developer Portal.
-- Setelah akun aktif, buat organisasi pemilik Clipkeo (disarankan untuk integrasi nyata, tetapi bukan prasyarat wajib). Siapkan aset aplikasi sebelum registrasi: nama/deskripsi, ikon 1024x1024 PNG/JPG/JPEG (maksimum 5 MB), situs resmi, Terms of Service URL, Privacy Policy URL, platform target, dan redirect URI HTTPS.
+- Setelah akun aktif, jangan langsung membuat organisasi. Tentukan dahulu apakah ada entitas bisnis terdaftar yang menaungi Clipkeo. Jika ada, nama organisasi harus menggunakan nama lengkap entitas sesuai dokumen resminya. Jika Clipkeo hanya merek/proyek tanpa entitas bisnis, pertimbangkan mendaftarkan app melalui akun developer individual; organisasi direkomendasikan tetapi tidak wajib menurut panduan Register Your App. Siapkan aset aplikasi sebelum registrasi: nama/deskripsi, ikon, situs resmi, Terms of Service URL, Privacy Policy URL, platform target, dan redirect URI HTTPS.
 - Setelah app dibuat, tambahkan Login Kit dan TikTok API/Display API; periksa scope `user.info.basic` dan `video.list` serta status approval. Membuat akun/app saja belum berarti API sudah disetujui.
 - Jangan kirim Client Secret, access token, refresh token, authorization code, atau kredensial ke chat. Semua secret harus dikelola server-side.
 
@@ -1166,3 +1166,14 @@ Pemilik proyek menyelesaikan pendaftaran akun developer. Setelah itu, lanjutkan 
 - Android Play Store listing URL/distribution status is unknown.
 
 Do not register Android production details using the placeholder package ID or debug signing. Do not use localhost as the official website URL. Before production app registration, choose the final package ID, prepare release signing, confirm the public HTTPS domain, publish Terms and updated Privacy Policy, and decide whether Android distribution is ready. Create the OAuth redirect URI only after the production domain and backend callback route are agreed.
+
+
+### H. Koreksi wajib — nama organisasi bukan nama merek bebas (2026-11-29)
+Dokumentasi resmi TikTok menyebut organization name akan ditampilkan kepada pengguna, harus mewakili nama lengkap corporate/business entity, dan tidak dapat diubah setelah organisasi dibuat. Jangan membuat organisasi bernama Clipkeo, Clipkeo Digital, Clipkeo Technologies, atau nama PT/CV yang belum terdaftar hanya berdasarkan branding.
+
+Sebelum membuat organisasi, tanyakan dan verifikasi apakah Clipkeo dimiliki oleh PT/CV/badan usaha terdaftar atau masih proyek/brand perorangan. Jika belum ada entitas bisnis, panduan Register Your App memperbolehkan app didaftarkan langsung di bawah akun developer individual; organisasi highly recommended tetapi tidak required. Pertimbangkan jalur individual dan pastikan persyaratan review Login Kit/Display API dapat dipenuhi.
+
+Referensi resmi:
+- https://developers.tiktok.com/docs/en/preparation-stage
+- https://developers.tiktok.com/docs/en/working-with-organizations
+- https://developers.tiktok.com/docs/en/getting-started-create-an-app
