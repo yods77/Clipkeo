@@ -898,3 +898,25 @@ Persiapan data perusahaan:
 6. Website resmi HTTPS dan halaman Privacy Policy serta Terms of Service yang dapat diakses publik.
 
 Status: nama badan usaha sudah dikonfirmasi oleh pemilik. Akun TikTok for Developers, organisasi, aplikasi, dan approval produk/scope masih belum dibuat/diperoleh.
+
+
+### H. Keputusan penundaan onboarding TikTok Developer — 2026-11-29
+
+Pemilik proyek memutuskan untuk menunda pendaftaran akun TikTok for Developers, pembuatan organisasi, registrasi aplikasi, dan implementasi OAuth sampai dokumen perusahaan PT. Clipkeo Global Media siap.
+
+Status:
+- [x] Nama badan usaha pemilik Clipkeo dikonfirmasi: PT. Clipkeo Global Media.
+- [x] Keputusan: proses developer onboarding ditunda sementara.
+- [ ] Pemilik menyiapkan dokumen legal perusahaan (akta/AHU, NIB, alamat resmi).
+- [ ] Pemilik menyiapkan email resmi perusahaan dan penetapan pengelola yang berwenang.
+- [ ] Tim menyiapkan/meninjau domain HTTPS, Privacy Policy, dan Terms of Service sebelum registrasi aplikasi.
+- [ ] Setelah dokumen siap, lanjutkan onboarding organisasi/app di TikTok Developer Portal dan periksa kelayakan Login Kit + Display API.
+
+Selama penundaan:
+- Jangan membuat akun/organisasi/app developer atau mengirim aplikasi untuk review.
+- Jangan meminta atau menyimpan kredensial perusahaan di chat.
+- Jangan mulai implementasi OAuth atau migration token.
+- Jangan mengubah submission manual yang sedang berjalan.
+- Pengembangan Clipkeo lainnya dapat berlanjut terpisah; penundaan ini hanya untuk integrasi akun sosial/TikTok.
+
+**Resume trigger:** pemilik proyek menyatakan dokumen perusahaan telah siap dan ingin melanjutkan onboarding.
