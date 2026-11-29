@@ -920,3 +920,62 @@ Selama penundaan:
 - Pengembangan Clipkeo lainnya dapat berlanjut terpisah; penundaan ini hanya untuk integrasi akun sosial/TikTok.
 
 **Resume trigger:** pemilik proyek menyatakan dokumen perusahaan telah siap dan ingin melanjutkan onboarding.
+
+
+---
+
+## 19. Prioritas Baru — UI/UX Refresh Aplikasi Android Clipper (2026-11-29)
+
+Pemilik proyek memutuskan memprioritaskan perapian UI/UX aplikasi Android Clipkeo sebelum melanjutkan onboarding TikTok Developer dan integrasi OAuth. Aplikasi Android hanya untuk pengguna Clipper; seluruh akses Admin/Publisher tetap melalui website.
+
+### A. Tujuan
+Membuat aplikasi terasa konsisten, modern, mudah dipahami, dan berorientasi pada tindakan utama Clipper: menemukan campaign, memahami brief, mengirim submission, memantau status/views, dan menarik penghasilan.
+
+### B. Audit source code awal
+Audit statis pada branch \`fix/security-authentication\` menemukan:
+- \`main_screen.dart\` menggunakan bottom navigation hitam dengan aksen lime dan floating search FAB di tengah; menu utama menampilkan Beranda, Dompet, Submissions, dan Profil.
+- \`dashboard_screen.dart\` memakai background abu-abu/putih dan beberapa aksen warna, sementara sejumlah screen lain menggunakan dark surfaces.
+- \`wallet_screen.dart\` memakai kartu saldo gelap/neon lime di dalam pola scaffold tersendiri.
+- \`mission_screen.dart\` memakai tab gelap kapsul dengan indikator neon lime.
+- \`search_campaign_screen.dart\` memiliki pencarian/filter kategori, tetapi perlu ditinjau kembali kepadatan informasi dan hierarki kartu campaign.
+- \`submission_form_screen.dart\` masih memakai pola form Dark Elite dan meminta input link, views, caption, akun sosial, serta file analytics.
+- Secara keseluruhan, ada campuran gaya light, dark, gradient, dan neon accent yang belum sepenuhnya menjadi satu design system.
+Audit ini adalah pembacaan source, belum pengujian visual seluruh layar pada perangkat.
+
+### C. Pembelajaran kompetitor dari materi publik
+- TryBuzzer menonjolkan informasi rate, minimum views, budget tersisa, filter campaign, daftar video dari akun terhubung, status submission, dan alasan penolakan yang jelas. Referensi: https://www.trybuzzer.com/cara-kerja
+- TernakKlip menekankan alur creator end-to-end, onboarding terpandu, dashboard, akun sosial, notifikasi yang menuju layar relevan, dan navigasi konsisten. Referensi: https://ternakklip.com/id/get-started ; https://ternakklip.com/id/changelog
+- Clipkeo perlu mengadopsi prinsip UX yang terbukti berguna, bukan menyalin identitas visual atau seluruh kebijakan produk kompetitor.
+
+### D. Arah desain yang disarankan
+- Tetapkan satu design system: warna dasar, warna aksen, typography, spacing, radius, elevation, iconography, button/input/card variants, empty/loading/error states.
+- Pertahankan pengenalan brand Clipkeo (charcoal/black dan lime dapat dipertahankan sebagai aksen), tetapi jangan memakai neon untuk semua komponen; gunakan kontras dan warna status secara semantik.
+- Pilih light/dark mode secara konsisten; keputusan final dibuat setelah review screenshot aplikasi berjalan dan preferensi pemilik.
+- Gunakan komponen reusable dan responsive layout; kurangi variasi style per screen.
+- Prioritaskan keterbacaan, accessibility, loading/error feedback, dan satu aksi utama yang jelas per layar.
+
+### E. Urutan kerja
+1. Audit UI berjalan: screenshot dan alur Dashboard, Campaign list, Campaign detail, Submission, Wallet, Profile, Notification, dan navigation.
+2. Susun design direction dan design tokens; sepakati referensi visual sebelum coding.
+3. Redesign navigasi utama dan Dashboard.
+4. Redesign Campaign Marketplace dan Campaign Detail.
+5. Redesign Submission flow dan status tracking, tanpa mengubah aturan bisnis/backend.
+6. Redesign Wallet, withdrawal, notifications, dan profile.
+7. Regression test seluruh fungsi: API, auth, FCM, image URLs, submission upload, wallet, dan navigation pada perangkat Android.
+
+### F. Acceptance criteria
+- Tampilan konsisten di seluruh layar utama; tidak ada campuran gaya yang terasa tidak disengaja.
+- Clipper dapat menemukan campaign dan memahami reward, syarat, platform, deadline/budget yang tersedia dengan cepat.
+- Status submission dan alasan penolakan mudah ditemukan.
+- Alur submission tidak kehilangan field, validasi, atau file analytics yang diwajibkan.
+- Wallet, saldo, riwayat transaksi, dan withdrawal tetap akurat.
+- Notifikasi membuka konteks yang benar.
+- Tidak ada perubahan akses admin ke Android; admin tetap website.
+- Seluruh perubahan dibuat pada branch \`fix/security-authentication\` dan diuji sebelum commit/push.
+
+### G. Batasan scope
+- UI/UX refresh didahulukan; TikTok Developer onboarding/OAuth tetap ditunda menunggu dokumen PT. Clipkeo Global Media.
+- Jangan menambah API OAuth, token schema, atau provider video picker dalam pekerjaan UI refresh.
+- Jangan mengubah backend/business logic kecuali ditemukan bug yang harus dipisahkan dan disetujui.
+- Jangan menyalin logo, warna, aset, atau layar kompetitor secara persis.
+- Belum ada perubahan kode UI yang dilakukan pada audit awal ini; implementasi dimulai setelah design direction disepakati dan screenshot/current device review dilakukan.
