@@ -1200,3 +1200,27 @@ Persiapan:
 Dokumentasi: https://developers.tiktok.com/docs/en/getting-started-create-an-app ; https://developers.tiktok.com/docs/en/working-with-organizations .
 
 Status: nama badan usaha telah dikonfirmasi; developer account, organization, app, Login Kit/Display API products, scopes, dan review belum dibuat atau disetujui.
+
+
+### J. Keputusan penundaan TikTok Developer onboarding — 2026-11-29
+
+Pemilik proyek memutuskan menunda pendaftaran TikTok Developer dan integrasi OAuth sampai dokumen PT. Clipkeo Global Media dipersiapkan.
+
+Checklist sebelum melanjutkan:
+- [ ] Akta pendirian dan perubahan terakhir (jika ada).
+- [ ] SK pengesahan AHU.
+- [ ] NIB.
+- [ ] Alamat resmi perusahaan.
+- [ ] Email resmi perusahaan untuk mengelola akun developer.
+- [ ] Identitas serta bukti kewenangan pengelola/perwakilan bila diminta.
+- [ ] Domain website publik HTTPS.
+- [ ] Privacy Policy yang mencakup OAuth, data akun sosial, metrik, retensi, disconnect/penghapusan, dan kontak privasi.
+- [ ] Terms of Service yang dapat diakses publik.
+
+Selama ditunda:
+- Jangan buat akun/organisasi/app TikTok Developer atau ajukan review.
+- Jangan kirim dokumen legal, password, client secret, access token, atau refresh token melalui chat.
+- Jangan implementasikan OAuth, token storage, atau video picker.
+- Pertahankan alur linked-account dan submission manual saat ini; jangan hapus fallback yang berjalan.
+
+**Resume trigger:** pemilik proyek mengonfirmasi dokumen siap dan meminta melanjutkan. Setelah itu verifikasi nama badan usaha persis sesuai dokumen legal, lalu lanjutkan onboarding TikTok Developer. Penundaan ini tidak memblokir pengembangan Clipkeo lain yang tidak bergantung pada TikTok OAuth.
