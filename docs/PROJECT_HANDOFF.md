@@ -1224,3 +1224,57 @@ Selama ditunda:
 - Pertahankan alur linked-account dan submission manual saat ini; jangan hapus fallback yang berjalan.
 
 **Resume trigger:** pemilik proyek mengonfirmasi dokumen siap dan meminta melanjutkan. Setelah itu verifikasi nama badan usaha persis sesuai dokumen legal, lalu lanjutkan onboarding TikTok Developer. Penundaan ini tidak memblokir pengembangan Clipkeo lain yang tidak bergantung pada TikTok OAuth.
+
+
+---
+
+## 24. Handoff — Prioritas UI/UX Refresh Android Clipper (2026-11-29)
+
+### Keputusan produk
+Pemilik proyek ingin merapikan UI/UX aplikasi Android Clipkeo karena pengalaman visual dan alurnya dirasa belum setara dengan aplikasi TryBuzzer dan TernakKlip. Fokus kerja berikutnya adalah UI/UX refresh aplikasi Clipper.
+
+**Batas produk:**
+- Android app hanya untuk role Clipper.
+- Admin/Publisher menggunakan website; jangan menambahkan admin feature/navigation ke Android.
+- TikTok Developer onboarding/OAuth ditunda sampai dokumen PT. Clipkeo Global Media siap.
+- Integrasi akun sosial dan submission otomatis tetap menjadi roadmap terpisah; UI refresh tidak boleh mengasumsikan OAuth sudah tersedia.
+
+### Temuan source code awal (statis)
+Branch acuan: \`fix/security-authentication\`.
+- \`main_screen.dart\`: bottom navigation dark + lime, floating search FAB; empat menu utama Beranda, Dompet, Submissions, Profil.
+- \`dashboard_screen.dart\`: background abu-abu/putih dan aksen beragam.
+- \`wallet_screen.dart\`: kartu saldo charcoal/neon lime.
+- \`mission_screen.dart\`: dark pill tabs dan lime indicator.
+- \`search_campaign_screen.dart\`: search/filter sudah tersedia, tetapi hierarchy dan kepadatan kartu perlu evaluasi.
+- \`submission_form_screen.dart\`: form masih meminta akun sosial, link video, current views, caption, dan file analytics; jangan menghapus field/validasi yang ada saat merapikan UI.
+- Ada campuran light/dark/gradient/neon antarhalaman; belum ada design system tunggal yang jelas.
+Ini audit source code, bukan validasi visual pada perangkat. Perlu screenshot aktual untuk memutuskan desain akhir.
+
+### Referensi pembelajaran UX kompetitor
+- TryBuzzer public how-to: https://www.trybuzzer.com/cara-kerja — informasi campaign (rate/min views/budget), filter, linked account, video selection, status submission, rejection reason, dan wallet.
+- TernakKlip creator onboarding: https://ternakklip.com/id/get-started — alur creator campaign → social account → submit → payout.
+- TernakKlip changelog: https://ternakklip.com/id/changelog — guided UX, contextual push notification, bottom navigation, widget, dan akun sosial.
+Ambil prinsip UX dan pola alur; jangan menyalin aset atau identitas visual kompetitor.
+
+### Rencana eksekusi
+1. Minta screenshot terbaru dari perangkat untuk Dashboard, Campaign list, Campaign detail, Submission, Wallet, Profile, Notification, serta bottom navigation.
+2. Review screenshot bersama pemilik dan sepakati arah visual: light/dark, warna brand, typography, cards, buttons, tabs, status, dan icon.
+3. Buat reusable design tokens/widgets sebelum merombak seluruh screen.
+4. Implementasi bertahap: navigation + dashboard; campaign list/detail; submission/status; wallet/withdrawal; profile/notification.
+5. Jalankan regression test pada Android fisik dan pastikan API/backend tetap bekerja.
+
+### Guardrails
+- Jangan commit redesign massal sebelum arah desain disetujui.
+- Jangan mengubah endpoint, schema, aturan submission, perhitungan saldo, withdrawal, atau FCM hanya demi perubahan tampilan.
+- Pertahankan alur manual submission dan fallback yang ada sampai integrasi API resmi platform tersedia.
+- Uji seluruh fungsi yang sudah ada: login, campaign images, submit analytics, FCM foreground/background/terminated, wallet, deposit/withdrawal, dan navigation.
+- Kerjakan di branch \`fix/security-authentication\`; jangan merge ke \`main\` tanpa persetujuan.
+
+### Status saat handoff
+- [x] Keputusan UI/UX refresh disepakati sebagai prioritas berikutnya.
+- [x] Audit source code awal untuk screen utama.
+- [x] Referensi publik TryBuzzer dan TernakKlip ditinjau.
+- [ ] Review screenshot aktual perangkat.
+- [ ] Design direction dan design system disetujui.
+- [ ] Implementasi UI dimulai.
+- [ ] Regression tests dan perangkat Android.
