@@ -7,7 +7,7 @@
 > **Branch acuan untuk pembaruan Android UI/UX:** `feat/android-ui-ux-refresh`  
 > **Branch integrasi backend/security:** `fix/security-authentication`  
 > **Pembaruan terakhir:** 2026-11-30 — Inter diterapkan sebagai font utama dan skala ukuran teks/padding/radius dipadatkan pada seluruh screen aktif  
-> **Baseline kode Android yang ditinjau:** commit `8b246c4ac8f4a63d6c3459c7287d6d31c4aec4df` — Inter dan compact UI sizing diterapkan  
+> **Baseline kode Android yang ditinjau:** commit `352d3bc821d87fedea91b18559f7028c150d1c31` — Inter dan compact UI sizing diterapkan  
 > **Penting:** item roadmap adalah rekomendasi/temuan audit, bukan klaim bahwa fitur sudah tersedia atau sudah diuji. Verifikasi ulang kode dan perilaku aktual sebelum implementasi.
 
 ---

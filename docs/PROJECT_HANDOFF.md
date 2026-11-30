@@ -6,7 +6,7 @@
 > **Repository:** https://github.com/yods77/Clipkeo  
 > **Branch kerja Android UI/UX:** `feat/android-ui-ux-refresh`  
 > **Branch integrasi backend/security:** `fix/security-authentication`  
-> **Commit kode Android terakhir:** `8b246c4ac8f4a63d6c3459c7287d6d31c4aec4df` — `feat(android): apply Inter typography and compact UI sizing`  
+> **Commit kode Android terakhir:** `352d3bc821d87fedea91b18559f7028c150d1c31` — `fix(android): remove leftover typography preview spacing`  
 > **Aturan penting:** kerjakan refresh Android di branch UI/UX; jangan merge ke `main` tanpa instruksi eksplisit dari pemilik proyek.
 
 ---
