@@ -152,7 +152,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         // CUSTOM HEADER (Back Button + Title)
                         Padding(
                           padding: EdgeInsets.symmetric(
-                            horizontal: 24.w,
+                            horizontal: 20.w,
                             vertical: 10.h,
                           ),
                           child: Row(
@@ -206,7 +206,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                     child: Text(
                                       "Hall of Fame",
                                       style: TextStyle(
-                                        fontSize: 20.sp,
+                                        fontSize: 21.sp,
                                         fontWeight: FontWeight.bold,
                                         color: textDark,
                                       ),
@@ -230,8 +230,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                           ), // Muncul setelah Header selesai
                           child: Container(
                             width: double.infinity,
-                            margin: EdgeInsets.symmetric(horizontal: 24.w),
-                            padding: EdgeInsets.all(20.w),
+                            margin: EdgeInsets.symmetric(horizontal: 20.w),
+                            padding: EdgeInsets.all(18.w),
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 begin: Alignment.bottomLeft,
@@ -246,7 +246,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                   ).withOpacity(0.4),
                                 ],
                               ),
-                              borderRadius: BorderRadius.circular(24.r),
+                              borderRadius: BorderRadius.circular(20.r),
                               border: Border.all(color: Colors.white, width: 2),
                               boxShadow: [
                                 BoxShadow(
@@ -265,7 +265,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                     Text(
                                       "TOP CLIPPERS",
                                       style: TextStyle(
-                                        fontSize: 12.sp,
+                                        fontSize: 13.sp,
                                         fontWeight: FontWeight.bold,
                                         color: Colors.grey[700],
                                       ),
@@ -305,8 +305,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         Expanded(
                           child: ListView.builder(
                             padding: EdgeInsets.symmetric(
-                              horizontal: 24.w,
-                              vertical: 20
+                              horizontal: 20.w,
+                              vertical: 18
                                   .h, // Tambahin dikit biar gak nempel kartu atas
                             ),
                             itemCount: leaderboardData.length,
@@ -343,12 +343,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
-      padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
+      padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 15.w),
       decoration: BoxDecoration(
         color: isMe
             ? neonGreen.withOpacity(0.1)
             : Colors.white, // Highlight Hijau Tipis kalau user sendiri
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
           // Border Hijau kalau sendiri, Putih kalau orang lain
           color: isMe ? neonGreen : Colors.transparent,
@@ -380,7 +380,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 : Text(
                     "#$rank",
                     style: TextStyle(
-                      fontSize: 14.sp,
+                      fontSize: 15.sp,
                       fontWeight: FontWeight.bold,
                       color: textGrey,
                     ),
@@ -438,7 +438,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       child: Text(
                         user['name'] ?? "User",
                         style: TextStyle(
-                          fontSize: 14.sp,
+                          fontSize: 15.sp,
                           fontWeight: FontWeight.bold,
                           color: textDark,
                         ),
@@ -459,7 +459,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         child: Text(
                           "YOU",
                           style: TextStyle(
-                            fontSize: 9.sp,
+                            fontSize: 10.sp,
                             color: neonGreen,
                             fontWeight: FontWeight.bold,
                           ),
@@ -474,12 +474,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
                   decoration: BoxDecoration(
                     color: _getTierColor(user['tier_name'] ?? "Newbie"),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
                     user['tier_name'] ?? "Newbie",
                     style: TextStyle(
-                      fontSize: 10.sp,
+                      fontSize: 11.sp,
                       fontWeight: FontWeight.w600,
                       color: _getTierTextColor(user['tier_name'] ?? "Newbie"),
                     ),
@@ -496,7 +496,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               Text(
                 NumberFormat.compact().format(user['xp']), // Format 1.2K
                 style: TextStyle(
-                  fontSize: 16.sp,
+                  fontSize: 17.sp,
                   fontWeight: FontWeight.bold,
                   color: textDark,
                 ),
@@ -504,7 +504,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               Text(
                 "XP",
                 style: TextStyle(
-                  fontSize: 10.sp,
+                  fontSize: 11.sp,
                   color: Colors.grey,
                   fontWeight: FontWeight.bold,
                 ),
@@ -530,7 +530,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             "Memuat peringkat...",
             style: TextStyle(
               color: textGrey,
-              fontSize: 12.sp,
+              fontSize: 13.sp,
               fontWeight: FontWeight.w500,
             ),
           ),

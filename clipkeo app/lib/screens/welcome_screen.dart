@@ -104,10 +104,10 @@ class WelcomeScreen extends StatelessWidget {
             alignment: Alignment.bottomCenter,
             child: Container(
               padding: EdgeInsets.only(
-                left: 30,
-                right: 30,
+                left: 24,
+                right: 24,
                 top: 60,
-                bottom: 30 + bottomPadding,
+                bottom: 24 + bottomPadding,
               ),
               width: double.infinity,
               child: Column(
@@ -116,7 +116,7 @@ class WelcomeScreen extends StatelessWidget {
                 children: [
                   Text(
                     "Cuma Bikin Konten\nBisa Hasilin Uang",
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.inter(
                       color: const Color(0xFF1A1A1A),
                       fontSize: 32,
                       fontWeight: FontWeight.w700, // Super Bold / Black
@@ -130,7 +130,7 @@ class WelcomeScreen extends StatelessWidget {
                     "Bergabung dengan ribuan kreator Clipkeo. Selesaikan campaign, kumpulkan poin, dan tarik uang tunai kapan saja.",
                     style: TextStyle(
                       color: Colors.grey.shade600,
-                      fontSize: 14,
+                      fontSize: 15,
                       height: 1.0,
                     ),
                   ),
@@ -152,7 +152,7 @@ class WelcomeScreen extends StatelessWidget {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFC8FF00),
                             foregroundColor: Colors.black,
-                            padding: const EdgeInsets.symmetric(vertical: 20),
+                            padding: const EdgeInsets.symmetric(vertical: 18),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(30),
                             ),
@@ -164,7 +164,7 @@ class WelcomeScreen extends StatelessWidget {
                           child: const Text(
                             "Mulai Sekarang",
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 17,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

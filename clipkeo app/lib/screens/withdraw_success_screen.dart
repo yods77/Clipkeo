@@ -52,7 +52,7 @@ class WithdrawSuccessScreen extends StatelessWidget {
       backgroundColor: const Color(0xFF08090B),
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -63,7 +63,7 @@ class WithdrawSuccessScreen extends StatelessWidget {
                 'CLIPKEO',
                 style: TextStyle(
                   color: const Color(0xFFC8FF00),
-                  fontSize: 11.sp,
+                  fontSize: 12.sp,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 3,
                 ),
@@ -126,7 +126,7 @@ class WithdrawSuccessScreen extends StatelessWidget {
                     Text(
                       _statusDescription(),
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 14.sp, color: Colors.white70, height: 1.5),
+                      style: TextStyle(fontSize: 15.sp, color: Colors.white70, height: 1.5),
                     ),
                   ],
                 ),
@@ -149,7 +149,7 @@ class WithdrawSuccessScreen extends StatelessWidget {
                   },
                   child: Container(
                     width: double.infinity,
-                    padding: EdgeInsets.symmetric(vertical: 18.h),
+                    padding: EdgeInsets.symmetric(vertical: 16.h),
                     decoration: BoxDecoration(
                       color: const Color(0xFFC8FF00), // Lime Green
                       borderRadius: BorderRadius.circular(30.r),
@@ -167,7 +167,7 @@ class WithdrawSuccessScreen extends StatelessWidget {
                         style: TextStyle(
                           color: Colors.black,
                           fontWeight: FontWeight.bold,
-                          fontSize: 16.sp,
+                          fontSize: 17.sp,
                         ),
                       ),
                     ),

@@ -63,7 +63,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       backgroundColor: Colors.black,
       appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(25.w),
+        padding: EdgeInsets.all(21.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -71,7 +71,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               style: TextStyle(color: Colors.white, fontSize: 26.sp, fontWeight: FontWeight.bold)),
             SizedBox(height: 10.h),
             Text("Kami telah mengirimkan kode 6-digit ke ${widget.email}", 
-              style: TextStyle(color: Colors.grey, fontSize: 14.sp)),
+              style: TextStyle(color: Colors.grey, fontSize: 15.sp)),
             
             SizedBox(height: 40.h),
 
@@ -81,7 +81,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               controller: _otpController,
               keyboardType: TextInputType.number,
               maxLength: 6,
-              style: const TextStyle(color: Colors.white, letterSpacing: 10, fontSize: 20),
+              style: const TextStyle(color: Colors.white, letterSpacing: 10, fontSize: 21),
               textAlign: TextAlign.center,
               decoration: _inputStyle("000000"),
             ),
@@ -109,12 +109,12 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 onPressed: _isLoading ? null : _handleResetPassword,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFC8FF00),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
                 ),
                 child: _isLoading 
                   ? const CircularProgressIndicator(color: Colors.black)
                   : const Text("Reset Password", 
-                      style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16)),
+                      style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 17)),
               ),
             ),
           ],
@@ -126,7 +126,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   Widget _buildLabel(String text) {
     return Padding(
       padding: EdgeInsets.only(bottom: 8.h),
-      child: Text(text, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 14.sp)),
+      child: Text(text, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 15.sp)),
     );
   }
 
@@ -137,7 +137,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       filled: true,
       fillColor: Colors.white.withOpacity(0.05),
       counterText: "",
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide.none),
     );
   }
 }

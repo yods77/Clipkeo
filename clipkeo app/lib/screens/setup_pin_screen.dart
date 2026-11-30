@@ -63,7 +63,7 @@ class _SetupPinScreenState extends State<SetupPinScreen> {
       ),
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -112,7 +112,7 @@ class _SetupPinScreenState extends State<SetupPinScreen> {
                     letterSpacing: 12,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
                   ),
                 ),
@@ -149,7 +149,7 @@ class _SetupPinScreenState extends State<SetupPinScreen> {
                       : Text(
                           "Simpan PIN",
                           style: TextStyle(
-                            fontSize: 16.sp,
+                            fontSize: 17.sp,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

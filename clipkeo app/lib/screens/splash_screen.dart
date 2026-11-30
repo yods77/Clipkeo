@@ -103,7 +103,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         "Monetize Your Creativity",
                         style: TextStyle(
                           color: Colors.grey[600],
-                          fontSize: 12.sp,
+                          fontSize: 13.sp,
                           letterSpacing: 1.0,
                           fontWeight: FontWeight.w500,
                         ),

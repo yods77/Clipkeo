@@ -103,7 +103,7 @@ class _RegisterNameScreenState extends State<RegisterNameScreen> {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -131,7 +131,7 @@ class _RegisterNameScreenState extends State<RegisterNameScreen> {
                   hintStyle: TextStyle(color: Colors.grey.withOpacity(0.6)),
                   filled: true,
                   fillColor: Colors.transparent,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                   
                   // Border saat diam (Putih Tipis)
                   enabledBorder: OutlineInputBorder(
@@ -167,7 +167,7 @@ class _RegisterNameScreenState extends State<RegisterNameScreen> {
                     style: TextStyle(
                       color: _isButtonDisabled ? const Color.fromARGB(255, 219, 219, 219) : const Color.fromARGB(255, 19, 19, 19),
                       fontWeight: FontWeight.bold,
-                      fontSize: 16,
+                      fontSize: 17,
                     ),
                   ),
                 ),

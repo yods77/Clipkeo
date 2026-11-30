@@ -51,7 +51,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       backgroundColor: Colors.black,
       appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
       body: Padding(
-        padding: EdgeInsets.all(25.w),
+        padding: EdgeInsets.all(21.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -66,7 +66,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             SizedBox(height: 10.h),
             Text(
               "Masukkan email terdaftar, kami akan kirimkan kode OTP untuk reset password kamu.",
-              style: TextStyle(color: Colors.grey, fontSize: 14.sp),
+              style: TextStyle(color: Colors.grey, fontSize: 15.sp),
             ),
             SizedBox(height: 30.h),
 

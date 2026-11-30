@@ -103,7 +103,7 @@ class _MissionScreenState extends State<MissionScreen>
     final double spacerWidth = 45.w;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(24.w, 20.h, 24.w, 10.h),
+      padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 10.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -138,7 +138,7 @@ class _MissionScreenState extends State<MissionScreen>
   Widget _buildDarkEliteTabBar() {
     return Container(
       height: 55.h,
-      margin: EdgeInsets.symmetric(horizontal: 24.w),
+      margin: EdgeInsets.symmetric(horizontal: 20.w),
       decoration: BoxDecoration(
         color: const Color(0xFF252525), // Hitam Pekat
         borderRadius: BorderRadius.circular(30.r),
@@ -158,16 +158,16 @@ class _MissionScreenState extends State<MissionScreen>
               Colors.black, // Warna teks saat dipilih (kontras dengan Lime)
           unselectedLabelColor:
               Colors.grey[400], // Warna teks saat tidak dipilih
-          labelStyle: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.sp),
+          labelStyle: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.sp),
           unselectedLabelStyle: TextStyle(
             fontWeight: FontWeight.w600,
-            fontSize: 13.sp,
+            fontSize: 14.sp,
           ),
           indicatorSize: TabBarIndicatorSize.tab,
           dividerColor: Colors.transparent,
           indicator: BoxDecoration(
             color: const Color(0xFFC8FF00), // Lime Green Indicator
-            borderRadius: BorderRadius.circular(25.r),
+            borderRadius: BorderRadius.circular(20.r),
             boxShadow: [
               BoxShadow(
                 color: const Color(0xFFC8FF00).withOpacity(0.3),
@@ -208,7 +208,7 @@ class _MissionScreenState extends State<MissionScreen>
         backgroundColor: const Color(0xFF171A1D),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
           children: [
             SizedBox(height: MediaQuery.of(context).size.height * 0.20),
             FadeIn(
@@ -217,7 +217,7 @@ class _MissionScreenState extends State<MissionScreen>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: EdgeInsets.all(22.w),
+                    padding: EdgeInsets.all(19.w),
                     decoration: BoxDecoration(
                       color: const Color(0xFFC8FF00).withOpacity(0.08),
                       shape: BoxShape.circle,
@@ -237,7 +237,7 @@ class _MissionScreenState extends State<MissionScreen>
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white70,
-                      fontSize: 13.sp,
+                      fontSize: 14.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -247,7 +247,7 @@ class _MissionScreenState extends State<MissionScreen>
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white38,
-                      fontSize: 10.sp,
+                      fontSize: 11.sp,
                     ),
                   ),
                 ],
@@ -263,7 +263,7 @@ class _MissionScreenState extends State<MissionScreen>
       color: const Color(0xFFC8FF00),
       backgroundColor: const Color(0xFF000000),
       child: ListView.builder(
-        padding: EdgeInsets.fromLTRB(24.w, 20.h, 24.w, 40.h),
+        padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 34.h),
         itemCount: filtered.length,
         itemBuilder: (context, index) {
           final item = filtered[index];
@@ -275,8 +275,8 @@ class _MissionScreenState extends State<MissionScreen>
             duration: const Duration(milliseconds: 600),
             delay: Duration(milliseconds: 100 * index),
             child: Container(
-              margin: EdgeInsets.only(bottom: 20.h),
-              padding: EdgeInsets.all(22.w),
+              margin: EdgeInsets.only(bottom: 18.h),
+              padding: EdgeInsets.all(19.w),
               decoration: BoxDecoration(
                 color: const Color(0xFF252525),
                 borderRadius: BorderRadius.circular(30.r),
@@ -299,7 +299,7 @@ class _MissionScreenState extends State<MissionScreen>
                           bounty?['title'] ?? "Campaign",
                           style: TextStyle(
                             fontWeight: FontWeight.w900,
-                            fontSize: 16.sp,
+                            fontSize: 17.sp,
                             color: Colors.white,
                             letterSpacing: -0.5,
                           ),
@@ -324,7 +324,7 @@ class _MissionScreenState extends State<MissionScreen>
                         "Laporan: ${NumberFormat.decimalPattern('id').format(item['views_count'])} Views",
                         style: TextStyle(
                           color: Colors.grey[400],
-                          fontSize: 13.sp,
+                          fontSize: 14.sp,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -349,7 +349,7 @@ class _MissionScreenState extends State<MissionScreen>
                         ).format(DateTime.parse(item['created_at'])),
                         style: TextStyle(
                           color: Colors.white54,
-                          fontSize: 11.sp,
+                          fontSize: 12.sp,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -385,7 +385,7 @@ class _MissionScreenState extends State<MissionScreen>
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
         color: Colors.red.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(15.r),
+        borderRadius: BorderRadius.circular(13.r),
         border: Border.all(color: Colors.red.withOpacity(0.3)),
       ),
       child: Row(
@@ -397,7 +397,7 @@ class _MissionScreenState extends State<MissionScreen>
               "Ditolak: ${reason ?? 'Data tidak valid'}",
               style: TextStyle(
                 color: Colors.red[300],
-                fontSize: 11.sp,
+                fontSize: 12.sp,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -424,7 +424,7 @@ class _MissionScreenState extends State<MissionScreen>
             style: TextStyle(
               color: const Color(0xFFC8FF00),
               fontWeight: FontWeight.w900,
-              fontSize: 16.sp,
+              fontSize: 17.sp,
             ),
           ),
         ],
@@ -454,7 +454,7 @@ class _MissionScreenState extends State<MissionScreen>
         label,
         style: TextStyle(
           color: color,
-          fontSize: 10.sp,
+          fontSize: 11.sp,
           fontWeight: FontWeight.w900,
           letterSpacing: 0.5,
         ),

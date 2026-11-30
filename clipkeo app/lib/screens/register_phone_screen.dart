@@ -131,7 +131,7 @@ class _RegisterPhoneScreenState extends State<RegisterPhoneScreen> {
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -147,7 +147,7 @@ class _RegisterPhoneScreenState extends State<RegisterPhoneScreen> {
               // Teks Sapaan Personal
               Text(
                 "Halo ${widget.name}, kami butuh nomor untuk verifikasi.",
-                style: TextStyle(color: Colors.grey.withOpacity(0.7), fontSize: 14),
+                style: TextStyle(color: Colors.grey.withOpacity(0.7), fontSize: 15),
               ),
               const SizedBox(height: 30),
 
@@ -162,7 +162,7 @@ class _RegisterPhoneScreenState extends State<RegisterPhoneScreen> {
                   hintStyle: TextStyle(color: Colors.grey.withOpacity(0.6)),
                   filled: true,
                   fillColor: Colors.transparent,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                   
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30),
@@ -201,7 +201,7 @@ class _RegisterPhoneScreenState extends State<RegisterPhoneScreen> {
                         style: TextStyle(
                           color: _isButtonDisabled ? const Color.fromARGB(255, 212, 212, 212) : const Color.fromARGB(255, 5, 5, 5),
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                          fontSize: 17,
                         ),
                       ),
                 ),

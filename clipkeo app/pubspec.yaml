@@ -60,15 +60,6 @@ flutter:
     - assets/videos/splash_video.mp4
     - assets/banks/
 
-  # Perbaikan 2: 'fonts' harus menjorok 2 spasi (masuk ke dalam flutter)
-  fonts:
-    - family: Poppins
-      fonts:
-        - asset: assets/fonts/Poppins-Regular.ttf
-        - asset: assets/fonts/Poppins-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Poppins-Bold.ttf
-          weight: 700
 
 # Perbaikan 3: Settingan Icon dipindah ke PALING BAWAH (Sejajar tembok kiri)
 flutter_launcher_icons:

@@ -150,7 +150,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
           builder: (context) => AlertDialog(
             backgroundColor: const Color(0xFF1E1E1E),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
+              borderRadius: BorderRadius.circular(13),
               side: const BorderSide(color: Color(0xFF333333)),
             ),
             title: Row(
@@ -166,7 +166,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
                     message.notification!.title ?? "Notifikasi",
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 16.sp,
+                      fontSize: 17.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -175,7 +175,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
             ),
             content: Text(
               message.notification!.body ?? "Ada pesan baru masuk.",
-              style: TextStyle(color: Colors.grey[300], fontSize: 14.sp),
+              style: TextStyle(color: Colors.grey[300], fontSize: 15.sp),
             ),
             actions: [
               TextButton(
@@ -404,7 +404,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: isActive ? const Color(0xFFC8FF00) : Colors.grey[400],
-                fontSize: 9.sp,
+                fontSize: 10.sp,
                 height: 1,
                 fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
               ),

@@ -149,7 +149,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     // 1. KONDISI LOADING (SKELETON)
     if (_notifications == null) {
       return ListView.builder(
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+        padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
         itemCount: 6,
         itemBuilder: (context, index) => _buildSkeletonItem(),
       );
@@ -188,7 +188,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
               onTap: () => _markAsRead(notif['id'].toString(), index),
               child: Container(
                 color: isRead ? Colors.white : const Color(0xFFC8FF00).withOpacity(0.05),
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+                padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 15.h),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -206,7 +206,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                   notif['title'],
                                   style: TextStyle(
                                     fontWeight: isRead ? FontWeight.w600 : FontWeight.w900,
-                                    fontSize: 14.sp,
+                                    fontSize: 15.sp,
                                     color: Colors.black87,
                                   ),
                                   maxLines: 1,
@@ -215,14 +215,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
                               ),
                               Text(
                                 notif['created_at'],
-                                style: TextStyle(color: Colors.grey[500], fontSize: 10.sp),
+                                style: TextStyle(color: Colors.grey[500], fontSize: 11.sp),
                               ),
                             ],
                           ),
                           SizedBox(height: 4.h),
                           Text(
                             notif['message'],
-                            style: TextStyle(color: Colors.grey[600], fontSize: 12.sp, height: 1.4),
+                            style: TextStyle(color: Colors.grey[600], fontSize: 13.sp, height: 1.4),
                           ),
                         ],
                       ),
@@ -248,7 +248,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     return Pulse(
       infinite: true,
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 16.h),
+        padding: EdgeInsets.symmetric(vertical: 15.h),
         child: Row(
           children: [
             Container(

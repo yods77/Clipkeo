@@ -20,14 +20,14 @@ class TutorialPage extends StatelessWidget {
         ),
         title: Text(
           "Video Tutorial",
-          style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold),
+          style: TextStyle(color: Colors.white, fontSize: 17.sp, fontWeight: FontWeight.bold),
         ),
       ),
       // 🔥 BODY DIBUNGKUS SingleChildScrollView AGAR BISA DI-SCROLL
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: Padding(
-          padding: EdgeInsets.all(20.w),
+          padding: EdgeInsets.all(18.w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -38,7 +38,7 @@ class TutorialPage extends StatelessWidget {
               SizedBox(height: 10.h),
               Text(
                 "Tonton video ini sampai habis untuk memastikan submission kamu diterima oleh admin.",
-                style: TextStyle(color: Colors.grey, fontSize: 13.sp),
+                style: TextStyle(color: Colors.grey, fontSize: 14.sp),
               ),
               SizedBox(height: 20.h),
               
@@ -66,20 +66,20 @@ class TutorialPage extends StatelessWidget {
 
   Widget _buildStepItem(String number, String text) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 16.h),
+      padding: EdgeInsets.only(bottom: 15.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CircleAvatar(
             radius: 12.r,
             backgroundColor: const Color(0xFFC8FF00),
-            child: Text(number, style: TextStyle(color: Colors.black, fontSize: 12.sp, fontWeight: FontWeight.bold)),
+            child: Text(number, style: TextStyle(color: Colors.black, fontSize: 13.sp, fontWeight: FontWeight.bold)),
           ),
           SizedBox(width: 12.w),
           Expanded(
             child: Text(
               text, 
-              style: TextStyle(color: Colors.grey[300], fontSize: 13.sp, height: 1.4)
+              style: TextStyle(color: Colors.grey[300], fontSize: 14.sp, height: 1.4)
             ),
           ),
         ],

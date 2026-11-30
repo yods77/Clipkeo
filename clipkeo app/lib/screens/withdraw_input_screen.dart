@@ -315,7 +315,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
           Expanded(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.symmetric(horizontal: 24.w),
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
               child: Column(
                 children: [
                   SizedBox(height: 10.h),
@@ -332,7 +332,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
                   Text(
                     "Saldo Tersedia: ${currencyFormat.format(widget.maxBalance)}",
                     style: TextStyle(
-                      fontSize: 12.sp,
+                      fontSize: 13.sp,
                       fontWeight: FontWeight.bold,
                       color: Colors.white70,
                     ),
@@ -343,7 +343,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
                   /** -- DROPDOWN BANK (Dengan Loading State) -- **/
                   _localBankList == null
                       ? const Padding(
-                          padding: EdgeInsets.all(20),
+                          padding: EdgeInsets.all(18),
                           child: CircularProgressIndicator(),
                         )
                       : _buildBankInfoCard(),
@@ -363,7 +363,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
 
   Widget _buildPremiumHeader() {
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 20.h),
+      padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 18.h),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -381,7 +381,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
               "Konfirmasi Nominal",
               style: TextStyle(
                 fontWeight: FontWeight.w900,
-                fontSize: 17.sp,
+                fontSize: 18.sp,
                 color: Colors.white,
               ),
             ),
@@ -442,7 +442,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
         padding: EdgeInsets.all(15.w),
         decoration: BoxDecoration(
           color: const Color(0xFF281719),
-          borderRadius: BorderRadius.circular(20.r),
+          borderRadius: BorderRadius.circular(16.r),
           border: Border.all(color: Colors.redAccent.withOpacity(0.25)),
         ),
         child: Row(
@@ -452,7 +452,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
             Expanded(
               child: Text(
                 "Data Bank Kosong.\nSilahkan isi data bank terlebih dahulu.",
-                style: TextStyle(color: Colors.red[200], fontSize: 12.sp),
+                style: TextStyle(color: Colors.red[200], fontSize: 13.sp),
               ),
             ),
           ],
@@ -482,10 +482,10 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
     String mainLogoPath = _getBankLogoPath(currentBank?['bank_name'] ?? "");
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 18.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       decoration: BoxDecoration(
         color: const Color(0xFF1A1D20),
-        borderRadius: BorderRadius.circular(28.r),
+        borderRadius: BorderRadius.circular(22.r),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.1),
@@ -523,14 +523,14 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
                   currentBank?['bank_name'] ?? "-",
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
-                    fontSize: 13.sp,
+                    fontSize: 14.sp,
                     color: Colors.white,
                   ),
                 ),
                 Text(
                   "${currentBank?['account_number']} - ${currentBank?['account_name']}",
                   style: TextStyle(
-                    fontSize: 11.sp,
+                    fontSize: 12.sp,
                     color: Colors.grey[500],
                     fontWeight: FontWeight.w600,
                   ),
@@ -559,10 +559,10 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
       delay: const Duration(milliseconds: 300),
       child: Container(
         margin: EdgeInsets.only(top: 10.h),
-        padding: EdgeInsets.all(18.w),
+        padding: EdgeInsets.all(16.w),
         decoration: BoxDecoration(
           color: const Color(0xFF111111),
-          borderRadius: BorderRadius.circular(28.r),
+          borderRadius: BorderRadius.circular(22.r),
           boxShadow: const [
             BoxShadow(
               color: Colors.black26,
@@ -581,7 +581,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
                   "Admin Fee (10%)",
                   style: TextStyle(
                     color: Colors.grey[500],
-                    fontSize: 10.sp,
+                    fontSize: 11.sp,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -591,7 +591,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
-                    fontSize: 13.sp,
+                    fontSize: 14.sp,
                   ),
                 ),
               ],
@@ -608,7 +608,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
                   "Dana Diterima",
                   style: TextStyle(
                     color: const Color(0xFFC8FF00),
-                    fontSize: 10.sp,
+                    fontSize: 11.sp,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -618,7 +618,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,
-                    fontSize: 15.sp,
+                    fontSize: 16.sp,
                   ),
                 ),
               ],
@@ -634,7 +634,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
     return FadeInUp(
       duration: const Duration(milliseconds: 600),
       child: Container(
-        padding: EdgeInsets.fromLTRB(30.w, 13.h, 30.w, systemPadding + 10.h),
+        padding: EdgeInsets.fromLTRB(24.w, 13.h, 24.w, systemPadding + 10.h),
         decoration: BoxDecoration(
           color: const Color(0xFF151719),
           borderRadius: BorderRadius.vertical(top: Radius.circular(40.r)),
@@ -686,7 +686,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
       padding: EdgeInsets.symmetric(vertical: 15.h),
       decoration: BoxDecoration(
         color: _isSubmitting ? Colors.grey[400] : const Color(0xFFC8FF00),
-        borderRadius: BorderRadius.circular(28.r),
+        borderRadius: BorderRadius.circular(22.r),
         boxShadow: _isSubmitting
             ? []
             : [
@@ -711,7 +711,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
                 "WITHDRAWAL",
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
-                  fontSize: 14.sp,
+                  fontSize: 15.sp,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -808,15 +808,15 @@ class _PinInputDialogState extends State<_PinInputDialog> {
     // Gunakan Dialog transparan agar kita bisa custom bentuknya
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: EdgeInsets.all(20.w),
+      insetPadding: EdgeInsets.all(18.w),
       child: ZoomIn(
         // 🔥 ANIMASI MUNCUL
         duration: const Duration(milliseconds: 300),
         child: Container(
-          padding: EdgeInsets.all(25.w),
+          padding: EdgeInsets.all(21.w),
           decoration: BoxDecoration(
             color: const Color(0xFF1E1E1E),
-            borderRadius: BorderRadius.circular(24.r),
+            borderRadius: BorderRadius.circular(20.r),
             border: Border.all(color: Colors.white.withOpacity(0.1)),
             boxShadow: [
               BoxShadow(
@@ -857,7 +857,7 @@ class _PinInputDialogState extends State<_PinInputDialog> {
               Text(
                 "Demi keamanan, masukkan 6 digit PIN kamu.",
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey[500], fontSize: 12.sp),
+                style: TextStyle(color: Colors.grey[500], fontSize: 13.sp),
               ),
               SizedBox(height: 24.h),
 
@@ -958,7 +958,7 @@ class _PinInputDialogState extends State<_PinInputDialog> {
                     errorText!,
                     style: TextStyle(
                       color: Colors.redAccent,
-                      fontSize: 12.sp,
+                      fontSize: 13.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -1003,7 +1003,7 @@ void _showWithdrawInfo(BuildContext context) {
       return FadeInUp(
         duration: const Duration(milliseconds: 600), // Durasi animasi
         child: Padding(
-          padding: EdgeInsets.all(30.w),
+          padding: EdgeInsets.all(24.w),
           child: Column(
             mainAxisSize: MainAxisSize.min, // Tinggi menyesuaikan isi
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1033,7 +1033,7 @@ void _showWithdrawInfo(BuildContext context) {
                     "Info Penarikan",
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 20.sp,
+                      fontSize: 21.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -1064,7 +1064,7 @@ void _showWithdrawInfo(BuildContext context) {
                   onPressed: () => Navigator.pop(context),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFC8FF00),
-                    padding: EdgeInsets.symmetric(vertical: 16.h),
+                    padding: EdgeInsets.symmetric(vertical: 15.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
                     ),
@@ -1074,7 +1074,7 @@ void _showWithdrawInfo(BuildContext context) {
                     style: TextStyle(
                       color: const Color.fromARGB(255, 43, 43, 43),
                       fontWeight: FontWeight.bold,
-                      fontSize: 14.sp,
+                      fontSize: 15.sp,
                     ),
                   ),
                 ),
@@ -1105,7 +1105,7 @@ Widget _buildInfoItem(String number, String text) {
             style: TextStyle(
               color: const Color(0xFFC8FF00),
               fontWeight: FontWeight.bold,
-              fontSize: 10.sp,
+              fontSize: 11.sp,
             ),
           ),
         ),
@@ -1115,7 +1115,7 @@ Widget _buildInfoItem(String number, String text) {
             text,
             style: TextStyle(
               color: Colors.grey[300],
-              fontSize: 13.sp,
+              fontSize: 14.sp,
               height: 1.4,
             ),
           ),
@@ -1131,10 +1131,10 @@ Widget _buildSkeletonLoading() {
     infinite: true, // Berdenyut terus
     duration: const Duration(milliseconds: 1000),
     child: Container(
-      padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 18.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.05), // Agak transparan
-        borderRadius: BorderRadius.circular(28.r),
+        borderRadius: BorderRadius.circular(22.r),
         border: Border.all(color: Colors.white.withOpacity(0.1)),
       ),
       child: Row(

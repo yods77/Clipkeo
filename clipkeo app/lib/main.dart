@@ -68,8 +68,11 @@ class MyApp extends StatelessWidget {
           theme: ThemeData(
             useMaterial3: true,
             // Pastikan kamu sudah add package google_fonts di pubspec.yaml
-            textTheme: GoogleFonts.poppinsTextTheme(
+            textTheme: GoogleFonts.interTextTheme(
               Theme.of(context).textTheme,
+            ),
+            primaryTextTheme: GoogleFonts.interTextTheme(
+              Theme.of(context).primaryTextTheme,
             ),
             primaryColor: const Color(0xFFFF6B6B),
             scaffoldBackgroundColor: const Color(0xFFF8F9FD),
@@ -123,13 +126,13 @@ class DashboardScreen extends StatelessWidget {
 
       // -- Body Scrollable --
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               "Halo, Clipper!",
-              style: TextStyle(fontSize: 16, color: Colors.grey),
+              style: TextStyle(fontSize: 17, color: Colors.grey),
             ),
             const SizedBox(height: 5),
             const Text(
@@ -140,14 +143,14 @@ class DashboardScreen extends StatelessWidget {
 
             // -- Komponen: Kartu Saldo Utama --
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [Color(0xFF2E3192), Color(0xFF1BFFFF)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.blue.withOpacity(0.3),
@@ -170,7 +173,7 @@ class DashboardScreen extends StatelessWidget {
                         label: const Text(
                           "GOLD TIER",
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -238,7 +241,7 @@ class DashboardScreen extends StatelessWidget {
             const SizedBox(height: 5),
             Text(
               "Kurang 300K views lagi untuk naik level!",
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              style: TextStyle(fontSize: 13, color: Colors.grey[600]),
             ),
           ],
         ),
@@ -258,10 +261,10 @@ class DashboardScreen extends StatelessWidget {
   ) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(13),
           boxShadow: [
             BoxShadow(
               color: Colors.grey.withOpacity(0.1),
@@ -277,11 +280,11 @@ class DashboardScreen extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               value,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
             ),
             Text(
               title,
-              style: const TextStyle(color: Colors.grey, fontSize: 12),
+              style: const TextStyle(color: Colors.grey, fontSize: 13),
             ),
           ],
         ),

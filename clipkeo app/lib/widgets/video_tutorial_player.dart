@@ -45,7 +45,7 @@ void initState() {
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.black,
-        borderRadius: BorderRadius.circular(15.r),
+        borderRadius: BorderRadius.circular(13.r),
         border: Border.all(color: const Color(0xFFC8FF00).withOpacity(0.5)),
       ),
       child: Column(
@@ -89,11 +89,11 @@ void initState() {
             padding: EdgeInsets.all(10.w),
             width: double.infinity,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(15.r), 
+              borderRadius: BorderRadius.circular(13.r), 
             ),
             child: Text(
               "🎥 TUTORIAL SCREEN RECORD ANALYTICS",
-              style: TextStyle(color: Colors.white, fontSize: 10.sp, fontWeight: FontWeight.bold, letterSpacing: 1),
+              style: TextStyle(color: Colors.white, fontSize: 11.sp, fontWeight: FontWeight.bold, letterSpacing: 1),
               textAlign: TextAlign.center,
             ),
           ),

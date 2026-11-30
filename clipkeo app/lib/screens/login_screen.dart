@@ -328,8 +328,8 @@ class _LoginScreenState extends State<LoginScreen> {
           Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(
-                horizontal: 34.0,
-                vertical: 30,
+                horizontal: 28,
+                vertical: 24,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -360,12 +360,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   // Tampilkan teks merah hanya jika ada error
                   if (_passwordErrorMessage != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 8, left: 20),
+                      padding: const EdgeInsets.only(top: 8, left: 18),
                       child: Text(
                         _passwordErrorMessage!,
                         style: const TextStyle(
                           color: Colors.redAccent,
-                          fontSize: 12,
+                          fontSize: 13,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -385,7 +385,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       "Lupa Password?",
                       style: TextStyle(
                         color: Color(0xFFC8FF00),
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w300,
                       ),
                     ),
@@ -413,7 +413,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           : const Text(
                               "Masuk",
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: 17,
                                 fontWeight: FontWeight.bold,
                                 color: Color.fromARGB(255, 0, 0, 0),
                               ),
@@ -441,7 +441,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           "atau",
                           style: TextStyle(
                             color: Color.fromARGB(255, 255, 255, 255),
-                            fontSize: 14,
+                            fontSize: 15,
                           ),
                         ),
                       ),
@@ -485,7 +485,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             "Lanjutkan dengan Google",
                             style: TextStyle(
                               color: Colors.black,
-                              fontSize: 16,
+                              fontSize: 17,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -524,7 +524,7 @@ class _LoginScreenState extends State<LoginScreen> {
         textAlign: TextAlign.center,
         style: TextStyle(
           color: Colors.white.withOpacity(0.7),
-          fontSize: 11,
+          fontSize: 12,
           height: 1.2,
         ),
       ),
@@ -644,7 +644,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
+          horizontal: 18,
           vertical: 14,
         ),
       ),
