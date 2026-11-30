@@ -30,10 +30,9 @@ class ClipkeoLogo extends StatelessWidget {
           width: markWidth,
           height: markHeight,
           fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => Icon(
-            Icons.bolt_rounded,
-            color: const Color(0xFFC8FF00),
-            size: markHeight,
+          errorBuilder: (_, __, ___) => SizedBox(
+            width: markWidth,
+            height: markHeight,
           ),
         ),
         SizedBox(width: spacing),
