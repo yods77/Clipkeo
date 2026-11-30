@@ -86,7 +86,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
     fetchProfileData();
     _fetchCreatorStats();
     _fetchRecentActivities();
@@ -348,9 +347,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0D0D0F),
-      body: SafeArea(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: const Color(0xFF0D0D0F),
+        body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
           onRefresh: _refreshProfile,
@@ -402,8 +403,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         )
                       else
                         _buildCreatorStatsCard(),
-                      SizedBox(height: 14.h),
-                      _buildLevelProgressCard(),
+                      if (!_isStatsLoading && _creatorStats.isNotEmpty) ...[
+                        SizedBox(height: 14.h),
+                        _buildLevelProgressCard(),
+                      ],
                       SizedBox(height: 14.h),
                       _buildSocialAccountsCard(),
                       SizedBox(height: 14.h),
@@ -429,6 +432,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
         ),
+      ),
       ),
     );
   }
