@@ -1,27 +1,20 @@
-import 'dart:async'; // Untuk Debouncer
+import 'dart:async';
 import 'dart:convert';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:solar_icons/solar_icons.dart';
-import 'package:animate_do/animate_do.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
-import 'job_detail_screen.dart';
-import '../config.dart';
-import '../widgets/app_background_scaffold.dart';
-import 'package:clipkeo/utils/route_animation.dart';
+import 'package:shimmer/shimmer.dart';
 
-/*
-|--------------------------------------------------------------------------
-| CLASS: SearchCampaignScreen (DYNAMIC CATEGORY VERSION)
-|--------------------------------------------------------------------------
-| Fitur:
-| 1. Search Real-time (Debounce 500ms)
-| 2. Filter Kategori Dinamis (Ambil dari Database)
-| 3. Tampilan Dark Elite Premium
-*/
+import '../config.dart';
+import '../utils/route_animation.dart';
+import 'job_detail_screen.dart';
+
 class SearchCampaignScreen extends StatefulWidget {
   final VoidCallback onBack;
+
   const SearchCampaignScreen({super.key, required this.onBack});
 
   @override
@@ -29,392 +22,690 @@ class SearchCampaignScreen extends StatefulWidget {
 }
 
 class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
-  // --- STATE VARIABLES ---
-  List<dynamic> campaigns = [];
-  List<String> categoryList = ['Semua']; // Default category
-  bool isLoading = true;
-  bool isCategoryLoading = true; // Loading khusus kategori
+  static const Color _background = Color(0xFF0D0D0F);
+  static const Color _surface = Color(0xFF17181C);
+  static const Color _surfaceElevated = Color(0xFF202126);
+  static const Color _lime = Color(0xFFC8FF00);
+  static const Color _primaryText = Color(0xFFF5F7FA);
+  static const Color _secondaryText = Color(0xFFA7ADB7);
+  static const Color _mutedText = Color(0xFF737982);
 
-  // Controller Search
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+
   Timer? _debounce;
+  List<Map<String, dynamic>> _campaigns = [];
+  List<String> _categories = ['Semua'];
 
-  // Filter Aktif
-  String _selectedCategory = "Semua";
-  String _searchKeyword = "";
+  String _selectedCategory = 'Semua';
+  String _searchKeyword = '';
+  String _errorMessage = '';
 
-  // [PENTING] Ganti IP ini sesuai IP Laptop Bosku
-  final String baseUrl = AppConfig.baseUrl;
+  bool _isLoading = true;
+  bool _isLoadingCategories = true;
+  bool _isLoadingMore = false;
+  bool _hasError = false;
+  bool _isRequesting = false;
+
+  int _currentPage = 0;
+  int _lastPage = 1;
 
   @override
   void initState() {
     super.initState();
-    fetchCategories(); // 1. Ambil Kategori Dulu
-    fetchCampaigns(); // 2. Ambil Data Campaign
+    _scrollController.addListener(_handleScroll);
+    _fetchCategories();
+    _fetchCampaigns(reset: true);
   }
 
   @override
   void dispose() {
-    _searchController.dispose();
     _debounce?.cancel();
+    _searchController.dispose();
+    _scrollController
+      ..removeListener(_handleScroll)
+      ..dispose();
     super.dispose();
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | API 1: AMBIL KATEGORI (FIXED VERSION)
-  |--------------------------------------------------------------------------
-  */
-  Future<void> fetchCategories() async {
-    try {
-      // 1. Request ke Server
-      final url = Uri.parse('${AppConfig.baseUrl}/categories');
-      print("🚀 REQUEST CATEGORIES: $url"); // Cek URL
+  void _handleScroll() {
+    if (!_scrollController.hasClients || _isLoadingMore || _isRequesting) {
+      return;
+    }
 
-      final response = await http.get(url);
-
-      print("📦 CAT STATUS: ${response.statusCode}");
-      print("📦 CAT BODY: ${response.body}"); // Cek isi datanya
-
-      if (response.statusCode == 200) {
-        final dynamic decoded = json.decode(response.body);
-        List<dynamic> rawList = [];
-
-        // --- LOGIKA PARSING PINTAR ---
-        // Cek apakah formatnya List [...] atau Map { "data": [...] }
-        if (decoded is List) {
-          rawList = decoded;
-        } else if (decoded is Map<String, dynamic>) {
-          if (decoded.containsKey('data') && decoded['data'] is List) {
-            rawList = decoded['data'];
-          } else {
-            // Kadang Laravel kirim { "0": {...}, "1": {...} } (Object bukan List)
-            // Kita paksa ubah jadi List values
-            rawList = decoded.values.toList();
-          }
-        }
-
-        // Ambil field 'name' dari setiap item
-        List<String> loadedCategories = [];
-
-        for (var item in rawList) {
-          // Pastikan item punya key 'name' dan tidak null
-          if (item is Map && item['name'] != null) {
-            loadedCategories.add(item['name'].toString());
-          }
-          // Jaga-jaga kalau isinya langsung String ["Teknologi", "Masak"]
-          else if (item is String) {
-            loadedCategories.add(item);
-          }
-        }
-
-        if (mounted) {
-          setState(() {
-            List<String> tempCategories = ['Semua', ...loadedCategories];
-
-            // 2. 🔥 JURUS ANTI DUPLIKAT 🔥
-            // .toSet() akan membuang kata yang sama persis
-            // .toList() mengembalikan lagi jadi List
-            categoryList = tempCategories.toSet().toList();
-
-            isCategoryLoading = false;
-          });
-        }
-      } else {
-        print("❌ Gagal ambil kategori: ${response.statusCode}");
-        if (mounted) setState(() => isCategoryLoading = false);
-      }
-    } catch (e) {
-      print("❌ Error Kategori: $e");
-      if (mounted) setState(() => isCategoryLoading = false);
+    if (_scrollController.position.extentAfter < 360 &&
+        _currentPage < _lastPage &&
+        !_isLoading) {
+      _fetchCampaigns();
     }
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | API 2: AMBIL CAMPAIGNS (PERBAIKAN: URL & PARSING)
-  |--------------------------------------------------------------------------
-  */
-  Future<void> fetchCampaigns() async {
-    if (!mounted) return;
-    setState(() => isLoading = true);
-
+  Future<void> _fetchCategories() async {
     try {
-      // Bangun Query Parameter
-      String queryParams = "?category=$_selectedCategory";
-      if (_searchKeyword.isNotEmpty) {
-        queryParams += "&search=$_searchKeyword";
+      final uri = Uri.parse(AppConfig.baseUrl + '/categories');
+      final response = await http
+          .get(uri, headers: const {'Accept': 'application/json'})
+          .timeout(const Duration(seconds: 20));
+
+      if (response.statusCode != 200) {
+        throw const FormatException('Kategori tidak dapat dimuat.');
       }
 
-      // 🔥 FIX 1: HAPUS '/api' KARENA BASEURL SUDAH ADA '/api'
-      // Dari: '$baseUrl/api/campaigns' -> Jadi: '$baseUrl/campaigns'
-      final url = Uri.parse('$baseUrl/campaigns$queryParams');
+      final dynamic decoded = jsonDecode(response.body);
+      final List<dynamic> rawItems = decoded is List
+          ? decoded
+          : decoded is Map<String, dynamic> && decoded['data'] is List
+              ? decoded['data'] as List<dynamic>
+              : <dynamic>[];
 
-      print("🚀 REQUEST URL: $url"); // Cek Console untuk lihat URL benar
-
-      final response = await http.get(
-        url,
-        headers: {"Accept": "application/json"},
-      );
-
-      print("📦 STATUS: ${response.statusCode}");
-      print("📦 BODY: ${response.body}");
-
-      if (response.statusCode == 200) {
-        final dynamic decoded = jsonDecode(response.body);
-        List<dynamic> resultList = [];
-
-        // 🔥 FIX 2: LOGIKA PARSING PINTAR (ANTI-MACET)
-        // Kita cek berbagai kemungkinan format dari Laravel
-        if (decoded is Map<String, dynamic>) {
-          if (decoded.containsKey('data') && decoded['data'] is List) {
-            resultList = decoded['data']; // Format: { "data": [...] }
-          } else if (decoded['status'] == 'success' &&
-              decoded.containsKey('data')) {
-            resultList =
-                decoded['data']; // Format: { "status": "success", "data": ... }
-          }
-        } else if (decoded is List) {
-          resultList = decoded; // Format: [ ... ] (Langsung List)
+      final categories = <String>['Semua'];
+      for (final item in rawItems) {
+        String? value;
+        if (item is String) {
+          value = item;
+        } else if (item is Map) {
+          value = (item['category'] ?? item['name'])?.toString();
         }
 
-        if (mounted) {
-          setState(() {
-            campaigns = resultList;
-            isLoading = false;
-          });
+        if (value != null && value.trim().isNotEmpty) {
+          categories.add(value.trim());
         }
-      } else {
-        print("❌ API Error: ${response.statusCode}");
-        if (mounted) setState(() => isLoading = false);
       }
-    } catch (e) {
-      print("❌ Connection Error: $e");
-      if (mounted) setState(() => isLoading = false);
-    }
-  }
 
-  // --- LOGIKA SEARCH INPUT (DEBOUNCER) ---
-  void _onSearchChanged(String query) {
-    // Batalkan timer sebelumnya jika user masih mengetik
-    if (_debounce?.isActive ?? false) _debounce!.cancel();
-
-    // Tunggu 500ms setelah user berhenti mengetik
-    _debounce = Timer(const Duration(milliseconds: 500), () {
+      if (!mounted) return;
       setState(() {
-        _searchKeyword = query; // Simpan kata kunci
+        _categories = categories.toSet().toList();
+        _isLoadingCategories = false;
       });
-      fetchCampaigns(); // Panggil API
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _categories = ['Semua'];
+        _isLoadingCategories = false;
+      });
+    }
+  }
+
+  Future<void> _fetchCampaigns({bool reset = false}) async {
+    if (_isRequesting) return;
+    if (!reset && _currentPage >= _lastPage) return;
+
+    final requestedPage = reset ? 1 : _currentPage + 1;
+    _isRequesting = true;
+
+    if (mounted) {
+      setState(() {
+        if (reset) {
+          _isLoading = true;
+          _hasError = false;
+          _errorMessage = '';
+        } else {
+          _isLoadingMore = true;
+        }
+      });
+    }
+
+    try {
+      final query = <String, String>{
+        'category': _selectedCategory,
+        'page': requestedPage.toString(),
+        if (_searchKeyword.isNotEmpty) 'search': _searchKeyword,
+      };
+
+      final uri = Uri.parse(AppConfig.baseUrl + '/campaigns')
+          .replace(queryParameters: query);
+      final response = await http
+          .get(uri, headers: const {'Accept': 'application/json'})
+          .timeout(const Duration(seconds: 25));
+
+      if (response.statusCode != 200) {
+        throw Exception(
+          'Server mengembalikan status ' + response.statusCode.toString() + '.',
+        );
+      }
+
+      final dynamic decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic> || decoded['data'] is! List) {
+        throw const FormatException('Format data campaign tidak sesuai.');
+      }
+
+      final items = (decoded['data'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+
+      final meta = decoded['meta'] is Map
+          ? Map<String, dynamic>.from(decoded['meta'] as Map)
+          : <String, dynamic>{};
+      final lastPage = int.tryParse(meta['last_page']?.toString() ?? '') ?? 1;
+
+      if (!mounted) return;
+      setState(() {
+        if (reset) {
+          _campaigns = items;
+        } else {
+          final existingIds = _campaigns.map((item) => item['id']).toSet();
+          _campaigns.addAll(
+            items.where((item) => !existingIds.contains(item['id'])),
+          );
+        }
+        _currentPage = requestedPage;
+        _lastPage = lastPage < 1 ? 1 : lastPage;
+        _isLoading = false;
+        _isLoadingMore = false;
+        _hasError = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _isLoadingMore = false;
+        if (reset || _campaigns.isEmpty) {
+          _hasError = true;
+          _errorMessage = error is TimeoutException
+              ? 'Koneksi terlalu lama. Periksa jaringan lalu coba lagi.'
+              : 'Campaign belum dapat dimuat. Periksa koneksi lalu coba lagi.';
+        }
+      });
+    } finally {
+      _isRequesting = false;
+    }
+  }
+
+  Future<void> _refreshCampaigns() async {
+    await Future.wait([
+      _fetchCategories(),
+      _fetchCampaigns(reset: true),
+    ]);
+  }
+
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 450), () {
+      if (!mounted) return;
+      setState(() => _searchKeyword = value.trim());
+      _fetchCampaigns(reset: true);
     });
   }
 
-  // --- LOGIKA GANTI KATEGORI ---
   void _onCategorySelected(String category) {
+    if (_selectedCategory == category) return;
+    setState(() => _selectedCategory = category);
+    _fetchCampaigns(reset: true);
+  }
+
+  void _clearFilters() {
+    _debounce?.cancel();
+    _searchController.clear();
     setState(() {
-      _selectedCategory = category;
+      _searchKeyword = '';
+      _selectedCategory = 'Semua';
     });
-    fetchCampaigns(); // Reload data sesuai kategori baru
+    _fetchCampaigns(reset: true);
   }
 
-  // --- HELPERS ---
-  String fixImageUrl(String? url) {
-    return AppConfig.fixImageUrl(url);
+  void _openCampaign(Map<String, dynamic> campaign) {
+    Navigator.push(
+      context,
+      SmoothRoute(page: JobDetailScreen(campaign: campaign)),
+    );
   }
 
-  String formatRupiah(double amount) {
+  double _toDouble(dynamic value) {
+    if (value == null) return 0;
+    return double.tryParse(value.toString()) ?? 0;
+  }
+
+  String _formatRupiah(num value) {
     return NumberFormat.currency(
       locale: 'id_ID',
       symbol: 'Rp ',
       decimalDigits: 0,
-    ).format(amount);
+    ).format(value);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return AppBackgroundScaffold(
-      child: Stack(
-        children: [
-          // Background Gradient
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 300.h,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color(0xFFFFFFFF).withOpacity(0.3),
-                    const Color(0xFFB9B9B9).withOpacity(0),
-                  ],
-                ),
-              ),
+  List<String> _platforms(Map<String, dynamic> campaign) {
+    final value = campaign['platform'];
+    if (value is List) {
+      return value
+          .map((item) => item.toString())
+          .where((item) => item.isNotEmpty)
+          .toList();
+    }
+    if (value is String && value.trim().isNotEmpty) {
+      return [value.trim()];
+    }
+    return [];
+  }
+
+  Map<String, dynamic> _rules(Map<String, dynamic> campaign) {
+    final value = campaign['rules'];
+    if (value is Map) return Map<String, dynamic>.from(value);
+    if (value is String && value.trim().isNotEmpty) {
+      try {
+        final decoded = jsonDecode(value);
+        if (decoded is Map) return Map<String, dynamic>.from(decoded);
+      } catch (_) {
+        return {};
+      }
+    }
+    return {};
+  }
+
+  Map<String, String> _rewardSummary(Map<String, dynamic> campaign) {
+    final strategy = (campaign['distribution_strategy'] ?? '')
+        .toString()
+        .toLowerCase();
+
+    if (strategy == 'cpm') {
+      final rate = _toDouble(campaign['rate_per_view']);
+      if (rate > 0) {
+        return {
+          'value': _formatRupiah(rate) + ' / view',
+          'detail': 'Skema pembayaran berdasarkan views',
+        };
+      }
+    }
+
+    if (strategy == 'performance_tiered') {
+      final tiersValue = _rules(campaign)['tiers'];
+      if (tiersValue is List) {
+        final tiers = tiersValue.whereType<Map>().map((tier) {
+          return {
+            'reward': _toDouble(tier['reward']),
+            'views': _toDouble(tier['target_views']),
+          };
+        }).where((tier) => tier['reward']! > 0).toList();
+
+        if (tiers.isNotEmpty) {
+          tiers.sort((a, b) => a['reward']!.compareTo(b['reward']!));
+          final highestReward = tiers.last['reward']!;
+          final lowestTarget = tiers
+              .where((tier) => tier['views']! > 0)
+              .map((tier) => tier['views']!)
+              .fold<double?>(null, (previous, value) {
+                if (previous == null || value < previous) return value;
+                return previous;
+              });
+
+          return {
+            'value': tiers.length == 1
+                ? _formatRupiah(highestReward)
+                : 'Hingga ' + _formatRupiah(highestReward),
+            'detail': lowestTarget == null
+                ? 'Lihat ketentuan target di detail'
+                : 'Target mulai ' +
+                    NumberFormat('#,##0', 'id_ID').format(lowestTarget) +
+                    ' views',
+          };
+        }
+      }
+    }
+
+    return {
+      'value': 'Lihat skema reward',
+      'detail': 'Rincian tersedia di halaman detail campaign',
+    };
+  }
+
+  String? _imageUrl(Map<String, dynamic> campaign) {
+    final value = campaign['image_url'] ?? campaign['image_path'];
+    if (value == null || value.toString().trim().isEmpty) return null;
+    return AppConfig.fixImageUrl(value.toString());
+  }
+
+  Widget _imageFallback({double? iconSize}) {
+    return Container(
+      color: _surfaceElevated,
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.image_outlined,
+        color: _mutedText,
+        size: iconSize ?? 34.sp,
+      ),
+    );
+  }
+
+  Widget _campaignImage(
+    Map<String, dynamic> campaign, {
+    BoxFit fit = BoxFit.cover,
+  }) {
+    final url = _imageUrl(campaign);
+    if (url == null || url.isEmpty) return _imageFallback();
+
+    return CachedNetworkImage(
+      imageUrl: url,
+      fit: fit,
+      placeholder: (context, url) => Shimmer.fromColors(
+        baseColor: _surfaceElevated,
+        highlightColor: const Color(0xFF34363D),
+        child: Container(color: _surfaceElevated),
+      ),
+      errorWidget: (context, url, error) => _imageFallback(),
+    );
+  }
+
+  Widget _platformChips(Map<String, dynamic> campaign, {bool compact = false}) {
+    final platforms = _platforms(campaign);
+    if (platforms.isEmpty) return const SizedBox.shrink();
+
+    return Wrap(
+      spacing: 6.w,
+      runSpacing: 6.h,
+      children: platforms.map((platform) {
+        final label = platform.isEmpty
+            ? 'Platform'
+            : platform[0].toUpperCase() + platform.substring(1);
+        return Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 7.w : 9.w,
+            vertical: compact ? 4.h : 5.h,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.07),
+            borderRadius: BorderRadius.circular(20.r),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: _secondaryText,
+              fontSize: compact ? 9.sp : 10.sp,
+              fontWeight: FontWeight.w600,
             ),
           ),
+        );
+      }).toList(),
+    );
+  }
 
-          SafeArea(
-            child: Column(
-              children: [
-                // HEADER
-                FadeInDown(
-                  duration: const Duration(milliseconds: 600),
-                  delay: const Duration(milliseconds: 200),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      24.w,
-                      20.h,
-                      24.w,
-                      10.h,
-                    ), // Jarak standar wallet
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _categoryBadge(String? category) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 5.h),
+      decoration: BoxDecoration(
+        color: _lime.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(7.r),
+        border: Border.all(color: _lime.withValues(alpha: 0.18)),
+      ),
+      child: Text(
+        (category == null || category.isEmpty) ? 'Campaign' : category,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: _lime,
+          fontSize: 10.sp,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+
+  Widget _budgetProgress(Map<String, dynamic> campaign, {bool compact = false}) {
+    final total = _toDouble(campaign['reward_amount']);
+    final remaining = _toDouble(campaign['remaining_budget']);
+    if (total <= 0) return const SizedBox.shrink();
+
+    final progress = (remaining / total).clamp(0.0, 1.0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Budget tersisa',
+              style: TextStyle(
+                color: _mutedText,
+                fontSize: compact ? 9.sp : 11.sp,
+              ),
+            ),
+            Text(
+              (progress * 100).round().toString() + '%',
+              style: TextStyle(
+                color: _lime,
+                fontSize: compact ? 9.sp : 11.sp,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: compact ? 5.h : 7.h),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20.r),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: compact ? 4.h : 6.h,
+            backgroundColor: Colors.white.withValues(alpha: 0.09),
+            valueColor: const AlwaysStoppedAnimation<Color>(_lime),
+          ),
+        ),
+        SizedBox(height: compact ? 4.h : 6.h),
+        Text(
+          _formatRupiah(remaining),
+          style: TextStyle(
+            color: _primaryText,
+            fontSize: compact ? 10.sp : 12.sp,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeroCard(Map<String, dynamic> campaign) {
+    final reward = _rewardSummary(campaign);
+    final title = (campaign['title'] ?? 'Campaign tanpa judul').toString();
+    final company = (campaign['company_name'] ?? 'Publisher').toString();
+    final deadline = (campaign['deadline_at'] ?? '').toString();
+
+    return Container(
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(22.r),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            onTap: () => _openCampaign(campaign),
+            child: AspectRatio(
+              aspectRatio: 1.72,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _campaignImage(campaign),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.08),
+                          Colors.black.withValues(alpha: 0.78),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 14.h,
+                    left: 14.w,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 6.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _lime,
+                        borderRadius: BorderRadius.circular(7.r),
+                      ),
+                      child: Text(
+                        'CAMPAIGN TERBARU',
+                        style: TextStyle(
+                          color: _background,
+                          fontSize: 9.sp,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 16.w,
+                    right: 16.w,
+                    bottom: 15.h,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Spacer kiri agar teks tepat di tengah
-                        SizedBox(width: 45.w),
-
+                        _categoryBadge(campaign['category']?.toString()),
+                        SizedBox(height: 9.h),
                         Text(
-                          "Cari Campaign",
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            fontSize: 20.sp,
+                            height: 1.15,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-
-                        // Spacer kanan sebagai penyeimbang
-                        SizedBox(width: 45.w),
+                        SizedBox(height: 5.h),
+                        Text(
+                          company,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.82),
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                ),
-                SizedBox(height: 10.h),
-
-                // SEARCH BAR
-                FadeInDown(
-                  duration: const Duration(milliseconds: 600),
-                  delay: const Duration(
-                    milliseconds: 200,
-                  ), // Muncul setelah header
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24.w),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 4.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(30.r),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 5,
-                            offset: const Offset(0, 5),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.all(16.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _platformChips(campaign),
+                SizedBox(height: 15.h),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'SKEMA REWARD',
+                            style: TextStyle(
+                              color: _mutedText,
+                              fontSize: 9.sp,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.7,
+                            ),
+                          ),
+                          SizedBox(height: 5.h),
+                          Text(
+                            reward['value']!,
+                            style: TextStyle(
+                              color: _lime,
+                              fontSize: 17.sp,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          SizedBox(height: 3.h),
+                          Text(
+                            reward['detail']!,
+                            style: TextStyle(
+                              color: _secondaryText,
+                              fontSize: 10.sp,
+                            ),
                           ),
                         ],
                       ),
-                      child: TextField(
-                        controller: _searchController,
-                        onChanged:
-                            _onSearchChanged, // 🔥 INPUT BERFUNGSI DISINI
-                        decoration: InputDecoration(
-                          hintText: "Cari brand atau misi...",
-                          hintStyle: TextStyle(
-                            color: Colors.grey[400],
-                            fontSize: 14.sp,
-                          ),
-                          border: InputBorder.none,
-                          icon: Icon(
-                            SolarIconsOutline.magnifier,
-                            color: Colors.black,
-                          ),
-                          suffixIcon: _searchKeyword.isNotEmpty
-                              ? IconButton(
-                                  icon: Icon(
-                                    Icons.close,
-                                    size: 18.sp,
-                                    color: Colors.grey,
-                                  ),
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    _onSearchChanged('');
-                                  },
-                                )
-                              : null,
-                        ),
-                      ),
                     ),
-                  ),
-                ),
-
-                SizedBox(height: 20.h),
-
-                // --- KATEGORI DINAMIS (UPDATED HERE) ---
-                FadeInDown(
-                  duration: const Duration(milliseconds: 600),
-                  delay: const Duration(
-                    milliseconds: 200,
-                  ), // Muncul setelah search bar
-                  child: SizedBox(
-                    height: 45.h,
-                    child: isCategoryLoading
-                        ? Center(
-                            child: SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: const Color(0xFF000000),
+                    if (deadline.isNotEmpty && deadline != '-')
+                      Container(
+                        margin: EdgeInsets.only(left: 8.w),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 10.w,
+                          vertical: 8.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'DEADLINE',
+                              style: TextStyle(
+                                color: _mutedText,
+                                fontSize: 8.sp,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                          )
-                        : ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            padding: EdgeInsets.symmetric(horizontal: 24.w),
-                            itemCount: categoryList.length,
-                            itemBuilder: (context, index) {
-                              return _buildFilterChip(categoryList[index]);
-                            },
-                          ),
-                  ),
-                ),
-                SizedBox(height: 20.h),
-                Expanded(
-                  child: isLoading
-                      ? Center(
-                          child: CircularProgressIndicator(
-                            color: const Color(0xFFC8FF00),
-                          ),
-                        )
-                      : campaigns.isEmpty
-                      ? _buildEmptyState()
-                      : ListView.builder(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 24.w,
-                            vertical: 10.h,
-                          ),
-                          itemCount: campaigns.length,
-                          itemBuilder: (context, index) {
-                            return FadeInUp(
-                              duration: const Duration(milliseconds: 600),
-                              delay: Duration(milliseconds: 500 * index),
-                              child: GestureDetector(
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    SmoothRoute(
-                                      page: JobDetailScreen(
-                                        campaign: campaigns[index],
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: _buildDarkEliteCard(campaigns[index]),
+                            SizedBox(height: 4.h),
+                            Text(
+                              deadline,
+                              style: TextStyle(
+                                color: _primaryText,
+                                fontSize: 10.sp,
+                                fontWeight: FontWeight.w700,
                               ),
-                            );
-                          },
+                            ),
+                          ],
                         ),
+                      ),
+                  ],
+                ),
+                SizedBox(height: 16.h),
+                _budgetProgress(campaign),
+                SizedBox(height: 15.h),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48.h,
+                  child: ElevatedButton(
+                    onPressed: () => _openCampaign(campaign),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _lime,
+                      foregroundColor: _background,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Lihat Detail',
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        SizedBox(width: 7.w),
+                        Icon(Icons.arrow_forward_rounded, size: 17.sp),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -424,295 +715,464 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     );
   }
 
-  Widget _buildFilterChip(String label) {
-    bool isSelected = _selectedCategory == label;
-    return GestureDetector(
-      onTap: () => _onCategorySelected(label),
-      child: Container(
-        margin: EdgeInsets.only(right: 10.w),
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF252525) : Colors.white,
-          borderRadius: BorderRadius.circular(30.r),
-          border: Border.all(
-            color: isSelected ? Colors.black : Colors.grey[300]!,
+  Widget _buildGridCard(Map<String, dynamic> campaign) {
+    final reward = _rewardSummary(campaign);
+    final title = (campaign['title'] ?? 'Campaign tanpa judul').toString();
+    final company = (campaign['company_name'] ?? 'Publisher').toString();
+
+    return Material(
+      color: _surface,
+      borderRadius: BorderRadius.circular(18.r),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _openCampaign(campaign),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18.r),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: const Color(0xFFC8FF00).withOpacity(0.4),
-                    blurRadius: 10,
-                    offset: Offset(0, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: 105.h,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _campaignImage(campaign),
+                    Positioned(
+                      top: 9.h,
+                      left: 9.w,
+                      child: _categoryBadge(campaign['category']?.toString()),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(11.w, 10.h, 11.w, 11.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: _primaryText,
+                          fontSize: 12.sp,
+                          height: 1.2,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        company,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: _mutedText, fontSize: 9.sp),
+                      ),
+                      SizedBox(height: 7.h),
+                      _platformChips(campaign, compact: true),
+                      const Spacer(),
+                      Text(
+                        reward['value']!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: _lime,
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        reward['detail']!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: _secondaryText, fontSize: 8.sp),
+                      ),
+                      SizedBox(height: 8.h),
+                      _budgetProgress(campaign, compact: true),
+                      SizedBox(height: 8.h),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Lihat Detail',
+                              style: TextStyle(
+                                color: _primaryText,
+                                fontSize: 10.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            color: _lime,
+                            size: 15.sp,
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ]
-              : [],
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 12.sp,
-              color: isSelected ? const Color(0xFFC8FF00) : Colors.black54,
-              fontWeight: FontWeight.bold,
-            ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildDarkEliteCard(Map<String, dynamic> item) {
-    // --- 1. Fungsi Helper untuk Icon & Format Nama ---
-    Widget _buildPlatformBadge(String platform) {
-      String assetPath = 'assets/icons/tiktok.png';
-      String displayName = platform.toLowerCase();
+  Widget _buildCampaignResults() {
+    if (_isLoading && _campaigns.isEmpty) {
+      return _buildLoadingState();
+    }
+    if (_hasError && _campaigns.isEmpty) {
+      return _buildErrorState();
+    }
+    if (_campaigns.isEmpty) {
+      return _buildEmptyState();
+    }
 
-      // Logika Ikon & Format Nama
-      if (displayName.contains('tiktok')) {
-        assetPath = 'assets/icons/tiktok.png';
-        displayName = "Tiktok";
-      } else if (displayName.contains('youtube') ||
-          displayName.contains('yt')) {
-        assetPath =
-            'assets/icons/youtube.png'; // Sesuaikan dengan nama file kamu
-        displayName = "Youtube";
-      } else if (displayName.contains('ig') ||
-          displayName.contains('instagram')) {
-        assetPath = 'assets/icons/instagram.png';
-        displayName = "Instagram";
-      } else {
-        // Fallback jika ada platform lain, kapitalisasi huruf pertama
-        displayName = displayName[0].toUpperCase() + displayName.substring(1);
-      }
+    final latestCampaign = _campaigns.first;
+    final otherCampaigns = _campaigns.skip(1).toList();
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isNarrow = screenWidth < 360;
 
-      return Container(
-        margin: EdgeInsets.only(right: 12.w), // Jarak antar platform
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(
-                20.r,
-              ), // Atur kehalusan sudut di sini
-              child: Container(
-                padding: EdgeInsets.all(1.w), // Beri sedikit ruang napas
-                color: Colors.white.withOpacity(
-                  0.05,
-                ), // Background tipis agar radius terlihat
-                child: Image.asset(
-                  assetPath,
-                  width: 12.w,
-                  height: 12.w,
-                  fit: BoxFit.contain,
+    return RefreshIndicator(
+      onRefresh: _refreshCampaigns,
+      color: _lime,
+      backgroundColor: _surface,
+      child: ListView(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 34.h),
+        children: [
+          _buildHeroCard(latestCampaign),
+          if (otherCampaigns.isNotEmpty) ...[
+            SizedBox(height: 24.h),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Campaign lainnya',
+                  style: TextStyle(
+                    color: _primaryText,
+                    fontSize: 17.sp,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
+                Text(
+                  otherCampaigns.length.toString() + ' campaign',
+                  style: TextStyle(color: _mutedText, fontSize: 10.sp),
+                ),
+              ],
+            ),
+            SizedBox(height: 13.h),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: otherCampaigns.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: isNarrow ? 1 : 2,
+                crossAxisSpacing: 12.w,
+                mainAxisSpacing: 12.h,
+                mainAxisExtent: isNarrow ? 285.h : 315.h,
+              ),
+              itemBuilder: (context, index) =>
+                  _buildGridCard(otherCampaigns[index]),
+            ),
+          ],
+          if (_isLoadingMore)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 20.h),
+              child: const Center(
+                child: CircularProgressIndicator(color: _lime, strokeWidth: 2),
               ),
             ),
-            SizedBox(width: 4.w),
-            Text(
-              displayName,
-              style: TextStyle(
-                color: Colors.grey[400],
-                fontSize: 11.sp,
-                fontWeight: FontWeight.w500,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoadingState() {
+    return Shimmer.fromColors(
+      baseColor: _surface,
+      highlightColor: const Color(0xFF30333A),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.all(18.w),
+        children: [
+          Container(
+            height: 310.h,
+            decoration: BoxDecoration(
+              color: _surface,
+              borderRadius: BorderRadius.circular(22.r),
+            ),
+          ),
+          SizedBox(height: 18.h),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  height: 230.h,
+                  decoration: BoxDecoration(
+                    color: _surface,
+                    borderRadius: BorderRadius.circular(18.r),
+                  ),
+                ),
               ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Container(
+                  height: 230.h,
+                  decoration: BoxDecoration(
+                    color: _surface,
+                    borderRadius: BorderRadius.circular(18.r),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(28.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.wifi_off_rounded, color: _mutedText, size: 44.sp),
+            SizedBox(height: 14.h),
+            Text(
+              'Campaign belum dapat dimuat',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: _primaryText,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            SizedBox(height: 7.h),
+            Text(
+              _errorMessage,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: _secondaryText, fontSize: 12.sp),
+            ),
+            SizedBox(height: 18.h),
+            ElevatedButton(
+              onPressed: () => _fetchCampaigns(reset: true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _lime,
+                foregroundColor: _background,
+              ),
+              child: const Text('Coba Lagi'),
             ),
           ],
         ),
-      );
-    }
-
-    // --- 2. Perhitungan Progress ---
-    double total = double.tryParse(item['reward_amount'].toString()) ?? 1;
-    double remaining =
-        double.tryParse(item['remaining_budget'].toString()) ?? 0;
-    double progress = (remaining / total).clamp(0.0, 1.0);
-
-    // Ambil data platform
-    List<String> platforms = [];
-    if (item['platform'] != null) {
-      if (item['platform'] is List) {
-        platforms = List<String>.from(item['platform']);
-      } else {
-        platforms = [item['platform'].toString()];
-      }
-    }
-
-    return Container(
-      margin: EdgeInsets.only(bottom: 16.h),
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: const Color(0xFF252525),
-        borderRadius: BorderRadius.circular(24.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-        border: Border.all(color: Colors.white.withOpacity(0.05)),
-      ),
-      child: Column(
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Thumbnail
-              Container(
-                width: 60.w,
-                height: 60.w,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12.r),
-                  color: Colors.grey[800],
-                  image: item['image_url'] != null
-                      ? DecorationImage(
-                          image: NetworkImage(
-                            AppConfig.fixImageUrl(item['image_url']),
-                          ),
-                          fit: BoxFit.cover,
-                        )
-                      : null,
-                ),
-                child: item['image_url'] == null
-                    ? Icon(Icons.image, color: Colors.grey)
-                    : null,
-              ),
-              SizedBox(width: 14.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Category Tag
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 4.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFC8FF00).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(6.r),
-                      ),
-                      child: Text(
-                        item['category'] ?? "General",
-                        style: TextStyle(
-                          color: const Color(0xFFC8FF00),
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 6.h),
-                    // Title
-                    Text(
-                      item['title'],
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SizedBox(height: 6.h), // Jarak ke platform
-                    // --- PLATFORM AREA (BERJAJAR DI BAWAH JUDUL) ---
-                    Wrap(
-                      spacing:
-                          0, // Jarak dikelola di margin _buildPlatformBadge
-                      runSpacing: 4.h,
-                      children: platforms
-                          .map((p) => _buildPlatformBadge(p))
-                          .toList(),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 16.h),
-          Divider(color: Colors.white.withOpacity(0.1), height: 1),
-          SizedBox(height: 12.h),
-
-          // --- Progress & Budget Area (Tetap Sama) ---
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Sisa Budget",
-                    style: TextStyle(color: Colors.grey[500], fontSize: 11.sp),
-                  ),
-                  Text(
-                    "${(progress * 100).toInt()}%",
-                    style: TextStyle(
-                      color: const Color(0xFFC8FF00),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 11.sp,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 8.h),
-              Stack(
-                children: [
-                  Container(
-                    height: 6.h,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[800],
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                  ),
-                  FractionallySizedBox(
-                    widthFactor: progress,
-                    child: Container(
-                      height: 6.h,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFC8FF00),
-                        borderRadius: BorderRadius.circular(10.r),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 8.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Total Budget:",
-                    style: TextStyle(color: Colors.grey[400], fontSize: 12.sp),
-                  ),
-                  Text(
-                    formatRupiah(total),
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 14.sp,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }
 
   Widget _buildEmptyState() {
+    final hasFilter = _searchKeyword.isNotEmpty || _selectedCategory != 'Semua';
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(SolarIconsOutline.box, size: 60.sp, color: Colors.grey[300]),
-          SizedBox(height: 10.h),
-          Text(
-            "Misi tidak ditemukan",
-            style: TextStyle(color: Colors.grey[500]),
+      child: Padding(
+        padding: EdgeInsets.all(28.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.campaign_outlined, color: _mutedText, size: 48.sp),
+            SizedBox(height: 14.h),
+            Text(
+              hasFilter ? 'Campaign tidak ditemukan' : 'Belum ada campaign aktif',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: _primaryText,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            SizedBox(height: 7.h),
+            Text(
+              hasFilter
+                  ? 'Coba kata kunci atau kategori lainnya.'
+                  : 'Campaign baru akan muncul di halaman ini saat tersedia.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: _secondaryText, fontSize: 12.sp),
+            ),
+            if (hasFilter) ...[
+              SizedBox(height: 16.h),
+              TextButton(
+                onPressed: _clearFilters,
+                child: const Text(
+                  'Hapus Filter',
+                  style: TextStyle(color: _lime, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategoryFilters() {
+    if (_isLoadingCategories) {
+      return SizedBox(
+        height: 38.h,
+        child: const Center(
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(color: _lime, strokeWidth: 2),
           ),
-        ],
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 40.h,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: 18.w),
+        itemCount: _categories.length,
+        separatorBuilder: (_, __) => SizedBox(width: 8.w),
+        itemBuilder: (context, index) {
+          final category = _categories[index];
+          final selected = category == _selectedCategory;
+          return ChoiceChip(
+            label: Text(category),
+            selected: selected,
+            onSelected: (_) => _onCategorySelected(category),
+            showCheckmark: false,
+            backgroundColor: _surfaceElevated,
+            selectedColor: _lime,
+            side: BorderSide(
+              color: selected ? _lime : Colors.white.withValues(alpha: 0.08),
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22.r),
+            ),
+            labelStyle: TextStyle(
+              color: selected ? _background : _secondaryText,
+              fontSize: 11.sp,
+              fontWeight: FontWeight.w700,
+            ),
+            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _background,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 17.h, 18.w, 15.h),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Campaign',
+                          style: TextStyle(
+                            color: _primaryText,
+                            fontSize: 25.sp,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        SizedBox(height: 4.h),
+                        Text(
+                          'Temukan campaign dan mulai berkarya.',
+                          style: TextStyle(
+                            color: _secondaryText,
+                            fontSize: 11.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Muat ulang campaign',
+                    onPressed: _refreshCampaigns,
+                    icon: Icon(
+                      Icons.refresh_rounded,
+                      color: _secondaryText,
+                      size: 22.sp,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 18.w),
+              child: Container(
+                height: 49.h,
+                decoration: BoxDecoration(
+                  color: _surfaceElevated,
+                  borderRadius: BorderRadius.circular(14.r),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.07),
+                  ),
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: _onSearchChanged,
+                  style: TextStyle(color: _primaryText, fontSize: 12.sp),
+                  cursorColor: _lime,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: 'Cari campaign...',
+                    hintStyle: TextStyle(color: _mutedText, fontSize: 12.sp),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      color: _secondaryText,
+                      size: 21.sp,
+                    ),
+                    suffixIcon: _searchController.text.isNotEmpty
+                        ? IconButton(
+                            onPressed: () {
+                              _searchController.clear();
+                              _onSearchChanged('');
+                              setState(() {});
+                            },
+                            icon: Icon(
+                              Icons.close_rounded,
+                              color: _secondaryText,
+                              size: 18.sp,
+                            ),
+                          )
+                        : null,
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(vertical: 14.h),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 14.h),
+            _buildCategoryFilters(),
+            SizedBox(height: 8.h),
+            Expanded(child: _buildCampaignResults()),
+          ],
+        ),
       ),
     );
   }
