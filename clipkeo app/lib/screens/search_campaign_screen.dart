@@ -848,11 +848,13 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
       );
     }).toList();
 
-    if (_sortMode == 'Reward tertinggi') {
+    if (_sortMode == 'Budget campaign terbesar') {
       items.sort(
-        (a, b) => _rewardSortValue(b).compareTo(_rewardSortValue(a)),
+        (a, b) => _toDouble(b['reward_amount']).compareTo(
+          _toDouble(a['reward_amount']),
+        ),
       );
-    } else if (_sortMode == 'Budget terbesar') {
+    } else if (_sortMode == 'Sisa budget terbesar') {
       items.sort(
         (a, b) => _toDouble(b['remaining_budget']).compareTo(
           _toDouble(a['remaining_budget']),
@@ -863,31 +865,12 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     return items;
   }
 
-  double _rewardSortValue(Map<String, dynamic> campaign) {
-    final strategy = (campaign['distribution_strategy'] ?? '')
-        .toString()
-        .toLowerCase();
-
-    if (strategy == 'cpm') {
-      return _toDouble(campaign['rate_per_view']);
-    }
-
-    final tiers = _rules(campaign)['tiers'];
-    if (tiers is List) {
-      final rewards = tiers
-          .whereType<Map>()
-          .map((tier) => _toDouble(tier['reward']))
-          .toList();
-      if (rewards.isNotEmpty) {
-        return rewards.reduce((a, b) => a > b ? a : b);
-      }
-    }
-
-    return _toDouble(campaign['reward_amount']);
-  }
-
   Future<void> _showSortSheet() async {
-    const options = ['Terbaru', 'Reward tertinggi', 'Budget terbesar'];
+    const options = [
+      'Terbaru',
+      'Budget campaign terbesar',
+      'Sisa budget terbesar',
+    ];
     final selected = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: _surface,
@@ -1368,7 +1351,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Text(
-                  'CAMPAIGN TERBARU',
+                  'CAMPAIGN PILIHAN',
                   style: TextStyle(
                     color: _background,
                     fontSize: 10.sp,
@@ -1398,7 +1381,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                       ),
                       SizedBox(height: 3.h),
                       Text(
-                        '\${items.length} campaign tersedia',
+                        '${items.length} campaign tersedia',
                         style: TextStyle(color: _mutedText, fontSize: 10.sp),
                       ),
                     ],
