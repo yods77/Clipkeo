@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../config.dart';
 import '../services/mission_service.dart';
 
 class MissionScreen extends StatefulWidget {
@@ -259,9 +260,23 @@ class _MissionScreenState extends State<MissionScreen>
     );
   }
 
+  String? _campaignImageUrl(Map<String, dynamic> bounty) {
+    final rawImage =
+        bounty['image_url'] ??
+        bounty['thumbnail_url'] ??
+        bounty['thumbnail'] ??
+        bounty['image_path'];
+
+    if (rawImage == null || rawImage.toString().trim().isEmpty) return null;
+
+    final url = AppConfig.fixImageUrl(rawImage.toString());
+    return url.isEmpty ? null : url;
+  }
+
   Widget _buildMissionCard(dynamic rawItem, int index) {
     final item = _asMap(rawItem);
     final bounty = _asMap(item['bounty']);
+    final campaignImageUrl = _campaignImageUrl(bounty);
 
     final status = _normalizedStatus(item['status']);
     final title = _asText(
@@ -327,10 +342,34 @@ class _MissionScreenState extends State<MissionScreen>
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
           children: [
-            Row(
+            if (campaignImageUrl != null)
+              Positioned(
+                right: 12.w,
+                bottom: 52.h,
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: status == 'approved' ? 0.13 : 0.09,
+                    child: SizedBox(
+                      width: 112.w,
+                      height: 86.h,
+                      child: Image.network(
+                        campaignImageUrl,
+                        fit: BoxFit.contain,
+                        alignment: Alignment.centerRight,
+                        gaplessPlayback: true,
+                        filterQuality: FilterQuality.medium,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -369,9 +408,10 @@ class _MissionScreenState extends State<MissionScreen>
               ],
             ),
             SizedBox(height: 14.h),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                 Expanded(
                   child: _buildMetricTile(
                     icon: Icons.visibility_outlined,
@@ -398,6 +438,7 @@ class _MissionScreenState extends State<MissionScreen>
                   ),
                 ),
               ],
+              ),
             ),
             if (status == 'rejected') ...[
               SizedBox(height: 12.h),
@@ -476,6 +517,8 @@ class _MissionScreenState extends State<MissionScreen>
                     ],
                   ),
                 ),
+              ],
+            ),
               ],
             ),
           ],
