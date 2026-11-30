@@ -1717,3 +1717,34 @@ flutter build apk --debug
 - Uji ketiga tab, tampilan judul panjang, views besar, reward Rp, alasan penolakan panjang, tanggal, dan kode referensi. Pastikan pull-to-refresh dan swipe tab tetap berfungsi.
 
 **Jangan merge ke `main` sebelum pemilik proyek menyetujui hasil tampilan dan pengujian.**
+
+
+## 33. Background Gambar Campaign pada Kartu Submission (2026-11-30)
+
+### Tujuan
+- Pemilik proyek meminta gambar campaign memenuhi area kartu Submission seperti background, bukan thumbnail kecil.
+- Gambar harus lebih terlihat di bagian atas dan semakin memudar ke arah bawah agar informasi kartu tetap mudah dibaca.
+
+### Implementasi
+- File yang diubah: `clipkeo app/lib/screens/mission_screen.dart`.
+- Gambar campaign menggunakan `CachedNetworkImage` sebagai layer latar penuh di dalam `Stack` yang di-clip mengikuti radius kartu.
+- Gambar memakai `BoxFit.cover` dan alignment bagian atas.
+- `ShaderMask` dengan gradasi vertikal memudarkan gambar secara bertahap dari atas ke bawah hingga transparan.
+- Opacity dasar gambar: 42% untuk status approved dan 32% untuk status lainnya.
+- Lapisan gradient gelap tambahan menjaga kontras teks dan informasi.
+- Badge status, judul, platform, views, reward, tanggal, dan kode referensi tetap berada di atas layer gambar.
+- Tidak ada perubahan pada API, database, MissionService, model, alur submission, reward, atau status bisnis.
+
+### Validasi yang masih diperlukan
+- Perubahan sudah ditulis ke branch `feat/android-ui-ux-refresh`, tetapi formatter, analyzer, build APK, dan pemeriksaan visual perangkat belum dijalankan dari lingkungan Windows pemilik.
+- Setelah sinkronisasi:
+```powershell
+cd "E:\\Clipkeo\\clipkeo app"
+dart format lib/screens/mission_screen.dart
+flutter analyze
+flutter build apk --debug
+```
+- Periksa kartu campaign dengan gambar portrait, landscape, dan gambar yang gagal dimuat; pastikan fade dari atas ke bawah terlihat baik, konten tetap terbaca, dan tidak ada overflow.
+- Pastikan tab Pending, Disetujui, Ditolak, serta pull-to-refresh tetap berfungsi.
+
+**Jangan merge ke `main` sebelum pemilik proyek menyetujui tampilan dan pengujian perangkat.**
