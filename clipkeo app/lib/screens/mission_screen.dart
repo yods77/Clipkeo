@@ -1,12 +1,15 @@
+
+import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:solar_icons/solar_icons.dart';
 import 'package:intl/intl.dart';
-import 'package:animate_do/animate_do.dart';
+import 'package:solar_icons/solar_icons.dart';
+
 import '../services/mission_service.dart';
 
 class MissionScreen extends StatefulWidget {
   final VoidCallback onBack;
+
   const MissionScreen({super.key, required this.onBack});
 
   @override
@@ -15,16 +18,26 @@ class MissionScreen extends StatefulWidget {
 
 class _MissionScreenState extends State<MissionScreen>
     with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+  static const Color _background = Color(0xFF08090B);
+  static const Color _cardColor = Color(0xFF15181B);
+  static const Color _surfaceColor = Color(0xFF1D2125);
+  static const Color _borderColor = Color(0xFF2A3035);
+  static const Color _neonGreen = Color(0xFFC8FF00);
+  static const Color _pendingColor = Color(0xFFFFC266);
+  static const Color _rejectedColor = Color(0xFFFF737D);
+
+  late final TabController _tabController;
   final MissionService _missionService = MissionService();
+
+  final NumberFormat _numberFormat = NumberFormat.decimalPattern('id');
+  final NumberFormat _currencyFormat = NumberFormat.currency(
+    locale: 'id',
+    symbol: 'Rp ',
+    decimalDigits: 0,
+  );
+
   List<dynamic> _allMissions = [];
   bool _isLoading = true;
-
-  final currencyFormat = NumberFormat.currency(
-    locale: 'id',
-    symbol: 'Rp. ', // Pakai titik sesuai request Anda
-    decimalDigits: 0, // Hilangkan desimal (.00)
-  );
 
   @override
   void initState() {
@@ -32,21 +45,17 @@ class _MissionScreenState extends State<MissionScreen>
     _tabController = TabController(length: 3, vsync: this);
     _loadMissions();
 
-    // 👇 TAMBAHAN: Auto-Refresh saat ganti Tab
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
-        // Panggil refresh diam-diam (silent: true)
         _loadMissions(silent: true);
       }
     });
   }
 
-  /**
-   * -- LOAD MISSIONS (LOGIKA TETAP) --
-   */
   Future<void> _loadMissions({bool silent = false}) async {
-    // Kalau silent=true (lagi pindah tab), jangan nyalakan loading screen
-    if (!silent) setState(() => _isLoading = true);
+    if (!silent && mounted) {
+      setState(() => _isLoading = true);
+    }
 
     final data = await _missionService.getMyMissions();
 
@@ -58,192 +67,169 @@ class _MissionScreenState extends State<MissionScreen>
   }
 
   @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF08090B),
-      body: Stack(
-        children: [
-          SafeArea(
-            child: Column(
-              children: [
-                /** 2. HEADER CENTERED (UPDATED) **/
-                _buildCenteredAppBar(),
-
-                SizedBox(height: 15.h),
-
-                /** 3. DARK FLOATING TABS (UPDATED) **/
-                _buildDarkEliteTabBar(),
-
-                /** 4. CONTENT LIST (CARD TETAP DARK) **/
-                Expanded(
-                  child: _isLoading
-                      ? const Center(
-                          child: CircularProgressIndicator(
-                            color: Color(0xFFC8FF00),
-                          ),
-                        )
-                      : TabBarView(
-                          controller: _tabController,
-                          children: [
-                            _buildMissionList("pending"),
-                            _buildMissionList("approved"),
-                            _buildMissionList("rejected"),
-                          ],
-                        ),
-                ),
-              ],
+      backgroundColor: _background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildCenteredAppBar(),
+            SizedBox(height: 14.h),
+            _buildStatusTabs(),
+            SizedBox(height: 4.h),
+            Expanded(
+              child: _isLoading
+                  ? const Center(
+                      child: CircularProgressIndicator(color: _neonGreen),
+                    )
+                  : TabBarView(
+                      controller: _tabController,
+                      children: [
+                        _buildMissionList('pending'),
+                        _buildMissionList('approved'),
+                        _buildMissionList('rejected'),
+                      ],
+                    ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCenteredAppBar() {
-    final double spacerWidth = 45.w;
-
-    return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 10.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // 1. Penyeimbang Kiri (Kotak Kosong)
-          SizedBox(width: spacerWidth),
-
-          // 2. Judul di Tengah
-          Text(
-            "Submission Saya",
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-              fontSize: 18.sp,
-            ),
-          ),
-
-          // 3. Penyeimbang Kanan (Menggantikan tombol refresh agar tetap simetris)
-          SizedBox(
-            width: spacerWidth,
-          ), // Cukup biarkan kotak kosong dengan lebar yang sama
-        ],
-      ),
-    );
-  }
-
-  /**
-   * -- DARK ELITE TAB BAR --
-   * Mengubah tampilan Tab menjadi kapsul hitam mewah.
-   * Background: Hitam | Text Unselected: Putih | Text Selected: Hitam
-   */
-  Widget _buildDarkEliteTabBar() {
-    return Container(
-      height: 55.h,
-      margin: EdgeInsets.symmetric(horizontal: 20.w),
-      decoration: BoxDecoration(
-        color: const Color(0xFF252525), // Hitam Pekat
-        borderRadius: BorderRadius.circular(30.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(5.w),
-        child: TabBar(
-          controller: _tabController,
-          labelColor:
-              Colors.black, // Warna teks saat dipilih (kontras dengan Lime)
-          unselectedLabelColor:
-              Colors.grey[400], // Warna teks saat tidak dipilih
-          labelStyle: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.sp),
-          unselectedLabelStyle: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 14.sp,
-          ),
-          indicatorSize: TabBarIndicatorSize.tab,
-          dividerColor: Colors.transparent,
-          indicator: BoxDecoration(
-            color: const Color(0xFFC8FF00), // Lime Green Indicator
-            borderRadius: BorderRadius.circular(20.r),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFFC8FF00).withOpacity(0.3),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          tabs: const [
-            Tab(text: "Pending"),
-            Tab(text: "Disetujui"),
-            Tab(text: "Ditolak"),
           ],
         ),
       ),
     );
   }
 
-  /**
-   * -- MISSION LIST (DARK CARD TETAP DIPERTAHANKAN) --
-   */
+  Widget _buildCenteredAppBar() {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 10.h),
+      child: Row(
+        children: [
+          SizedBox(width: 36.w),
+          Expanded(
+            child: Text(
+              'Submission Saya',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 20.sp,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.35,
+              ),
+            ),
+          ),
+          SizedBox(width: 36.w),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusTabs() {
+    return Container(
+      height: 52.h,
+      margin: EdgeInsets.symmetric(horizontal: 18.w),
+      padding: EdgeInsets.all(4.w),
+      decoration: BoxDecoration(
+        color: const Color(0xFF202326),
+        borderRadius: BorderRadius.circular(24.r),
+        border: Border.all(color: _borderColor),
+      ),
+      child: TabBar(
+        controller: _tabController,
+        labelColor: Colors.black,
+        unselectedLabelColor: Colors.white70,
+        labelStyle: TextStyle(
+          fontSize: 13.sp,
+          fontWeight: FontWeight.w700,
+        ),
+        unselectedLabelStyle: TextStyle(
+          fontSize: 13.sp,
+          fontWeight: FontWeight.w500,
+        ),
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: Colors.transparent,
+        indicator: BoxDecoration(
+          color: _neonGreen,
+          borderRadius: BorderRadius.circular(20.r),
+          boxShadow: [
+            BoxShadow(
+              color: _neonGreen.withOpacity(0.18),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        tabs: const [
+          Tab(text: 'Pending'),
+          Tab(text: 'Disetujui'),
+          Tab(text: 'Ditolak'),
+        ],
+      ),
+    );
+  }
+
   Widget _buildMissionList(String status) {
-    final filtered = _allMissions.where((m) {
-      String s = m['status'].toString().toLowerCase();
-
-      // 👇 PERBAIKAN: Jika Tab 'Lolos' (approved), terima juga status 'paid'
-      if (status == 'approved') {
-        return s == 'approved' || s == 'paid';
-      }
-
-      return s == status;
+    final filtered = _allMissions.where((rawItem) {
+      final item = _asMap(rawItem);
+      return _normalizedStatus(item['status']) == status;
     }).toList();
 
     if (filtered.isEmpty) {
       return RefreshIndicator(
         onRefresh: _loadMissions,
-        color: const Color(0xFFC8FF00),
-        backgroundColor: const Color(0xFF171A1D),
+        color: _neonGreen,
+        backgroundColor: _surfaceColor,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.symmetric(horizontal: 20.w),
           children: [
-            SizedBox(height: MediaQuery.of(context).size.height * 0.20),
+            SizedBox(height: MediaQuery.of(context).size.height * 0.19),
             FadeIn(
-              duration: const Duration(milliseconds: 600),
+              duration: const Duration(milliseconds: 450),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: EdgeInsets.all(19.w),
+                    width: 76.w,
+                    height: 76.w,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFC8FF00).withOpacity(0.08),
+                      color: _neonGreen.withOpacity(0.07),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: const Color(0xFFC8FF00).withOpacity(0.14),
+                        color: _neonGreen.withOpacity(0.15),
                       ),
                     ),
                     child: Icon(
                       SolarIconsOutline.clipboardList,
-                      size: 42.sp,
-                      color: const Color(0xFFC8FF00),
+                      size: 34.sp,
+                      color: _neonGreen,
                     ),
                   ),
-                  SizedBox(height: 17.h),
+                  SizedBox(height: 16.h),
                   Text(
-                    "Belum ada submission ${status}",
+                    'Belum ada submission ${_statusLabel(status).toLowerCase()}',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   SizedBox(height: 6.h),
                   Text(
-                    "Tarik layar ke bawah untuk memperbarui data.",
+                    'Submission yang masuk akan ditampilkan di sini.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white54,
+                      fontSize: 12.sp,
+                      height: 1.4,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  Text(
+                    'Tarik ke bawah untuk memperbarui data.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white38,
@@ -260,146 +246,303 @@ class _MissionScreenState extends State<MissionScreen>
 
     return RefreshIndicator(
       onRefresh: _loadMissions,
-      color: const Color(0xFFC8FF00),
-      backgroundColor: const Color(0xFF000000),
+      color: _neonGreen,
+      backgroundColor: _surfaceColor,
       child: ListView.builder(
-        padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 34.h),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 28.h),
         itemCount: filtered.length,
         itemBuilder: (context, index) {
-          final item = filtered[index];
-          final bounty = item['bounty'];
-
-          return FadeInUp(
-            // PENTING: Gunakan key unik agar animasi terpicu ulang saat pindah TAB
-            key: ValueKey("${status}_${item['id']}"),
-            duration: const Duration(milliseconds: 600),
-            delay: Duration(milliseconds: 100 * index),
-            child: Container(
-              margin: EdgeInsets.only(bottom: 18.h),
-              padding: EdgeInsets.all(19.w),
-              decoration: BoxDecoration(
-                color: const Color(0xFF252525),
-                borderRadius: BorderRadius.circular(30.r),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.15),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          bounty?['title'] ?? "Campaign",
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 17.sp,
-                            color: Colors.white,
-                            letterSpacing: -0.5,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      _buildStatusBadge(status),
-                    ],
-                  ),
-                  SizedBox(height: 12.h),
-
-                  Row(
-                    children: [
-                      Icon(
-                        SolarIconsOutline.eye,
-                        color: Colors.grey[500],
-                        size: 16.sp,
-                      ),
-                      SizedBox(width: 8.w),
-                      Text(
-                        "Laporan: ${NumberFormat.decimalPattern('id').format(item['views_count'])} Views",
-                        style: TextStyle(
-                          color: Colors.grey[400],
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  if (status == "rejected")
-                    _buildRejectionBox(item['rejection_reason']),
-                  if (status == "approved")
-                    _buildRewardInfo(item['prize_amount']),
-
-                  SizedBox(height: 15.h),
-                  Divider(color: Colors.grey[800], thickness: 0.5),
-                  SizedBox(height: 10.h),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        DateFormat(
-                          'dd MMM yyyy',
-                        ).format(DateTime.parse(item['created_at'])),
-                        style: TextStyle(
-                          color: Colors.white54,
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Container(
-                        padding: EdgeInsets.all(6.w),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFC8FF00).withOpacity(0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          SolarIconsOutline.arrowRight,
-                          size: 14.sp,
-                          color: const Color(0xFFC8FF00),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          );
+          return _buildMissionCard(filtered[index], index);
         },
       ),
     );
   }
 
-  /**
-   * -- HELPER WIDGETS TETAP SAMA --
-   */
-  Widget _buildRejectionBox(String? reason) {
-    return Container(
-      margin: EdgeInsets.only(top: 15.h),
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: Colors.red.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(13.r),
-        border: Border.all(color: Colors.red.withOpacity(0.3)),
+  Widget _buildMissionCard(dynamic rawItem, int index) {
+    final item = _asMap(rawItem);
+    final bounty = _asMap(item['bounty']);
+
+    final status = _normalizedStatus(item['status']);
+    final title = _asText(
+      bounty['title'],
+      fallback: 'Campaign tidak tersedia',
+    );
+    final views = _asInt(item['views_count']);
+    final reward = _asInt(item['prize_amount']);
+    final platform = _platformLabel(_asText(item['video_url'], fallback: ''));
+    final rejectionReason = _asText(
+      item['rejection_reason'],
+      fallback: 'Alasan penolakan belum dicantumkan.',
+    );
+    final verificationCode = _asText(
+      item['verification_code'],
+      fallback: '#${item['id'] ?? '-'}',
+    );
+
+    final approvedAt = item['approved_at'];
+    final dateValue = status == 'approved' && approvedAt != null
+        ? approvedAt
+        : item['created_at'];
+    final dateCaption = status == 'approved' && approvedAt != null
+        ? 'DISETUJUI'
+        : 'DIAJUKAN';
+
+    final rewardValue = switch (status) {
+      'approved' => reward > 0
+          ? _currencyFormat.format(reward)
+          : 'Belum tercatat',
+      'rejected' => 'Tidak diberikan',
+      _ => 'Menunggu review',
+    };
+
+    final rewardCaption = switch (status) {
+      'approved' => _payoutCaption(item['payout_status'], reward),
+      'rejected' => 'Submission tidak disetujui',
+      _ => 'Nilai final setelah peninjauan',
+    };
+
+    final rewardColor = switch (status) {
+      'approved' => _neonGreen,
+      'rejected' => _rejectedColor,
+      _ => _pendingColor,
+    };
+
+    return FadeInUp(
+      key: ValueKey('submission_${item['id'] ?? index}'),
+      duration: const Duration(milliseconds: 420),
+      delay: Duration(milliseconds: 55 * index.clamp(0, 5).toInt()),
+      child: Container(
+        margin: EdgeInsets.only(bottom: 13.h),
+        padding: EdgeInsets.all(15.w),
+        decoration: BoxDecoration(
+          color: _cardColor,
+          borderRadius: BorderRadius.circular(21.r),
+          border: Border.all(color: _borderColor, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.16),
+              blurRadius: 16,
+              offset: const Offset(0, 7),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'CAMPAIGN',
+                        style: TextStyle(
+                          color: Colors.white38,
+                          fontSize: 9.sp,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.05,
+                        ),
+                      ),
+                      SizedBox(height: 5.h),
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16.sp,
+                          height: 1.2,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.25,
+                        ),
+                      ),
+                      SizedBox(height: 9.h),
+                      _buildPlatformChip(platform),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                _buildStatusBadge(status),
+              ],
+            ),
+            SizedBox(height: 14.h),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _buildMetricTile(
+                    icon: Icons.visibility_outlined,
+                    label: 'Views dilaporkan',
+                    value: _numberFormat.format(views),
+                    caption: 'Total views pada laporan',
+                    accent: Colors.white70,
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: _buildMetricTile(
+                    icon: status == 'approved'
+                        ? Icons.account_balance_wallet_outlined
+                        : status == 'rejected'
+                            ? Icons.info_outline_rounded
+                            : Icons.hourglass_top_rounded,
+                    label: status == 'approved'
+                        ? 'Reward disetujui'
+                        : 'Status reward',
+                    value: rewardValue,
+                    caption: rewardCaption,
+                    accent: rewardColor,
+                  ),
+                ),
+              ],
+            ),
+            if (status == 'rejected') ...[
+              SizedBox(height: 12.h),
+              _buildRejectionReason(rejectionReason),
+            ],
+            SizedBox(height: 13.h),
+            Divider(color: _borderColor, height: 1, thickness: 1),
+            SizedBox(height: 11.h),
+            Row(
+              children: [
+                Icon(
+                  Icons.calendar_today_outlined,
+                  color: Colors.white38,
+                  size: 13.sp,
+                ),
+                SizedBox(width: 7.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        dateCaption,
+                        style: TextStyle(
+                          color: Colors.white38,
+                          fontSize: 9.sp,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.65,
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        _formatDate(dateValue),
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Container(
+                  constraints: BoxConstraints(maxWidth: 142.w),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 9.w,
+                    vertical: 7.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.035),
+                    borderRadius: BorderRadius.circular(9.r),
+                    border: Border.all(color: _borderColor),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.tag_rounded,
+                        color: Colors.white38,
+                        size: 12.sp,
+                      ),
+                      SizedBox(width: 4.w),
+                      Flexible(
+                        child: Text(
+                          verificationCode,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white54,
+                            fontSize: 9.sp,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
-      child: Row(
+    );
+  }
+
+  Widget _buildMetricTile({
+    required IconData icon,
+    required String label,
+    required String value,
+    required String caption,
+    required Color accent,
+  }) {
+    return Container(
+      constraints: BoxConstraints(minHeight: 91.h),
+      padding: EdgeInsets.all(11.w),
+      decoration: BoxDecoration(
+        color: _surfaceColor,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: _borderColor.withOpacity(0.75)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(SolarIconsBold.infoCircle, color: Colors.red[400], size: 16.sp),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: Text(
-              "Ditolak: ${reason ?? 'Data tidak valid'}",
-              style: TextStyle(
-                color: Colors.red[300],
-                fontSize: 12.sp,
-                fontWeight: FontWeight.bold,
+          Row(
+            children: [
+              Icon(icon, color: accent, size: 15.sp),
+              SizedBox(width: 5.w),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 9.5.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
+            ],
+          ),
+          SizedBox(height: 9.h),
+          Text(
+            value,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: accent,
+              fontSize: 14.sp,
+              height: 1.15,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
+            ),
+          ),
+          SizedBox(height: 4.h),
+          Text(
+            caption,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white38,
+              fontSize: 9.sp,
+              height: 1.25,
             ),
           ),
         ],
@@ -407,24 +550,29 @@ class _MissionScreenState extends State<MissionScreen>
     );
   }
 
-  Widget _buildRewardInfo(dynamic amount) {
-    double value = double.tryParse(amount.toString()) ?? 0;
+  Widget _buildPlatformChip(String platform) {
     return Container(
-      margin: EdgeInsets.only(top: 15.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.045),
+        borderRadius: BorderRadius.circular(7.r),
+        border: Border.all(color: _borderColor),
+      ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            SolarIconsOutline.dollar,
-            color: const Color(0xFFC8FF00),
-            size: 20.sp,
+            Icons.play_circle_outline_rounded,
+            color: Colors.white54,
+            size: 12.sp,
           ),
-          SizedBox(width: 10.w),
+          SizedBox(width: 5.w),
           Text(
-            "Reward: ${currencyFormat.format(value)}",
+            platform,
             style: TextStyle(
-              color: const Color(0xFFC8FF00),
-              fontWeight: FontWeight.w900,
-              fontSize: 17.sp,
+              color: Colors.white70,
+              fontSize: 10.sp,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -433,32 +581,161 @@ class _MissionScreenState extends State<MissionScreen>
   }
 
   Widget _buildStatusBadge(String status) {
-    Color color = Colors.orange;
-    String label = "PENDING";
-    if (status == "approved") {
-      color = const Color(0xFFC8FF00);
-      label = "DISETUJUI";
-    }
-    if (status == "rejected") {
-      color = Colors.redAccent;
-      label = "DITOLAK";
-    }
+    final color = switch (status) {
+      'approved' => _neonGreen,
+      'rejected' => _rejectedColor,
+      _ => _pendingColor,
+    };
+    final label = switch (status) {
+      'approved' => 'DISETUJUI',
+      'rejected' => 'DITOLAK',
+      _ => 'PENDING',
+    };
+
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+      padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: color.withOpacity(0.3)),
+        color: color.withOpacity(0.09),
+        borderRadius: BorderRadius.circular(9.r),
+        border: Border.all(color: color.withOpacity(0.35)),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontSize: 11.sp,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.5,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 5.w,
+            height: 5.w,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+            ),
+          ),
+          SizedBox(width: 5.w),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 9.sp,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.35,
+            ),
+          ),
+        ],
       ),
     );
+  }
+
+  Widget _buildRejectionReason(String reason) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(11.w),
+      decoration: BoxDecoration(
+        color: _rejectedColor.withOpacity(0.07),
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: _rejectedColor.withOpacity(0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.info_outline_rounded,
+                color: _rejectedColor,
+                size: 14.sp,
+              ),
+              SizedBox(width: 6.w),
+              Text(
+                'ALASAN PENOLAKAN',
+                style: TextStyle(
+                  color: _rejectedColor,
+                  fontSize: 9.sp,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.7,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 6.h),
+          Text(
+            reason,
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 11.sp,
+              height: 1.4,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Map<String, dynamic> _asMap(dynamic value) {
+    if (value is Map<String, dynamic>) return value;
+    if (value is Map) {
+      return value.map(
+        (key, itemValue) => MapEntry(key.toString(), itemValue),
+      );
+    }
+    return <String, dynamic>{};
+  }
+
+  String _asText(dynamic value, {String fallback = '-'}) {
+    if (value == null) return fallback;
+    final text = value.toString().trim();
+    return text.isEmpty ? fallback : text;
+  }
+
+  int _asInt(dynamic value) {
+    if (value is num) return value.round();
+    return num.tryParse(value?.toString() ?? '')?.round() ?? 0;
+  }
+
+  String _normalizedStatus(dynamic value) {
+    final status = _asText(value, fallback: 'pending').toLowerCase();
+    if (status == 'approved' || status == 'paid') return 'approved';
+    if (status == 'rejected') return 'rejected';
+    return 'pending';
+  }
+
+  String _statusLabel(String status) {
+    switch (status) {
+      case 'approved':
+        return 'disetujui';
+      case 'rejected':
+        return 'ditolak';
+      default:
+        return 'pending';
+    }
+  }
+
+  String _platformLabel(String videoUrl) {
+    final url = videoUrl.toLowerCase();
+    if (url.contains('tiktok.com')) return 'TikTok';
+    if (url.contains('instagram.com')) return 'Instagram';
+    if (url.contains('youtube.com') || url.contains('youtu.be')) {
+      return 'YouTube';
+    }
+    return 'Video';
+  }
+
+  String _payoutCaption(dynamic payoutStatus, int amount) {
+    final status = _asText(payoutStatus, fallback: '').toLowerCase();
+    switch (status) {
+      case 'paid':
+        return 'Sudah dibayarkan';
+      case 'partial':
+        return 'Pembayaran sebagian';
+      case 'unpaid':
+        return amount > 0 ? 'Menunggu pembayaran' : 'Belum ada pembayaran';
+      default:
+        return amount > 0 ? 'Reward tercatat' : 'Nilai reward belum tercatat';
+    }
+  }
+
+  String _formatDate(dynamic rawDate) {
+    final date = DateTime.tryParse(rawDate?.toString() ?? '');
+    if (date == null) return 'Tanggal tidak tersedia';
+    return DateFormat('dd MMM yyyy').format(date.toLocal());
   }
 }
