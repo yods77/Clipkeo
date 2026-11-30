@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'main_screen.dart'; // Pastikan import MainScreen untuk tombol "Go to Home"
 import 'package:intl/intl.dart';
-import '../widgets/app_background_scaffold.dart';
 
 class WithdrawSuccessScreen extends StatelessWidget {
   final String amount;
@@ -49,8 +48,9 @@ class WithdrawSuccessScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isRejected = withdrawalStatus == 'rejected';
 
-    return AppBackgroundScaffold(
-      child: SafeArea(
+    return Scaffold(
+      backgroundColor: const Color(0xFF08090B),
+      body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Column(
@@ -58,6 +58,17 @@ class WithdrawSuccessScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Spacer(),
+
+              Text(
+                'CLIPKEO',
+                style: TextStyle(
+                  color: const Color(0xFFC8FF00),
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 3,
+                ),
+              ),
+              SizedBox(height: 22.h),
 
               // --- 1. ILUSTRASI SUKSES (ANIMATED) ---
               ZoomIn(
@@ -108,14 +119,14 @@ class WithdrawSuccessScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 24.sp,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black,
+                        color: Colors.white,
                       ),
                     ),
                     SizedBox(height: 10.h),
                     Text(
                       _statusDescription(),
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 14.sp, color: const Color.fromARGB(255, 41, 41, 41)),
+                      style: TextStyle(fontSize: 14.sp, color: Colors.white70, height: 1.5),
                     ),
                   ],
                 ),
