@@ -99,6 +99,19 @@ Route::middleware('auth:sanctum')->group(function () {
             ->limit(20)
             ->get();
 
+        // Ringkasan historis untuk kartu saldo. Ini hanya membaca ledger,
+        // tidak mengubah proses debit, fee, PIN, atau approval withdrawal.
+        $incomeType = $user->role === 'publisher' ? 'deposit' : 'bounty_prize';
+        $totalIncome = $user->transactions()
+            ->where('type', $incomeType)
+            ->where('status', 'success')
+            ->sum('amount');
+
+        $totalWithdrawal = DB::table('withdrawal_requests')
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['pending', 'processing', 'completed'])
+            ->sum('amount_requested');
+
         return response()->json([
             'status' => true,
             'data' => [
@@ -107,6 +120,8 @@ Route::middleware('auth:sanctum')->group(function () {
                 'reputation_points' => (int) $user->reputation_points,
                 'tier' => $user->getTierNameAttribute(),
                 'transactions' => $transactions,
+                'total_income' => (int) $totalIncome,
+                'total_withdrawal' => (int) $totalWithdrawal,
                 'unread_notifications_count' => $user->unreadNotifications()->count(),
                 'payout_methods' => $user->payoutMethods,
                 'service_fee_pct' => 0.10,
@@ -470,5 +485,6 @@ if ($request->hasFile('analytics_file')) {
 
 Route::get('/campaigns', [BountyController::class, 'index']);
 Route::get('/categories', [BountyController::class, 'getCategories']);
-Route::get('/leaderboard', [LeaderboardController::class, 'index']);
+Route::get('/leaderboard', [LeaderboardController::class, 'index'])
+    ->middleware('auth:sanctum');
 
