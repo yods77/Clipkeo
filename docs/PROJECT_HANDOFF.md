@@ -6,7 +6,7 @@
 > **Repository:** https://github.com/yods77/Clipkeo  
 > **Branch kerja Android UI/UX:** `feat/android-ui-ux-refresh`  
 > **Branch integrasi backend/security:** `fix/security-authentication`  
-> **Commit kode Android terakhir:** `352d3bc821d87fedea91b18559f7028c150d1c31` — `fix(android): remove leftover typography preview spacing`  
+> **Commit kode Android terakhir:** `53a0633ced6140da6059c08c03ff67123740851b` — `fix(android): remove leftover typography preview spacing`  
 > **Aturan penting:** kerjakan refresh Android di branch UI/UX; jangan merge ke `main` tanpa instruksi eksplisit dari pemilik proyek.
 
 ---
@@ -1679,3 +1679,41 @@ Lalu periksa pada perangkat:
 5. Uji Login, campaign detail, submission, saldo, penarikan, dan riwayat untuk memastikan fungsi bisnis tidak berubah.
 
 **Jangan merge ke `main`** sebelum hasil build dan pemeriksaan perangkat disetujui pemilik proyek.
+
+
+---
+
+## 32. Penyempurnaan Kartu Halaman Submission (2026-11-30)
+
+### Referensi dan tujuan
+- Pemilik proyek meminta fokus pada halaman Submission dengan kartu yang lebih profesional, informatif, dan proporsional.
+- Screenshot yang diberikan digunakan sebagai referensi kepadatan, ukuran kartu, dan keterbacaan. Identitas Clipkeo (dark premium + neon green) dan struktur tab Pending/Disetujui/Ditolak tetap dipertahankan.
+
+### Perubahan UI
+- Kartu menggunakan permukaan charcoal, border tipis, radius lebih terukur, padding 15.w, dan jarak antar-kartu yang lebih rapat.
+- Hierarki kartu: label campaign + judul (maksimal dua baris), badge status, platform yang dideteksi dari video URL, dua panel metrik, lalu footer tanggal dan kode referensi.
+- Panel metrik menampilkan jumlah views yang dilaporkan dan informasi reward/status reward.
+- Submission pending menampilkan bahwa nilai reward menunggu peninjauan, bukan nominal final.
+- Submission approved menampilkan prize_amount dan status payout (paid/partial/unpaid) jika tersedia.
+- Submission rejected menampilkan alasan penolakan dari rejection_reason.
+- Tanggal approved menggunakan approved_at bila tersedia; selain itu created_at ditampilkan sebagai tanggal pengajuan.
+- Kode verifikasi ditampilkan sebagai referensi, dengan fallback ke ID submission.
+- Empty state diperhalus. Pull-to-refresh, tab filtering, dan animasi kartu tetap tersedia.
+
+### Batas perubahan
+- Hanya `clipkeo app/lib/screens/mission_screen.dart` yang diubah.
+- Tidak ada perubahan pada endpoint `/my-submissions`, MissionService, model, database, API, proses upload submission, reward, maupun status bisnis.
+- UI menggunakan field yang sudah dikirim oleh endpoint: `status`, `bounty.title`, `video_url`, `views_count`, `prize_amount`, `payout_status`, `rejection_reason`, `created_at`, `approved_at`, `verification_code`, dan relasi `bounty`.
+
+### Validasi yang masih diperlukan
+- Formatter, `flutter analyze`, build APK, dan pemeriksaan fisik di Android belum dijalankan dari lingkungan Windows pemilik.
+- Setelah pull, jalankan:
+```powershell
+cd "E:\\Clipkeo\\clipkeo app"
+dart format lib/screens/mission_screen.dart
+flutter analyze
+flutter build apk --debug
+```
+- Uji ketiga tab, tampilan judul panjang, views besar, reward Rp, alasan penolakan panjang, tanggal, dan kode referensi. Pastikan pull-to-refresh dan swipe tab tetap berfungsi.
+
+**Jangan merge ke `main` sebelum pemilik proyek menyetujui hasil tampilan dan pengujian.**

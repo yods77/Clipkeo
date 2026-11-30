@@ -6,8 +6,8 @@
 > **Repository:** https://github.com/yods77/Clipkeo  
 > **Branch acuan untuk pembaruan Android UI/UX:** `feat/android-ui-ux-refresh`  
 > **Branch integrasi backend/security:** `fix/security-authentication`  
-> **Pembaruan terakhir:** 2026-11-30 — Inter diterapkan sebagai font utama dan skala ukuran teks/padding/radius dipadatkan pada seluruh screen aktif  
-> **Baseline kode Android yang ditinjau:** commit `352d3bc821d87fedea91b18559f7028c150d1c31` — Inter dan compact UI sizing diterapkan  
+> **Pembaruan terakhir:** 2026-11-30 — Inter diterapkan secara global; kartu Submission diperbarui dengan hierarki campaign, platform, views, reward/payout, alasan penolakan, tanggal, dan kode referensi
+> **Baseline kode Android yang ditinjau:** commit `53a0633ced6140da6059c08c03ff67123740851b` — Submission card refinement
 > **Penting:** item roadmap adalah rekomendasi/temuan audit, bukan klaim bahwa fitur sudah tersedia atau sudah diuji. Verifikasi ulang kode dan perilaku aktual sebelum implementasi.
 
 ---
@@ -1249,3 +1249,19 @@ flutter analyze
 flutter build apk --debug
 ```
 Then review all pages/slides on the Android device for Inter font loading, readable small text, untruncated Rupiah values, compact card density, overflow, and unchanged navigation/business flows.
+
+
+---
+
+## 28. Submission Card Refinement (2026-11-30)
+
+The Submission page now uses a more structured, compact card hierarchy while retaining Clipkeo's dark/neon identity and the existing Pending / Disetujui / Ditolak tabs.
+
+Each card presents:
+- Campaign title and submission status.
+- Platform inferred from the submitted video URL (TikTok, Instagram, YouTube, or generic Video).
+- Reported views.
+- Reward amount and payout state for approved submissions; pending review wording for pending submissions; rejection reason for rejected submissions.
+- Approval/submission date and verification reference.
+
+The Flutter screen consumes fields already returned by the existing `/my-submissions` endpoint. No backend/API, database, submission upload, reward calculation, or status workflow changes were intended. The new layout still requires local formatter/analyzer/build and on-device review before being considered validated.
