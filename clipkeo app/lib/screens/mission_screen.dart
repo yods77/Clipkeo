@@ -1,4 +1,5 @@
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -342,183 +343,181 @@ class _MissionScreenState extends State<MissionScreen>
             ),
           ],
         ),
-        child: Stack(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (campaignImageUrl != null)
-              Positioned(
-                right: 12.w,
-                bottom: 52.h,
-                child: IgnorePointer(
-                  child: Opacity(
-                    opacity: status == 'approved' ? 0.13 : 0.09,
-                    child: SizedBox(
-                      width: 112.w,
-                      height: 86.h,
-                      child: Image.network(
-                        campaignImageUrl,
-                        fit: BoxFit.contain,
-                        alignment: Alignment.centerRight,
-                        gaplessPlayback: true,
-                        filterQuality: FilterQuality.medium,
-                        errorBuilder: (_, __, ___) =>
-                            const SizedBox.shrink(),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            Column(
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'CAMPAIGN',
-                            style: TextStyle(
-                              color: Colors.white38,
-                              fontSize: 9.sp,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.05,
-                            ),
-                          ),
-                          SizedBox(height: 5.h),
-                          Text(
-                            title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16.sp,
-                              height: 1.2,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.25,
-                            ),
-                          ),
-                          SizedBox(height: 9.h),
-                          _buildPlatformChip(platform),
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: 10.w),
-                    _buildStatusBadge(status),
-                  ],
-                ),
-                SizedBox(height: 14.h),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: _buildMetricTile(
-                          icon: Icons.visibility_outlined,
-                          label: 'Views dilaporkan',
-                          value: _numberFormat.format(views),
-                          caption: 'Total views pada laporan',
-                          accent: Colors.white70,
+                      Text(
+                        'CAMPAIGN',
+                        style: TextStyle(
+                          color: Colors.white38,
+                          fontSize: 9.sp,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.05,
                         ),
                       ),
-                      SizedBox(width: 10.w),
-                      Expanded(
-                        child: _buildMetricTile(
-                          icon: status == 'approved'
-                              ? Icons.account_balance_wallet_outlined
-                              : status == 'rejected'
-                                  ? Icons.info_outline_rounded
-                                  : Icons.hourglass_top_rounded,
-                          label: status == 'approved'
-                              ? 'Reward disetujui'
-                              : 'Status reward',
-                          value: rewardValue,
-                          caption: rewardCaption,
-                          accent: rewardColor,
+                      SizedBox(height: 5.h),
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16.sp,
+                          height: 1.2,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.25,
+                        ),
+                      ),
+                      SizedBox(height: 9.h),
+                      _buildPlatformChip(platform),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    _buildStatusBadge(status),
+                    if (campaignImageUrl != null) ...[
+                      SizedBox(height: 5.h),
+                      Opacity(
+                        opacity: status == 'approved' ? 0.34 : 0.25,
+                        child: SizedBox(
+                          width: 84.w,
+                          height: 70.h,
+                          child: CachedNetworkImage(
+                            imageUrl: campaignImageUrl,
+                            fit: BoxFit.contain,
+                            alignment: Alignment.center,
+                            placeholder: (_, __) => const SizedBox.shrink(),
+                            errorWidget: (_, __, ___) =>
+                                const SizedBox.shrink(),
+                            fadeInDuration: const Duration(milliseconds: 250),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+            SizedBox(height: 14.h),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _buildMetricTile(
+                      icon: Icons.visibility_outlined,
+                      label: 'Views dilaporkan',
+                      value: _numberFormat.format(views),
+                      caption: 'Total views pada laporan',
+                      accent: Colors.white70,
+                    ),
+                  ),
+                  SizedBox(width: 10.w),
+                  Expanded(
+                    child: _buildMetricTile(
+                      icon: status == 'approved'
+                          ? Icons.account_balance_wallet_outlined
+                          : status == 'rejected'
+                              ? Icons.info_outline_rounded
+                              : Icons.hourglass_top_rounded,
+                      label: status == 'approved'
+                          ? 'Reward disetujui'
+                          : 'Status reward',
+                      value: rewardValue,
+                      caption: rewardCaption,
+                      accent: rewardColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (status == 'rejected') ...[
+              SizedBox(height: 12.h),
+              _buildRejectionReason(rejectionReason),
+            ],
+            SizedBox(height: 13.h),
+            Divider(color: _borderColor, height: 1, thickness: 1),
+            SizedBox(height: 11.h),
+            Row(
+              children: [
+                Icon(
+                  Icons.calendar_today_outlined,
+                  color: Colors.white38,
+                  size: 13.sp,
+                ),
+                SizedBox(width: 7.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        dateCaption,
+                        style: TextStyle(
+                          color: Colors.white38,
+                          fontSize: 9.sp,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.65,
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        _formatDate(dateValue),
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
                 ),
-                if (status == 'rejected') ...[
-                  SizedBox(height: 12.h),
-                  _buildRejectionReason(rejectionReason),
-                ],
-                SizedBox(height: 13.h),
-                Divider(color: _borderColor, height: 1, thickness: 1),
-                SizedBox(height: 11.h),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.calendar_today_outlined,
-                      color: Colors.white38,
-                      size: 13.sp,
-                    ),
-                    SizedBox(width: 7.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            dateCaption,
-                            style: TextStyle(
-                              color: Colors.white38,
-                              fontSize: 9.sp,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.65,
-                            ),
-                          ),
-                          SizedBox(height: 2.h),
-                          Text(
-                            _formatDate(dateValue),
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 11.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                SizedBox(width: 8.w),
+                Container(
+                  constraints: BoxConstraints(maxWidth: 142.w),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 9.w,
+                    vertical: 7.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.035),
+                    borderRadius: BorderRadius.circular(9.r),
+                    border: Border.all(color: _borderColor),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.tag_rounded,
+                        color: Colors.white38,
+                        size: 12.sp,
                       ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Container(
-                      constraints: BoxConstraints(maxWidth: 142.w),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 9.w,
-                        vertical: 7.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.035),
-                        borderRadius: BorderRadius.circular(9.r),
-                        border: Border.all(color: _borderColor),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.tag_rounded,
-                            color: Colors.white38,
-                            size: 12.sp,
+                      SizedBox(width: 4.w),
+                      Flexible(
+                        child: Text(
+                          verificationCode,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white54,
+                            fontSize: 9.sp,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.2,
                           ),
-                          SizedBox(width: 4.w),
-                          Flexible(
-                            child: Text(
-                              verificationCode,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white54,
-                                fontSize: 9.sp,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.2,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
