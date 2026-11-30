@@ -14,8 +14,15 @@ import 'job_detail_screen.dart';
 
 class SearchCampaignScreen extends StatefulWidget {
   final VoidCallback onBack;
+  final bool isHome;
+  final VoidCallback? onShowNotification;
 
-  const SearchCampaignScreen({super.key, required this.onBack});
+  const SearchCampaignScreen({
+    super.key,
+    required this.onBack,
+    this.isHome = false,
+    this.onShowNotification,
+  });
 
   @override
   State<SearchCampaignScreen> createState() => _SearchCampaignScreenState();
@@ -38,6 +45,9 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
   List<String> _categories = ['Semua'];
 
   String _selectedCategory = 'Semua';
+  String _selectedPlatform = 'Semua';
+  String _sortMode = 'Terbaru';
+  bool _isGridView = true;
   String _searchKeyword = '';
   String _errorMessage = '';
 
@@ -829,7 +839,659 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     );
   }
 
+
+  List<Map<String, dynamic>> get _visibleCampaigns {
+    final items = _campaigns.where((campaign) {
+      if (_selectedPlatform == 'Semua') return true;
+      return _platforms(campaign).any(
+        (platform) => platform.toLowerCase() == _selectedPlatform.toLowerCase(),
+      );
+    }).toList();
+
+    if (_sortMode == 'Reward tertinggi') {
+      items.sort(
+        (a, b) => _rewardSortValue(b).compareTo(_rewardSortValue(a)),
+      );
+    } else if (_sortMode == 'Budget terbesar') {
+      items.sort(
+        (a, b) => _toDouble(b['remaining_budget']).compareTo(
+          _toDouble(a['remaining_budget']),
+        ),
+      );
+    }
+    // API sudah mengurutkan campaign berdasarkan created_at terbaru.
+    return items;
+  }
+
+  double _rewardSortValue(Map<String, dynamic> campaign) {
+    final strategy = (campaign['distribution_strategy'] ?? '')
+        .toString()
+        .toLowerCase();
+
+    if (strategy == 'cpm') {
+      return _toDouble(campaign['rate_per_view']);
+    }
+
+    final tiers = _rules(campaign)['tiers'];
+    if (tiers is List) {
+      final rewards = tiers
+          .whereType<Map>()
+          .map((tier) => _toDouble(tier['reward']))
+          .toList();
+      if (rewards.isNotEmpty) {
+        return rewards.reduce((a, b) => a > b ? a : b);
+      }
+    }
+
+    return _toDouble(campaign['reward_amount']);
+  }
+
+  Future<void> _showSortSheet() async {
+    const options = ['Terbaru', 'Reward tertinggi', 'Budget terbesar'];
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: _surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 20.h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Urutkan Campaign',
+                style: TextStyle(
+                  color: _primaryText,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              SizedBox(height: 12.h),
+              ...options.map(
+                (option) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    option,
+                    style: TextStyle(color: _primaryText, fontSize: 13.sp),
+                  ),
+                  trailing: _sortMode == option
+                      ? const Icon(Icons.check_circle, color: _lime)
+                      : Icon(Icons.circle_outlined, color: _mutedText),
+                  onTap: () => Navigator.pop(sheetContext, option),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (selected != null && mounted) {
+      setState(() => _sortMode = selected);
+    }
+  }
+
+  Future<void> _showPlatformFilter() async {
+    final platforms = <String>{
+      'Semua',
+      ..._campaigns.expand(_platforms).map(
+        (platform) => platform.isEmpty
+            ? 'Platform'
+            : platform[0].toUpperCase() + platform.substring(1),
+      ),
+    }.toList();
+
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: _surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 20.h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Filter Platform',
+                style: TextStyle(
+                  color: _primaryText,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              SizedBox(height: 12.h),
+              ...platforms.map(
+                (platform) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    platform == 'Semua' ? 'Semua Platform' : platform,
+                    style: TextStyle(color: _primaryText, fontSize: 13.sp),
+                  ),
+                  trailing: _selectedPlatform.toLowerCase() ==
+                          platform.toLowerCase()
+                      ? const Icon(Icons.check_circle, color: _lime)
+                      : Icon(Icons.circle_outlined, color: _mutedText),
+                  onTap: () => Navigator.pop(sheetContext, platform),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (selected != null && mounted) {
+      setState(() => _selectedPlatform = selected);
+    }
+  }
+
+  Widget _buildHomeHeader() {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20.w, 14.h, 18.w, 14.h),
+      child: Row(
+        children: [
+          Container(
+            width: 34.w,
+            height: 34.w,
+            decoration: BoxDecoration(
+              color: _lime,
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Icon(
+              Icons.bolt_rounded,
+              color: _background,
+              size: 23.sp,
+            ),
+          ),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'CLIPKEO',
+                  style: TextStyle(
+                    color: _primaryText,
+                    fontSize: 17.sp,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                Text(
+                  'Temukan campaign dan mulai berkarya.',
+                  style: TextStyle(
+                    color: _secondaryText,
+                    fontSize: 10.sp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Muat ulang campaign',
+            onPressed: _refreshCampaigns,
+            icon: Icon(
+              Icons.refresh_rounded,
+              color: _secondaryText,
+              size: 21.sp,
+            ),
+          ),
+          if (widget.onShowNotification != null)
+            IconButton(
+              tooltip: 'Notifikasi',
+              onPressed: widget.onShowNotification,
+              icon: Icon(
+                Icons.notifications_none_rounded,
+                color: _secondaryText,
+                size: 21.sp,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHomeSearchControls() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 18.w),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 49.h,
+              decoration: BoxDecoration(
+                color: _surfaceElevated,
+                borderRadius: BorderRadius.circular(14.r),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.10),
+                ),
+              ),
+              child: TextField(
+                controller: _searchController,
+                onChanged: _onSearchChanged,
+                style: TextStyle(color: _primaryText, fontSize: 12.sp),
+                cursorColor: _lime,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: 'Cari campaign...',
+                  hintStyle: TextStyle(color: _mutedText, fontSize: 12.sp),
+                  prefixIcon: Icon(
+                    Icons.search_rounded,
+                    color: _secondaryText,
+                    size: 21.sp,
+                  ),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          onPressed: () {
+                            _searchController.clear();
+                            _onSearchChanged('');
+                            setState(() {});
+                          },
+                          icon: Icon(
+                            Icons.close_rounded,
+                            color: _secondaryText,
+                            size: 18.sp,
+                          ),
+                        )
+                      : null,
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(vertical: 14.h),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(width: 9.w),
+          _homeActionButton(
+            icon: Icons.swap_vert_rounded,
+            tooltip: 'Urutkan campaign',
+            onTap: _showSortSheet,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _homeActionButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: _surfaceElevated,
+        borderRadius: BorderRadius.circular(14.r),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14.r),
+          child: Container(
+            width: 49.w,
+            height: 49.h,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.10),
+              ),
+            ),
+            child: Icon(icon, color: _primaryText, size: 21.sp),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHomeCategoryFilters() {
+    if (_isLoadingCategories) {
+      return SizedBox(
+        height: 44.h,
+        child: const Center(
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(color: _lime, strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 44.h,
+      child: Row(
+        children: [
+          Expanded(
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.only(left: 18.w, right: 8.w),
+              itemCount: _categories.length,
+              separatorBuilder: (_, __) => SizedBox(width: 8.w),
+              itemBuilder: (context, index) {
+                final category = _categories[index];
+                final selected = category == _selectedCategory;
+                return ChoiceChip(
+                  label: Text(category),
+                  selected: selected,
+                  onSelected: (_) => _onCategorySelected(category),
+                  showCheckmark: false,
+                  backgroundColor: _surfaceElevated,
+                  selectedColor: _lime,
+                  side: BorderSide(
+                    color: selected
+                        ? _lime
+                        : Colors.white.withValues(alpha: 0.10),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  labelStyle: TextStyle(
+                    color: selected ? _background : _secondaryText,
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 9.w,
+                    vertical: 5.h,
+                  ),
+                );
+              },
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(right: 18.w),
+            child: _homeActionButton(
+              icon: Icons.tune_rounded,
+              tooltip: 'Filter platform',
+              onTap: _showPlatformFilter,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildListCard(Map<String, dynamic> campaign) {
+    final reward = _rewardSummary(campaign);
+    final title = (campaign['title'] ?? 'Campaign tanpa judul').toString();
+    final company = (campaign['company_name'] ?? 'Publisher').toString();
+
+    return Material(
+      color: _surface,
+      borderRadius: BorderRadius.circular(16.r),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _openCampaign(campaign),
+        child: Container(
+          padding: EdgeInsets.all(9.w),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          ),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12.r),
+                child: SizedBox(
+                  width: 104.w,
+                  height: 122.h,
+                  child: _campaignImage(campaign),
+                ),
+              ),
+              SizedBox(width: 11.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _categoryBadge(campaign['category']?.toString()),
+                    SizedBox(height: 7.h),
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _primaryText,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w800,
+                        height: 1.2,
+                      ),
+                    ),
+                    SizedBox(height: 3.h),
+                    Text(
+                      company,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: _mutedText, fontSize: 9.sp),
+                    ),
+                    SizedBox(height: 7.h),
+                    Text(
+                      reward['value']!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _lime,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SizedBox(height: 6.h),
+                    _platformChips(campaign, compact: true),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHomeEmptyState() {
+    final hasFilter = _searchKeyword.isNotEmpty ||
+        _selectedCategory != 'Semua' ||
+        _selectedPlatform != 'Semua';
+
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(28.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.filter_alt_off_rounded, color: _mutedText, size: 46.sp),
+            SizedBox(height: 14.h),
+            Text(
+              hasFilter ? 'Campaign tidak ditemukan' : 'Belum ada campaign aktif',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: _primaryText,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            SizedBox(height: 7.h),
+            Text(
+              hasFilter
+                  ? 'Coba ubah kata kunci atau filter campaign.'
+                  : 'Campaign baru akan muncul di sini saat tersedia.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: _secondaryText, fontSize: 12.sp),
+            ),
+            if (hasFilter) ...[
+              SizedBox(height: 14.h),
+              TextButton(
+                onPressed: () {
+                  setState(() => _selectedPlatform = 'Semua');
+                  _clearFilters();
+                },
+                child: const Text(
+                  'Hapus Filter',
+                  style: TextStyle(color: _lime, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHomeCampaignResults() {
+    if (_isLoading && _campaigns.isEmpty) return _buildLoadingState();
+    if (_hasError && _campaigns.isEmpty) return _buildErrorState();
+
+    final items = _visibleCampaigns;
+    if (items.isEmpty) return _buildHomeEmptyState();
+
+    final featuredCampaign = items.first;
+    final otherCampaigns = items.skip(1).toList();
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isNarrow = screenWidth < 360;
+
+    return RefreshIndicator(
+      onRefresh: _refreshCampaigns,
+      color: _lime,
+      backgroundColor: _surface,
+      child: ListView(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(18.w, 13.h, 18.w, 34.h),
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 7.h),
+                decoration: BoxDecoration(
+                  color: _lime,
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: Text(
+                  'CAMPAIGN TERBARU',
+                  style: TextStyle(
+                    color: _background,
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 9.h),
+          _buildHeroCard(featuredCampaign),
+          if (otherCampaigns.isNotEmpty) ...[
+            SizedBox(height: 22.h),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Jelajahi Campaign',
+                        style: TextStyle(
+                          color: _primaryText,
+                          fontSize: 17.sp,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      SizedBox(height: 3.h),
+                      Text(
+                        '\${items.length} campaign tersedia',
+                        style: TextStyle(color: _mutedText, fontSize: 10.sp),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.all(3.w),
+                  decoration: BoxDecoration(
+                    color: _surfaceElevated,
+                    borderRadius: BorderRadius.circular(10.r),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      _viewModeButton(
+                        icon: Icons.view_agenda_outlined,
+                        selected: !_isGridView,
+                        onTap: () => setState(() => _isGridView = false),
+                      ),
+                      _viewModeButton(
+                        icon: Icons.grid_view_rounded,
+                        selected: _isGridView,
+                        onTap: () => setState(() => _isGridView = true),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 12.h),
+            if (_isGridView)
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: otherCampaigns.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: isNarrow ? 1 : 2,
+                  crossAxisSpacing: 12.w,
+                  mainAxisSpacing: 12.h,
+                  mainAxisExtent: isNarrow ? 285.h : 315.h,
+                ),
+                itemBuilder: (context, index) =>
+                    _buildGridCard(otherCampaigns[index]),
+              )
+            else
+              ...otherCampaigns.map(
+                (campaign) => Padding(
+                  padding: EdgeInsets.only(bottom: 10.h),
+                  child: _buildListCard(campaign),
+                ),
+              ),
+          ],
+          if (_isLoadingMore)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 20.h),
+              child: const Center(
+                child: CircularProgressIndicator(color: _lime, strokeWidth: 2),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _viewModeButton({
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8.r),
+      child: Container(
+        width: 34.w,
+        height: 32.h,
+        decoration: BoxDecoration(
+          color: selected ? _lime : Colors.transparent,
+          borderRadius: BorderRadius.circular(8.r),
+        ),
+        child: Icon(
+          icon,
+          color: selected ? _background : _secondaryText,
+          size: 18.sp,
+        ),
+      ),
+    );
+  }
+
   Widget _buildCampaignResults() {
+    if (widget.isHome) return _buildHomeCampaignResults();
+
     if (_isLoading && _campaigns.isEmpty) {
       return _buildLoadingState();
     }
@@ -1085,94 +1747,101 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 17.h, 18.w, 15.h),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Campaign',
-                          style: TextStyle(
-                            color: _primaryText,
-                            fontSize: 25.sp,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        SizedBox(height: 4.h),
-                        Text(
-                          'Temukan campaign dan mulai berkarya.',
-                          style: TextStyle(
-                            color: _secondaryText,
-                            fontSize: 11.sp,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Muat ulang campaign',
-                    onPressed: _refreshCampaigns,
-                    icon: Icon(
-                      Icons.refresh_rounded,
-                      color: _secondaryText,
-                      size: 22.sp,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 18.w),
-              child: Container(
-                height: 49.h,
-                decoration: BoxDecoration(
-                  color: _surfaceElevated,
-                  borderRadius: BorderRadius.circular(14.r),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.07),
-                  ),
-                ),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: _onSearchChanged,
-                  style: TextStyle(color: _primaryText, fontSize: 12.sp),
-                  cursorColor: _lime,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: 'Cari campaign...',
-                    hintStyle: TextStyle(color: _mutedText, fontSize: 12.sp),
-                    prefixIcon: Icon(
-                      Icons.search_rounded,
-                      color: _secondaryText,
-                      size: 21.sp,
-                    ),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              _onSearchChanged('');
-                              setState(() {});
-                            },
-                            icon: Icon(
-                              Icons.close_rounded,
-                              color: _secondaryText,
-                              size: 18.sp,
+            if (widget.isHome) ...[
+              _buildHomeHeader(),
+              _buildHomeSearchControls(),
+              SizedBox(height: 12.h),
+              _buildHomeCategoryFilters(),
+            ] else ...[
+              Padding(
+                padding: EdgeInsets.fromLTRB(20.w, 17.h, 18.w, 15.h),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Campaign',
+                            style: TextStyle(
+                              color: _primaryText,
+                              fontSize: 25.sp,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.5,
                             ),
-                          )
-                        : null,
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(vertical: 14.h),
+                          ),
+                          SizedBox(height: 4.h),
+                          Text(
+                            'Temukan campaign dan mulai berkarya.',
+                            style: TextStyle(
+                              color: _secondaryText,
+                              fontSize: 11.sp,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Muat ulang campaign',
+                      onPressed: _refreshCampaigns,
+                      icon: Icon(
+                        Icons.refresh_rounded,
+                        color: _secondaryText,
+                        size: 22.sp,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 18.w),
+                child: Container(
+                  height: 49.h,
+                  decoration: BoxDecoration(
+                    color: _surfaceElevated,
+                    borderRadius: BorderRadius.circular(14.r),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.07),
+                    ),
+                  ),
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: _onSearchChanged,
+                    style: TextStyle(color: _primaryText, fontSize: 12.sp),
+                    cursorColor: _lime,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: 'Cari campaign...',
+                      hintStyle: TextStyle(color: _mutedText, fontSize: 12.sp),
+                      prefixIcon: Icon(
+                        Icons.search_rounded,
+                        color: _secondaryText,
+                        size: 21.sp,
+                      ),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              onPressed: () {
+                                _searchController.clear();
+                                _onSearchChanged('');
+                                setState(() {});
+                              },
+                              icon: Icon(
+                                Icons.close_rounded,
+                                color: _secondaryText,
+                                size: 18.sp,
+                              ),
+                            )
+                          : null,
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(vertical: 14.h),
+                    ),
                   ),
                 ),
               ),
-            ),
-            SizedBox(height: 14.h),
-            _buildCategoryFilters(),
-            SizedBox(height: 8.h),
+              SizedBox(height: 14.h),
+              _buildCategoryFilters(),
+              SizedBox(height: 8.h),
+            ],
             Expanded(child: _buildCampaignResults()),
           ],
         ),
