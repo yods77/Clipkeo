@@ -8,6 +8,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../config.dart';
 import 'welcome_screen.dart';
 import 'ForgotPasswordScreen.dart';
+import '../widgets/clipkeo_logo.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -333,14 +334,14 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // --- UPDATE: GANTI LOGO DI SINI ---
-                  // Mengganti Icon Petir dengan Logo KEO (logo-1.png)
-                  Image.asset(
-                    'assets/images/logo_full.png',
-                    height: 200, // Ukuran disesuaikan agar proporsional
-                    fit: BoxFit.contain,
+                  ClipkeoLogo(
+                    markWidth: 82,
+                    markHeight: 51,
+                    fontSize: 38,
+                    spacing: 12,
+                    textColor: Colors.white,
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 18),
                   // Input Email
                   _buildDarkInput(
                     controller: _emailController,

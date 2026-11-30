@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert'; // 1. Tambahan: Buat encode JSON
+import 'dart:math' as math;
 import 'package:http/http.dart' as http; // 2. Tambahan: Buat Tembak API
 import 'package:shared_preferences/shared_preferences.dart'; // 3. Tambahan: Ambil Token Login
 import '../utils/page_switcher.dart';
@@ -24,10 +25,11 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateMixin {
   // Index halaman yang sedang aktif
   int _selectedIndex = 0;
   double walletBalance = 0;
+  late final AnimationController _logoAnimationController;
 
   // Variabel untuk menyimpan 'Kuping' Notifikasi
   StreamSubscription<RemoteMessage>? _notifSubscription;
@@ -37,6 +39,10 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
+    _logoAnimationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 620),
+    );
 
     _setupNotificationListener();
     _syncBalance();
@@ -194,6 +200,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void dispose() {
     _notifSubscription?.cancel();
+    _logoAnimationController.dispose();
     super.dispose();
   }
 
@@ -204,6 +211,14 @@ class _MainScreenState extends State<MainScreen> {
     if (index == 1 || index == 6) {
       _syncBalance();
     }
+  }
+
+  void _handleLogoSearchTap() {
+    if (_logoAnimationController.isAnimating) return;
+
+    _logoAnimationController.forward(from: 0).whenComplete(() {
+      if (mounted) _onItemTapped(2);
+    });
   }
 
   @override
@@ -234,36 +249,52 @@ class _MainScreenState extends State<MainScreen> {
         index: _selectedIndex,
         child: _pages[_selectedIndex],
       ),
-      // --- TOMBOL TENGAH (PREMIUM SEARCH FAB) ---
-      floatingActionButton: Container(
-        height: 50.w,
-        width: 50.w,
-        margin: EdgeInsets.only(top: 10.h),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: const Color.fromARGB(255, 208, 255, 0).withOpacity(0.4),
-            width: 2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color.fromARGB(255, 36, 36, 36).withOpacity(0.4),
-              blurRadius: 15,
-              offset: const Offset(0, 5),
+      // --- TOMBOL TENGAH: LOGO CLIPKEO DENGAN ANIMASI ---
+      floatingActionButton: AnimatedBuilder(
+        animation: _logoAnimationController,
+        builder: (context, child) {
+          final pulse = math.sin(_logoAnimationController.value * math.pi);
+          final rotation =
+              0.16 * math.sin(_logoAnimationController.value * math.pi * 2);
+
+          return Container(
+            height: 50.w,
+            width: 50.w,
+            margin: EdgeInsets.only(top: 10.h),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: const Color(0xFFC8FF00).withOpacity(0.4 + pulse * 0.4),
+                width: 2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFC8FF00).withOpacity(0.12 + pulse * 0.22),
+                  blurRadius: 15 + pulse * 12,
+                  offset: const Offset(0, 5),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: FloatingActionButton(
-          onPressed: () => _onItemTapped(2),
-          backgroundColor: const Color(0xFF111111),
-          elevation: 0,
-          shape: const CircleBorder(),
-          child: Icon(
-            SolarIconsOutline.magnifier,
-            size: 22.sp,
-            color: const Color(0xFFC8FF00),
-          ),
-        ),
+            child: FloatingActionButton(
+              onPressed: _handleLogoSearchTap,
+              backgroundColor: const Color(0xFF111111),
+              elevation: 0,
+              shape: const CircleBorder(),
+              child: Transform.rotate(
+                angle: rotation,
+                child: Transform.scale(
+                  scale: 1 + pulse * 0.16,
+                  child: Image.asset(
+                    'assets/images/clipkeo_logo_mark.webp',
+                    width: 31.w,
+                    height: 31.w,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
 

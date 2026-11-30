@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config.dart';
 import '../services/wallet_service.dart';
+import '../widgets/clipkeo_logo.dart';
 import 'notification_screen.dart';
 
 class WalletScreen extends StatefulWidget {
@@ -343,7 +344,7 @@ class _WalletScreenState extends State<WalletScreen> {
               child: Opacity(
                 opacity: 0.075,
                 child: Image.asset(
-                  'assets/images/clipkeo_logo_mark.png',
+                  'assets/images/clipkeo_logo_mark.webp',
                   width: 170.w,
                   fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) => const SizedBox.shrink(),
@@ -354,30 +355,13 @@ class _WalletScreenState extends State<WalletScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Image.asset(
-                    'assets/images/clipkeo_logo_mark.png',
-                    width: 39.w,
-                    height: 34.h,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => Icon(
-                      Icons.bolt_rounded,
-                      color: _accent,
-                      size: 34.sp,
-                    ),
-                  ),
-                  SizedBox(width: 9.w),
-                  Text(
-                    'Clipkeo',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 21.sp,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.6,
-                    ),
-                  ),
-                ],
+              ClipkeoLogo(
+                markWidth: 42.w,
+                markHeight: 28.h,
+                fontSize: 21.sp,
+                spacing: 9.w,
+                textColor: Colors.white,
+                fontWeight: FontWeight.w900,
               ),
               SizedBox(height: 19.h),
               Text(

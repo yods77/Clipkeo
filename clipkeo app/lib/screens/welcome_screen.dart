@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'main_screen.dart';
 import 'package:google_fonts/google_fonts.dart'; // 👈 Tambahkan ini
+import '../widgets/clipkeo_logo.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -83,12 +84,14 @@ class WelcomeScreen extends StatelessWidget {
                     ),
                   ),
 
-                  // LOGO KEO
+                  // Logo resmi Clipkeo dengan ukuran proporsional.
                   Positioned(
-                    child: Image.asset(
-                      'assets/images/logo_full.png',
-                      width: 200,
-                      fit: BoxFit.contain,
+                    child: ClipkeoLogo(
+                      markWidth: 78,
+                      markHeight: 48,
+                      fontSize: 34,
+                      spacing: 12,
+                      textColor: const Color(0xFF1A1A1A),
                     ),
                   ),
                 ],
