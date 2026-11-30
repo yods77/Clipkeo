@@ -9,12 +9,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:animate_do/animate_do.dart';
+import 'package:intl/intl.dart';
 import 'login_screen.dart';
 import '../config.dart';
-import '../widgets/app_background_scaffold.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  final VoidCallback? onShowNotification;
+
+  const ProfileScreen({super.key, this.onShowNotification});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -74,6 +76,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? avatarUrl;
   String role = "Clipper";
 
+  Map<String, dynamic> _creatorStats = {};
+  List<dynamic> _recentActivities = [];
+  bool _isStatsLoading = true;
+  bool _isActivitiesLoading = true;
+
   // Colors
   final Color neonGreen = const Color(0xFFC8FF00);
   final Color surfaceWhite = Colors.white;
@@ -81,8 +88,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
+    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
     fetchProfileData();
+    _fetchCreatorStats();
+    _fetchRecentActivities();
   }
 
   // --- FUNGSI AMBIL DATA PROFILE (SUDAH DIPERBAIKI) ---
@@ -338,490 +347,1001 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // --- MAIN UI ---
-  @override
-  // --- MAIN UI (BERSIH & RAPIS) ---
+
   @override
   Widget build(BuildContext context) {
-    final double spacerWidth = 45.w;
-
-    // 🔥 PAKAI WADAH AJAIB (Background Silver Otomatis)
-    return AppBackgroundScaffold(
-      child: _isLoading
-          ? Center(child: CircularProgressIndicator(color: neonGreen))
-          : SafeArea(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(24.w, 20.h, 24.w, 40.h),
-                physics: const BouncingScrollPhysics(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return Scaffold(
+      backgroundColor: const Color(0xFF0D0D0F),
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: _refreshProfile,
+          color: neonGreen,
+          backgroundColor: const Color(0xFF202020),
+          child: _isLoading
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    // HEADER NAV
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        SizedBox(width: spacerWidth), // Spacer kiri
-                        Text(
-                          "Profil Clipper",
-                          style: TextStyle(
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.black, // Judul Hitam
-                          ),
-                        ),
-                        SizedBox(width: spacerWidth), // Spacer kanan
-                      ],
+                    SizedBox(
+                      height: MediaQuery.sizeOf(context).height * 0.65,
+                      child: Center(
+                        child: CircularProgressIndicator(color: neonGreen),
+                      ),
                     ),
-
-                    SizedBox(height: 20.h),
-
-                    // 🔥 A. DIGITAL ID CARD (Tetap Dark sebagai Kartu Member)
-                    FadeInDown(
-                      duration: const Duration(milliseconds: 600),
-                      child: _buildDigitalIDCard(),
-                    ),
-
-                    SizedBox(height: 25.h),
-
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // 1. Judul Pengaturan (Muncul Duluan)
-                        FadeInUp(
-                          duration: const Duration(milliseconds: 500),
-                          delay: const Duration(milliseconds: 200),
-                          child: Padding(
-                            padding: EdgeInsets.only(left: 8.w, bottom: 10.h),
-                            child: Text(
-                              "PENGATURAN AKUN",
-                              style: TextStyle(
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.w900,
-                                color: const Color.fromARGB(255, 54, 54, 54),
-                                letterSpacing: 1.2,
+                  ],
+                )
+              : SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 34.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildProfileTopBar(),
+                      SizedBox(height: 22.h),
+                      _buildProfileHero(),
+                      SizedBox(height: 14.h),
+                      if (_isStatsLoading)
+                        _buildSectionCard(
+                          child: Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(18.h),
+                              child: CircularProgressIndicator(
+                                color: neonGreen,
+                                strokeWidth: 2,
                               ),
                             ),
                           ),
-                        ),
-
-                        // 2. Menu Data Pribadi
-                        FadeInUp(
-                          duration: const Duration(milliseconds: 500),
-                          delay: const Duration(
-                            milliseconds: 300,
-                          ), // Delay nambah 100ms
-                          child: _buildModularMenu(
-                            title: "Data Pribadi",
-                            subtitle: "Nama, Email, No. HP",
-                            icon: SolarIconsOutline.user,
-                            color: Colors.black,
-                            onTap: () => _showEditBasicInfo(context),
+                        )
+                      else
+                        _buildCreatorStatsCard(),
+                      SizedBox(height: 14.h),
+                      _buildLevelProgressCard(),
+                      SizedBox(height: 14.h),
+                      _buildSocialAccountsCard(),
+                      SizedBox(height: 14.h),
+                      _buildPersonalInfoCard(),
+                      SizedBox(height: 14.h),
+                      _buildRecentActivitiesCard(),
+                      SizedBox(height: 14.h),
+                      _buildPaymentMethodCard(),
+                      SizedBox(height: 22.h),
+                      _buildLogoutButton(),
+                      SizedBox(height: 20.h),
+                      Center(
+                        child: Text(
+                          'Clipkeo · Creator Profile',
+                          style: TextStyle(
+                            color: Colors.white38,
+                            fontSize: 9.sp,
+                            letterSpacing: 0.4,
                           ),
                         ),
-                        SizedBox(height: 12.h),
-
-                        // 3. Menu Akun Terhubung
-                        FadeInUp(
-                          duration: const Duration(milliseconds: 500),
-                          delay: const Duration(
-                            milliseconds: 400,
-                          ), // Delay nambah lagi
-                          child: _buildModularMenu(
-                            title: "Akun Terhubung",
-                            subtitle: "TikTok, Instagram, YouTube",
-                            icon: SolarIconsBold.link,
-                            color: Colors.black,
-                            onTap: () => _showEditSosmed(context),
-                          ),
-                        ),
-                        SizedBox(height: 12.h),
-
-                        // 4. Menu Metode Pembayaran
-                        FadeInUp(
-                          duration: const Duration(milliseconds: 500),
-                          delay: const Duration(
-                            milliseconds: 500,
-                          ), // Delay nambah lagi
-                          child: _buildModularMenu(
-                            title: "Metode Pembayaran",
-                            subtitle: "Informasi Bank & Penarikan",
-                            icon: SolarIconsOutline.card,
-                            color: Colors.black,
-                            onTap: () => _showEditBank(context),
-                          ),
-                        ),
-                        SizedBox(height: 12.h),
-
-                        // 5. Menu Keluar
-                        FadeInUp(
-                          duration: const Duration(milliseconds: 500),
-                          delay: const Duration(
-                            milliseconds: 600,
-                          ), // Paling terakhir muncul
-                          child: _buildModularMenu(
-                            title: "Keluar",
-                            subtitle: "Keluar dari perangkat",
-                            icon: SolarIconsOutline.logout,
-                            color: Colors.redAccent,
-                            isDanger: true,
-                            onTap: () => _doLogout(context),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    SizedBox(height: 50.h),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ),
+        ),
+      ),
     );
   }
 
-  // --- WIDGETS ---
-  // --- DIGITAL ID CARD (UPDATED: EMAIL & VERTICAL SOSMED) ---
-  Widget _buildDigitalIDCard() {
+
+  Future<void> _fetchCreatorStats() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token');
+      if (token == null || token.isEmpty) {
+        if (mounted) setState(() => _isStatsLoading = false);
+        return;
+      }
+
+      final response = await http.get(
+        Uri.parse('\${AppConfig.baseUrl}/dashboard'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json',
+        },
+      );
+
+      if (response.statusCode != 200) {
+        if (mounted) setState(() => _isStatsLoading = false);
+        return;
+      }
+
+      final decoded = jsonDecode(response.body);
+      final rawData = decoded is Map ? decoded['data'] : null;
+      if (rawData is! Map) {
+        if (mounted) setState(() => _isStatsLoading = false);
+        return;
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _creatorStats = Map<String, dynamic>.from(rawData);
+        _isStatsLoading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _isStatsLoading = false);
+    }
+  }
+
+  Future<void> _fetchRecentActivities() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token');
+      if (token == null || token.isEmpty) {
+        if (mounted) setState(() => _isActivitiesLoading = false);
+        return;
+      }
+
+      final response = await http.get(
+        Uri.parse('\${AppConfig.baseUrl}/my-active-missions'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json',
+        },
+      );
+
+      if (response.statusCode != 200) {
+        if (mounted) setState(() => _isActivitiesLoading = false);
+        return;
+      }
+
+      final decoded = jsonDecode(response.body);
+      final rawData = decoded is Map ? decoded['data'] : null;
+      final activities = rawData is List ? rawData.take(5).toList() : <dynamic>[];
+
+      if (!mounted) return;
+      setState(() {
+        _recentActivities = activities;
+        _isActivitiesLoading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _isActivitiesLoading = false);
+    }
+  }
+
+  Future<void> _refreshProfile() async {
+    await Future.wait([
+      fetchProfileData(),
+      _fetchCreatorStats(),
+      _fetchRecentActivities(),
+    ]);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _usernameController.dispose();
+    _emailController.dispose();
+    _phoneController.dispose();
+    _tiktokController.dispose();
+    _instaController.dispose();
+    _youtubeController.dispose();
+    _bankNumController.dispose();
+    _bankNameController.dispose();
+    super.dispose();
+  }
+
+  int _asInt(dynamic value) {
+    return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  String _formatProfileMoney(dynamic value) {
+    final amount = num.tryParse(value?.toString() ?? '') ?? 0;
+    return NumberFormat.currency(
+      locale: 'id_ID',
+      symbol: 'Rp ',
+      decimalDigits: 0,
+    ).format(amount);
+  }
+
+  Widget _buildProfileTopBar() {
+    final unreadCount = _asInt(_creatorStats['unread_notifications_count']);
+    return Row(
+      children: [
+        Container(
+          width: 36.w,
+          height: 36.w,
+          decoration: BoxDecoration(
+            color: neonGreen,
+            borderRadius: BorderRadius.circular(10.r),
+          ),
+          child: Icon(
+            Icons.bolt_rounded,
+            color: const Color(0xFF101010),
+            size: 24.sp,
+          ),
+        ),
+        SizedBox(width: 10.w),
+        Text(
+          'CLIPKEO',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 17.sp,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.2,
+          ),
+        ),
+        const Spacer(),
+        if (widget.onShowNotification != null)
+          IconButton(
+            tooltip: 'Notifikasi',
+            onPressed: widget.onShowNotification,
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(
+                  Icons.notifications_none_rounded,
+                  color: Colors.white,
+                  size: 24.sp,
+                ),
+                if (unreadCount > 0)
+                  Positioned(
+                    top: -5,
+                    right: -7,
+                    child: Container(
+                      constraints: BoxConstraints(minWidth: 16.w, minHeight: 16.w),
+                      padding: EdgeInsets.symmetric(horizontal: 4.w),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE84C4F),
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        unreadCount > 99 ? '99+' : unreadCount.toString(),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 8.sp,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildProfileHero() {
+    final username = displayUsername.startsWith('@')
+        ? displayUsername
+        : '@$displayUsername';
+
     return Container(
       width: double.infinity,
-      height: 205.h, // 🔥 Tinggi kita lebihkan sedikit biar aman
-      clipBehavior: Clip.antiAlias,
+      padding: EdgeInsets.fromLTRB(18.w, 20.h, 18.w, 20.h),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30.r),
+        borderRadius: BorderRadius.circular(22.r),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF2D2D2D), Color(0xFF252525)],
+          colors: [Color(0xFF292929), Color(0xFF171717)],
         ),
-        boxShadow: [
-          // 🔥 FIX DI SINI: GANTI SHADOW NEON JADI SHADOW HITAM NATURAL 🔥
-          BoxShadow(
-            color: Colors.black.withOpacity(0.25), // Shadow hitam, bukan neon
-            blurRadius: 5,
-            offset: const Offset(0, 5),
-            spreadRadius: 0,
-          ),
-        ],
-        border: Border.all(color: Colors.white.withOpacity(0.1), width: 1.5),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
-      child: Stack(
+      child: Row(
         children: [
-          // DEKORASI
-          Positioned(
-            top: -50,
-            right: -50,
-            child: Container(
-              width: 150.w,
-              height: 150.w,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: surfaceWhite.withOpacity(0.05),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -20,
-            right: -10,
-            child: Opacity(
-              opacity: 0.1,
-              child: Icon(
-                SolarIconsBold.user,
-                size: 180.sp,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          Positioned(
-            top: 24.h,
-            right: 24.w,
-            child: Opacity(
-              opacity: 0.6,
-              child: Icon(
-                SolarIconsOutline.userId,
-                color: neonGreen,
-                size: 28.sp,
-              ),
-            ),
-          ),
-
-          // KONTEN UTAMA
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          GestureDetector(
+            onTap: _pickImage,
+            child: Stack(
               children: [
-                // 1. ATAS: PROFIL
-                Row(
-                  children: [
-                    GestureDetector(
-                      onTap: _pickImage,
-                      child: Stack(
-                        // 🔥 Tambahkan Stack agar bisa menumpuk icon kamera
-                        children: [
-                          Container(
-                            padding: EdgeInsets.all(2.w),
-                            child: Container(
-                              padding: EdgeInsets.all(3.w),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: neonGreen, width: 2),
-                              ),
-                              child: CircleAvatar(
-                                radius: 26.r,
-                                backgroundColor: Colors.grey[900],
-                                backgroundImage: _imageFile != null
-                                    ? FileImage(_imageFile!)
-                                    : (avatarUrl != null &&
-                                          avatarUrl!.isNotEmpty)
-                                    ? NetworkImage(avatarUrl!)
-                                    : null,
-                                child:
-                                    (_imageFile == null &&
-                                        (avatarUrl == null ||
-                                            avatarUrl!.isEmpty))
-                                    ? Text(
-                                        displayName.isNotEmpty
-                                            ? displayName[0]
-                                            : "U",
-                                        style: TextStyle(
-                                          color: neonGreen,
-                                          fontSize: 24.sp,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                            ),
-                          ),
-
-                          // --- INI ICON KAMERA KECILNYA ---
-                          Positioned(
-                            bottom: 4.h,
-                            right: 4.w,
-                            child: Container(
-                              padding: EdgeInsets.all(4.w),
-                              decoration: BoxDecoration(
-                                color:
-                                    neonGreen, // Warna background icon kamera
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: const Color(0xFF252525),
-                                  width: 2,
-                                ), // Biar ada jarak dari foto
-                              ),
-                              child: Icon(
-                                Icons.camera_alt,
-                                size: 10
-                                    .sp, // Ukuran mungil biar gak nutupin muka
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: 14.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            displayName.toUpperCase(),
+                Container(
+                  padding: EdgeInsets.all(3.w),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: neonGreen, width: 2),
+                  ),
+                  child: CircleAvatar(
+                    radius: 32.r,
+                    backgroundColor: const Color(0xFF383838),
+                    backgroundImage: _imageFile != null
+                        ? FileImage(_imageFile!)
+                        : (avatarUrl != null && avatarUrl!.isNotEmpty)
+                            ? NetworkImage(avatarUrl!)
+                            : null,
+                    child: (_imageFile == null &&
+                            (avatarUrl == null || avatarUrl!.isEmpty))
+                        ? Text(
+                            displayName.isNotEmpty
+                                ? displayName[0].toUpperCase()
+                                : 'C',
                             style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.sp,
+                              color: neonGreen,
+                              fontSize: 25.sp,
                               fontWeight: FontWeight.w900,
-                              letterSpacing: 1,
                             ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          SizedBox(height: 4.h),
-                          Row(
-                            children: [
-                              Icon(
-                                SolarIconsOutline.letter,
-                                color: Colors.grey[400],
-                                size: 10.sp,
-                              ),
-                              SizedBox(width: 4.w),
-                              Expanded(
-                                child: Text(
-                                  displayEmail.isNotEmpty
-                                      ? displayEmail
-                                      : "No Email",
-                                  style: TextStyle(
-                                    color: Colors.grey[400],
-                                    fontSize: 10.sp,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 6.h),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 8.w,
-                              vertical: 2.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: neonGreen.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                color: neonGreen.withOpacity(0.3),
-                              ),
-                            ),
-                            child: Text(
-                              role.toUpperCase(),
-                              style: TextStyle(
-                                color: neonGreen,
-                                fontSize: 8.sp,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                          )
+                        : null,
+                  ),
                 ),
-
-                // Pendorong ke bawah
-                SizedBox(height: 10.h),
-                // 2. BAWAH: SOSMED & QR
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end, // Rata Bawah
-                  children: [
-                    // --- 🔥 FIX UTAMA: Bungkus Kolom Kiri dengan EXPANDED 🔥 ---
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "LINKED ACCOUNTS",
-                            style: TextStyle(
-                              color: Colors.grey[600],
-                              fontSize: 8.sp,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                          SizedBox(height: 6.h),
-
-                          if (_tiktokController.text.isEmpty &&
-                              _instaController.text.isEmpty &&
-                              _youtubeController.text.isEmpty)
-                            Text(
-                              "- Empty -",
-                              style: TextStyle(
-                                color: Colors.grey[500],
-                                fontSize: 10.sp,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            ),
-
-                          if (_tiktokController.text.isNotEmpty)
-                            _buildCompactSocialRow(
-                              'assets/icons/tiktok.png',
-                              _tiktokController.text,
-                            ),
-                          if (_instaController.text.isNotEmpty)
-                            _buildCompactSocialRow(
-                              'assets/icons/instagram.png',
-                              _instaController.text,
-                            ),
-                          if (_youtubeController.text.isNotEmpty)
-                            _buildCompactSocialRow(
-                              'assets/icons/youtube.png',
-                              _youtubeController.text,
-                            ),
-                        ],
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 23.w,
+                    height: 23.w,
+                    decoration: BoxDecoration(
+                      color: neonGreen,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: const Color(0xFF202020),
+                        width: 2,
                       ),
                     ),
-
-                    SizedBox(width: 10.w), // Jarak antara Sosmed dan QR
-                    // --- KANAN: QR CODE (Ukurannya Fixed, jadi aman) ---
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Container(
-                          width: 45.w,
-                          height: 45.w,
-                          padding: EdgeInsets.all(4.w),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(6.r),
-                          ),
-                          child: Center(
-                            child: Icon(
-                              SolarIconsBold.qrCode,
-                              color: Colors.black,
-                              size: 36.sp,
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 6.h),
-                        Text(
-                          "SCAN TO CONNECT",
-                          style: TextStyle(
-                            color: neonGreen,
-                            fontSize: 7.sp,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        Text(
-                          "SINCE 2026",
-                          style: TextStyle(
-                            color: Colors.grey[500],
-                            fontSize: 7.sp,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                    child: Icon(
+                      Icons.camera_alt_rounded,
+                      size: 12.sp,
+                      color: const Color(0xFF101010),
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
           ),
+          SizedBox(width: 14.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'PROFIL CLIPPER',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 9.sp,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.4,
+                  ),
+                ),
+                SizedBox(height: 5.h),
+                Text(
+                  displayName.isEmpty ? 'Clipper' : displayName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w900,
+                    height: 1.1,
+                  ),
+                ),
+                SizedBox(height: 5.h),
+                Text(
+                  username,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 11.sp,
+                  ),
+                ),
+                SizedBox(height: 9.h),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 5.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: neonGreen.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(20.r),
+                    border: Border.all(
+                      color: neonGreen.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Text(
+                    role.toUpperCase(),
+                    style: TextStyle(
+                      color: neonGreen,
+                      fontSize: 9.sp,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Ubah foto profil',
+            onPressed: _pickImage,
+            icon: Icon(Icons.edit_outlined, color: Colors.white70, size: 19.sp),
+          ),
         ],
       ),
     );
   }
 
-  // --- HELPER BARU: ROW SOSMED KECIL ---
-  Widget _buildCompactSocialRow(String iconPath, String username) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 6.h), // Jarak antar baris
-      child: Row(
+  Widget _buildProfileStat({
+    required String value,
+    required String label,
+    required IconData icon,
+    Color? valueColor,
+  }) {
+    return Expanded(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: neonGreen, size: 19.sp),
+            SizedBox(height: 10.h),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: valueColor ?? Colors.white,
+                fontSize: 17.sp,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            SizedBox(height: 3.h),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: Colors.white60, fontSize: 9.sp),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCreatorStatsCard() {
+    final balance = _formatProfileMoney(_creatorStats['wallet_balance']);
+    final submissions = NumberFormat('#,##0', 'id_ID').format(
+      _asInt(_creatorStats['total_submission']),
+    );
+    final points = NumberFormat('#,##0', 'id_ID').format(
+      _asInt(_creatorStats['current_xp']),
+    );
+    final level = (_creatorStats['current_level'] ?? 'Newbie Clipper')
+        .toString();
+
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF171717),
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: Column(
         children: [
-          // 🔥 UPDATE: Bungkus Image dengan ClipRRect untuk Border Radius
+          Row(
+            children: [
+              _buildProfileStat(
+                value: balance,
+                label: 'Saldo tersedia',
+                icon: Icons.account_balance_wallet_outlined,
+                valueColor: neonGreen,
+              ),
+              Container(width: 1, height: 66.h, color: Colors.white12),
+              _buildProfileStat(
+                value: submissions,
+                label: 'Total submission',
+                icon: Icons.video_library_outlined,
+              ),
+            ],
+          ),
+          Container(height: 1, color: Colors.white12),
+          Row(
+            children: [
+              _buildProfileStat(
+                value: points,
+                label: 'Reputation points',
+                icon: Icons.stars_outlined,
+                valueColor: neonGreen,
+              ),
+              Container(width: 1, height: 66.h, color: Colors.white12),
+              _buildProfileStat(
+                value: level,
+                label: 'Level clipper',
+                icon: Icons.workspace_premium_outlined,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLevelProgressCard() {
+    final currentXp = _asInt(_creatorStats['current_xp']);
+    final targetXp = _asInt(_creatorStats['target_xp']);
+    final progress = (_asInt(_creatorStats['level_progress_percent']) / 100)
+        .clamp(0.0, 1.0);
+    final nextLevel = (_creatorStats['next_level_name'] ?? 'Max Level')
+        .toString();
+    final currentLevel = (_creatorStats['current_level'] ?? 'Newbie Clipper')
+        .toString();
+
+    return Container(
+      padding: EdgeInsets.all(17.w),
+      decoration: BoxDecoration(
+        color: const Color(0xFF171717),
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.military_tech_outlined, color: neonGreen, size: 21.sp),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: Text(
+                  'Level & Pencapaian',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Text(
+                currentLevel,
+                style: TextStyle(
+                  color: neonGreen,
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 14.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '$currentXp XP',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(
+                targetXp > 0 ? '$targetXp XP' : 'Level maksimum',
+                style: TextStyle(color: Colors.white54, fontSize: 10.sp),
+              ),
+            ],
+          ),
+          SizedBox(height: 8.h),
           ClipRRect(
-            borderRadius: BorderRadius.circular(
-              50.r,
-            ), // 50.r = Bulat Penuh, 4.r = Kotak Tumpul
-            child: Image.asset(
-              iconPath,
-              width: 16.w,
-              height: 16.h,
-              fit: BoxFit.cover,
+            borderRadius: BorderRadius.circular(20.r),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 8.h,
+              backgroundColor: Colors.white12,
+              valueColor: AlwaysStoppedAnimation<Color>(neonGreen),
             ),
           ),
-          SizedBox(width: 8.w),
-          Expanded(
-            child: Text(
-              username,
-              style: TextStyle(
-                color: Colors.white.withOpacity(0.9),
-                fontSize: 10.sp,
-                fontWeight: FontWeight.w500,
+          SizedBox(height: 8.h),
+          Text(
+            targetXp > 0
+                ? 'Berikutnya: $nextLevel'
+                : 'Kamu sudah mencapai level tertinggi.',
+            style: TextStyle(color: Colors.white60, fontSize: 10.sp),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionCard({required Widget child}) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(17.w),
+      decoration: BoxDecoration(
+        color: const Color(0xFF171717),
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _buildSocialAccountRow({
+    required String platform,
+    required String username,
+    required String iconPath,
+  }) {
+    final hasUsername = username.trim().isNotEmpty;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 10.h),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(9.r),
+            child: Image.asset(
+              iconPath,
+              width: 34.w,
+              height: 34.w,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => Container(
+                width: 34.w,
+                height: 34.w,
+                color: const Color(0xFF303030),
+                alignment: Alignment.center,
+                child: Icon(Icons.link, color: neonGreen, size: 18.sp),
               ),
-              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  platform,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                SizedBox(height: 3.h),
+                Text(
+                  hasUsername ? username : 'Belum ditambahkan',
+                  style: TextStyle(
+                    color: hasUsername ? Colors.white70 : Colors.white38,
+                    fontSize: 10.sp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            hasUsername ? 'Tersimpan' : '+ Tambah',
+            style: TextStyle(
+              color: hasUsername ? neonGreen : Colors.white60,
+              fontSize: 10.sp,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSocialAccountsCard() {
+    return _buildSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Akun Sosial Media',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              OutlinedButton(
+                onPressed: () => _showEditSosmed(context),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white24),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 13.w,
+                    vertical: 8.h,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                ),
+                child: const Text('Ubah'),
+              ),
+            ],
+          ),
+          SizedBox(height: 5.h),
+          Text(
+            'Username yang disimpan di Clipkeo untuk kebutuhan submission.',
+            style: TextStyle(
+              color: Colors.white60,
+              fontSize: 10.sp,
+              height: 1.4,
+            ),
+          ),
+          SizedBox(height: 8.h),
+          _buildSocialAccountRow(
+            platform: 'TikTok',
+            username: _tiktokController.text,
+            iconPath: 'assets/icons/tiktok.png',
+          ),
+          Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+          _buildSocialAccountRow(
+            platform: 'Instagram',
+            username: _instaController.text,
+            iconPath: 'assets/icons/instagram.png',
+          ),
+          Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+          _buildSocialAccountRow(
+            platform: 'YouTube',
+            username: _youtubeController.text,
+            iconPath: 'assets/icons/youtube.png',
+          ),
+          SizedBox(height: 5.h),
+          Text(
+            'Status tersimpan bukan tanda verifikasi OAuth dari platform sosial media.',
+            style: TextStyle(
+              color: Colors.white38,
+              fontSize: 9.sp,
+              height: 1.35,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPersonalInfoCard() {
+    final isComplete = displayName.isNotEmpty &&
+        displayEmail.isNotEmpty &&
+        _phoneController.text.isNotEmpty;
+
+    return _buildSectionCard(
+      child: Theme(
+        data: Theme.of(context).copyWith(
+          dividerColor: Colors.transparent,
+          colorScheme: const ColorScheme.dark(
+            primary: Color(0xFFC8FF00),
+            surface: Color(0xFF171717),
+          ),
+        ),
+        child: ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: EdgeInsets.zero,
+          iconColor: neonGreen,
+          collapsedIconColor: Colors.white60,
+          title: Text(
+            'Informasi Personal',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 14.sp,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          subtitle: Padding(
+            padding: EdgeInsets.only(top: 4.h),
+            child: Text(
+              isComplete ? 'Informasi utama sudah lengkap' : 'Lengkapi data akun kamu',
+              style: TextStyle(color: Colors.white60, fontSize: 10.sp),
+            ),
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
+                decoration: BoxDecoration(
+                  color: (isComplete ? neonGreen : Colors.orange)
+                      .withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Text(
+                  isComplete ? 'Lengkap' : 'Perlu dilengkapi',
+                  style: TextStyle(
+                    color: isComplete ? neonGreen : Colors.orangeAccent,
+                    fontSize: 8.sp,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              SizedBox(width: 7.w),
+              Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white60),
+            ],
+          ),
+          children: [
+            Divider(color: Colors.white.withValues(alpha: 0.08), height: 18.h),
+            _buildInfoLine('Nama lengkap', displayName),
+            _buildInfoLine('Email', displayEmail),
+            _buildInfoLine(
+              'Nomor WhatsApp',
+              _phoneController.text.isEmpty ? 'Belum diisi' : _phoneController.text,
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => _showEditBasicInfo(context),
+                icon: Icon(Icons.edit_outlined, size: 15.sp),
+                label: const Text('Ubah informasi'),
+                style: TextButton.styleFrom(foregroundColor: neonGreen),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoLine(String label, String value) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 7.h),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 112.w,
+            child: Text(
+              label,
+              style: TextStyle(color: Colors.white54, fontSize: 10.sp),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value.isEmpty ? '-' : value,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 10.sp,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecentActivitiesCard() {
+    return _buildSectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Aktivitas Terakhir',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 15.sp,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          SizedBox(height: 10.h),
+          if (_isActivitiesLoading)
+            Center(
+              child: Padding(
+                padding: EdgeInsets.all(12.h),
+                child: CircularProgressIndicator(
+                  color: neonGreen,
+                  strokeWidth: 2,
+                ),
+              ),
+            )
+          else if (_recentActivities.isEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 14.h),
+              child: Text(
+                'Belum ada aktivitas submission.',
+                style: TextStyle(color: Colors.white54, fontSize: 11.sp),
+              ),
+            )
+          else
+            ..._recentActivities.map((activity) {
+              final item = activity is Map
+                  ? Map<String, dynamic>.from(activity)
+                  : <String, dynamic>{};
+              final campaign = item['campaign'] is Map
+                  ? Map<String, dynamic>.from(item['campaign'])
+                  : <String, dynamic>{};
+              final status = (item['status'] ?? 'pending').toString().toLowerCase();
+              final statusLabel = status == 'approved'
+                  ? 'Disetujui'
+                  : status == 'rejected'
+                      ? 'Ditolak'
+                      : status == 'paid'
+                          ? 'Dibayar'
+                          : 'Diproses';
+              final statusColor = status == 'approved' || status == 'paid'
+                  ? neonGreen
+                  : status == 'rejected'
+                      ? Colors.redAccent
+                      : Colors.orangeAccent;
+
+              return Padding(
+                padding: EdgeInsets.symmetric(vertical: 8.h),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 38.w,
+                      height: 38.w,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF292929),
+                        borderRadius: BorderRadius.circular(10.r),
+                      ),
+                      child: Icon(
+                        Icons.movie_creation_outlined,
+                        color: neonGreen,
+                        size: 19.sp,
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            (campaign['title'] ?? 'Campaign submission').toString(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          SizedBox(height: 3.h),
+                          Text(
+                            (item['created_at'] ?? '').toString(),
+                            style: TextStyle(color: Colors.white54, fontSize: 9.sp),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: 7.w),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 5.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(20.r),
+                      ),
+                      child: Text(
+                        statusLabel,
+                        style: TextStyle(
+                          color: statusColor,
+                          fontSize: 8.sp,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaymentMethodCard() {
+    final bank = _selectedBank.isEmpty ? 'Belum ditambahkan' : _selectedBank;
+    final account = _bankNumController.text;
+    final maskedAccount = account.isEmpty
+        ? 'Nomor rekening belum diisi'
+        : account.length <= 4
+            ? account
+            : '\u2022\u2022\u2022\u2022 \${account.substring(account.length - 4)}';
+
+    return _buildModularMenu(
+      title: 'Metode Pembayaran',
+      subtitle: '$bank · $maskedAccount',
+      icon: SolarIconsOutline.card,
+      color: neonGreen,
+      onTap: () => _showEditBank(context),
+    );
+  }
+
+  Widget _buildLogoutButton() {
+    return OutlinedButton.icon(
+      onPressed: () => _doLogout(context),
+      icon: Icon(Icons.logout_rounded, size: 18.sp),
+      label: const Text('Keluar dari Akun'),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Colors.redAccent,
+        side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.45)),
+        minimumSize: Size(double.infinity, 50.h),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14.r),
+        ),
       ),
     );
   }
