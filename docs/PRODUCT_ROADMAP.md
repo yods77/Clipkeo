@@ -1049,3 +1049,18 @@ Branch dibuat dari \`fix/security-authentication\` setelah spesifikasi Campaign 
 - **Not yet implemented:** floating bottom navigation redesign in `MainScreen`.
 
 The implementation is not considered complete until local analysis/build and device verification pass.
+
+
+---
+
+## 23. Floating Bottom Navigation — Overflow Fix (2026-11-30)
+
+- **Branch:** `feat/android-ui-ux-refresh`
+- **Commit:** `fad5e0dc2fa7f09e655b173d34e9033beade8423`
+- **File:** `clipkeo app/lib/screens/main_screen.dart`
+- Fixed the initial Android screenshot issue showing `BOTTOM OVERFLOWED BY 7.0 PIXELS` around the bottom navigation.
+- Increased the bottom navigation container height from `75.h` to `84.h` to provide room for the BottomAppBar and labels.
+- Made each navigation item column use `MainAxisSize.min`; slightly reduced icon/gap/label dimensions; constrained labels to one line with ellipsis and explicit text height.
+- Kept the existing five destinations, center search FAB, page indices, tap handlers, balance refresh behavior, and page routing unchanged.
+- **Pending local validation:** formatter, targeted analyzer, debug APK build, and physical-device check. Confirm labels are visible and no red overflow indicators remain.
+- No API, database, authentication, FCM, wallet, withdrawal, submission, or reward logic changed.
