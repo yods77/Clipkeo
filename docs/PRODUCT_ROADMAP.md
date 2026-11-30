@@ -1014,3 +1014,20 @@ Spesifikasi implementasi lengkap berada di **docs/CAMPAIGN_MARKETPLACE_UI_SPEC.m
 6. Review screenshot dengan pemilik sebelum commit.
 
 **Status:** keputusan dan spesifikasi disetujui; dokumen spec telah dibuat. Implementasi Flutter belum dimulai. Tidak ada perubahan API, database, atau business logic. Lihat docs/CAMPAIGN_MARKETPLACE_UI_SPEC.md untuk acceptance criteria dan guardrails.
+
+
+---
+
+## 21. Dedicated UI/UX Branch Strategy — 2026-11-30
+
+Pemilik proyek menyetujui branch khusus untuk seluruh pekerjaan UI/UX aplikasi Android Clipkeo.
+
+- **Dedicated branch:** \`feat/android-ui-ux-refresh\`
+- **Base branch:** \`fix/security-authentication\` pada commit \`47a5ed90ff07e793c574fdcbf37c6d1f9202d1fc\`
+- **Scope:** Flutter Android app untuk Clipper saja.
+- **Website, Admin, dan Publisher:** tidak termasuk scope branch ini.
+- **Workflow:** implementasi, review, dan pengujian dilakukan di branch UI/UX; setelah disetujui, buat Pull Request menuju \`fix/security-authentication\`. Jangan merge langsung ke \`main\` tanpa persetujuan pemilik.
+
+Perubahan yang masuk ke branch ini mencakup Campaign Marketplace, floating navigation, Dashboard, Campaign Detail, Submission, Wallet, Profile, dan reusable visual components. Jangan memasukkan perubahan backend/business logic yang tidak diperlukan untuk UI.
+
+Branch dibuat dari \`fix/security-authentication\` setelah spesifikasi Campaign Marketplace UI v1 dan pembaruan Roadmap/Handoff tersedia. Belum ada perubahan source code Flutter pada saat branch dibuat.
