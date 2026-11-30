@@ -11,10 +11,7 @@ class DashboardScreen extends StatelessWidget {
 
   const DashboardScreen({
     super.key,
-    required VoidCallback onShowLeaderboard,
-    required VoidCallback onShowWithdraw,
     required this.onShowSearch,
-    required VoidCallback onShowMission,
     required this.onShowNotification,
   });
 
