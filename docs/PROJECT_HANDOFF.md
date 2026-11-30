@@ -1748,3 +1748,58 @@ flutter build apk --debug
 - Pastikan tab Pending, Disetujui, Ditolak, serta pull-to-refresh tetap berfungsi.
 
 **Jangan merge ke `main` sebelum pemilik proyek menyetujui tampilan dan pengujian perangkat.**
+
+
+## 34. Rekap Pekerjaan 30 November 2026
+
+### A. Wallet dan keamanan penarikan
+- Meninjau layanan `WalletService` dan alur penarikan agar percobaan yang belum pasti tidak membuat debit ganda.
+- Status percobaan penarikan disimpan lokal dengan identitas akun stabil (`user_id`) bila tersedia; fallback memakai fingerprint SHA-256 token.
+- Kunci idempotensi dibuat sebagai UUID v4 dan disimpan bersama nominal serta rekening tujuan sebelum request dikirim.
+- Jika terjadi timeout, koneksi terputus, status ambigu, atau respons yang perlu ditinjau ulang, kunci dan payload lama dipertahankan agar retry memakai request yang sama.
+- Data percobaan yang rusak/tidak terbaca menahan pengajuan baru demi keamanan saldo.
+- Rute wallet yang ditinjau berada dalam grup `auth:sanctum`; endpoint withdrawal dan validasi PIN menggunakan throttling.
+
+### B. Perbaikan data halaman Submission
+- Menelusuri masalah data pada tab Disetujui dan memastikan skema relasi menggunakan `clipper_id`, bukan `user_id`.
+- Memverifikasi akun uji `yoga4331` (user ID 1) memiliki submission ID 1 untuk campaign `Campaign Uji Validasi`, status `approved`, 10.000 views, reward Rp50.000, payout `partial`, dan tanggal persetujuan 27 November 2026.
+- Mengidentifikasi perbedaan route web `/my-submissions` dan API `/api/my-submissions`. Route API berada di bawah middleware `auth:sanctum` dan mengembalikan submission milik user login beserta relasi bounty.
+- Menangani error Composer/Laravel `Cannot declare class LeaderboardController` dengan pemeriksaan deklarasi class, lalu menjalankan `composer dump-autoload -o` dan `php artisan optimize:clear`. Setelah itu `route:list` berhasil menampilkan route API dan route web.
+- Pengguna mengonfirmasi data tab Disetujui sudah muncul.
+- Pengujian yang dikonfirmasi lulus: tab Pending, tab Ditolak, pull-to-refresh, dan perpindahan tab tanpa kehilangan data.
+
+### C. Gambar campaign pada kartu Submission
+- API `GET /api/my-submissions` sekarang menambahkan `bounty.image_url` berdasarkan `bounty.image_path` dengan URL storage Laravel; nilai `null` diberikan bila gambar tidak tersedia.
+- Implementasi awal thumbnail kecil di kartu diganti sesuai arahan pemilik menjadi gambar campaign sebagai background penuh kartu.
+- Pada `mission_screen.dart`, gambar menggunakan `CachedNetworkImage`, `BoxFit.cover`, alignment atas, clipping mengikuti radius kartu, dan `ShaderMask` gradasi vertikal agar bagian atas lebih tampak lalu memudar sampai transparan ke bawah.
+- Opacity dasar gambar: 42% untuk status approved dan 32% untuk status lainnya. Lapisan gradient gelap tambahan menjaga keterbacaan judul, badge, platform, views, reward, tanggal, dan kode referensi.
+- Pemilik proyek sudah melihat hasil di perangkat dan menyatakan sangat menyukai desain ini. Desain background fade ditetapkan sebagai acuan visual kartu Submission saat ini.
+- Perbaikan terakhir di GitHub memastikan interpolasi string Dart tetap benar setelah penulisan file.
+
+### D. Tipografi dan penyelarasan UI
+- Inter dipilih sebagai font utama Clipkeo dan diterapkan melalui theme global.
+- Skala ukuran teks, padding, dan radius komponen diselaraskan dengan referensi ukuran yang diberikan pemilik, tanpa menyalin layout aplikasi referensi.
+- Preview tipografi sementara dibersihkan setelah keputusan font dibuat.
+- Perapian format/kode dilakukan pada beberapa layar dan widget, termasuk alur login/registrasi, tutorial, submission form, splash/welcome, wallet, withdrawal, logo, dan background bersama.
+- `crypto` tercatat sebagai dependency langsung pada `pubspec.lock`, sesuai pemakaiannya pada fingerprint token di layanan wallet.
+
+### E. Sinkronisasi dan validasi
+- Branch kerja tetap `feat/android-ui-ux-refresh`; tidak ada merge ke `main`.
+- Sinkronisasi lokal terakhir yang dilaporkan pengguna berhasil fast-forward dari `4bee7b2` ke `295c8e3`, termasuk perubahan API gambar dan UI thumbnail.
+- Setelah itu penyempurnaan full-card background dan dokumentasi di-commit langsung ke branch GitHub. Commit yang tercatat:
+  - `6b74afeca75a9748248d043caec8745f9aa89685` — background gambar penuh dan fade pada kartu Submission.
+  - `161fc22f3f9ab3c786f501041da49cf3b3ae6246` — pembaruan catatan handoff.
+  - `bfbc949e7fa5ce186049bbe126b1cd85aef85ca4` — memastikan interpolasi string Dart tidak ter-escape.
+- `flutter pub get` berhasil. Pub melaporkan 105 package memiliki versi lebih baru yang tidak sesuai constraint dependency saat ini; tidak dilakukan upgrade massal.
+- `flutter analyze` selesai pada working copy saat itu dengan 198 temuan kategori info (antara lain deprecated API, print, dan lint style). Hasil analyze tersebut mendahului perubahan background penuh terakhir, sehingga analyzer/build final untuk commit terbaru masih perlu dijalankan.
+- Build APK final untuk commit background penuh belum dikonfirmasi.
+- Working tree lokal sebelumnya masih memiliki perubahan pada beberapa file lain. Jangan menjalankan `git reset --hard`, jangan menghapus stash, dan jangan `stash pop` sebelum perubahan lokal diperiksa.
+- Setelah commit terbaru di atas, sinkronkan lagi branch lokal dengan `git fetch origin` lalu periksa `git status -sb` dan `git log --oneline HEAD..origin/feat/android-ui-ux-refresh`. Jika file target tidak memiliki perubahan lokal yang belum diamankan, gunakan `git pull --ff-only origin feat/android-ui-ux-refresh`.
+
+### Langkah lanjutan
+1. Sinkronkan commit background fade terbaru ke komputer lokal dengan menjaga semua perubahan lokal dan stash yang masih ada.
+2. Jalankan `dart format lib/screens/mission_screen.dart`, `flutter analyze`, dan `flutter build apk --debug`.
+3. Uji kartu dengan gambar portrait, landscape, gambar gagal dimuat, judul panjang, serta konten views/reward; pastikan tidak ada overflow.
+4. Uji ulang Pending, Disetujui, Ditolak, pull-to-refresh, dan perpindahan tab.
+5. Pertahankan background fade sebagai desain yang disetujui pemilik; jangan mengubah desain ini tanpa arahan baru.
+6. **Jangan merge ke `main`** sebelum pemilik menyetujui seluruh validasi.
