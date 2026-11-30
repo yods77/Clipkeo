@@ -1363,3 +1363,45 @@ Branch acuan: fix/security-authentication.
 - [ ] Review pemilik dan PR.
 
 **Penting:** pembuatan branch tidak mengubah file lokal pengguna secara otomatis. Sebelum coding, fetch branch dan checkout di komputer pengguna setelah memastikan working tree bersih atau perubahan lokal sudah diamankan.
+
+
+---
+
+## 27. Handoff — Campaign Marketplace Initial Implementation (2026-11-30)
+
+### Current branch and commit
+- Branch: `feat/android-ui-ux-refresh`
+- Latest UI commit: `f5dbb54177ac4dc1131acf6ae9c6e458ad0dd3d3`
+- File changed: `clipkeo app/lib/screens/search_campaign_screen.dart`
+- Branch target PR remains `fix/security-authentication`; do not merge directly to `main`.
+
+### Implemented in the initial pass
+- Dark charcoal/lime Campaign screen.
+- Latest campaign hero card; additional campaigns render in a two-column grid.
+- Dynamic categories, debounced search, safe query parameter encoding, pagination, pull-to-refresh.
+- Reward display for CPM and performance-tiered rules; total budget and remaining budget are distinct.
+- Cached campaign images, skeleton loading, error and empty states.
+- Existing detail navigation preserved.
+
+### API/data verification
+- `GET /api/campaigns` is routed to `Api\\BountyController@index`.
+- `GET /api/categories` is routed to `Api\\BountyController@getCategories`.
+- Current local API sample contains one active campaign, so the page should show one hero and no duplicate “Campaign lainnya” card.
+- Example tier: Rp50.000 at target 1.000 views. Total budget Rp1.000.000; remaining budget Rp900.000.
+- No Laravel/API/database source was changed by the UI implementation.
+
+### Next local steps
+1. From the repository root, run `git pull --ff-only origin feat/android-ui-ux-refresh`.
+2. From `E:\\Clipkeo\\clipkeo app`, run `dart format lib/screens/search_campaign_screen.dart`.
+3. Run `flutter analyze lib/screens/search_campaign_screen.dart` and share the full output.
+4. If analysis passes, run `flutter build apk --debug`.
+5. Install the APK using the exact wireless ADB serial and inspect the Campaign page, image, search, category filter, detail navigation, refresh, and empty/error states.
+6. Send screenshots and command results for review before committing any local formatting changes or moving to floating navigation.
+
+### Still pending
+- Floating pill navigation in `MainScreen` (preserve existing page indexes/destinations).
+- Device visual review and fixes.
+- Test/build acceptance and owner approval.
+- Pull Request to `fix/security-authentication`.
+
+**Guardrail:** Do not refactor backend or alter reward/submission/business rules as part of this UI-only branch.
