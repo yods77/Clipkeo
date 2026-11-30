@@ -6,7 +6,7 @@
 > **Repository:** https://github.com/yods77/Clipkeo  
 > **Branch kerja Android UI/UX:** `feat/android-ui-ux-refresh`  
 > **Branch integrasi backend/security:** `fix/security-authentication`  
-> **Commit kode Android terakhir:** `89e25574fddb8595e97672940892d0dfa955fc5b` — `feat(android): expose temporary typography preview from profile`  
+> **Commit kode Android terakhir:** `cbcbbfa72e33b48fd9098857e42750658d33b802` — `fix(android): render withdrawal CTA as non-interactive preview`  
 > **Aturan penting:** kerjakan refresh Android di branch UI/UX; jangan merge ke `main` tanpa instruksi eksplisit dari pemilik proyek.
 
 ---
@@ -1588,7 +1588,7 @@ Rekomendasi awal: evaluasi **Plus Jakarta Sans** sebagai calon font utama, tetap
   1. Poppins — current app font; uses the existing locally bundled Poppins family.
   2. Plus Jakarta Sans — Google Fonts runtime family.
   3. Inter — Google Fonts runtime family.
-- Each sample includes a creator greeting, supporting text, available wallet balance, primary withdrawal button, transaction title/date/status, and amount.
+- Each sample includes a creator greeting, supporting text, available wallet balance, a non-interactive visual mock of the withdrawal CTA, transaction title/date/status, and amount.
 - Tapping a card only highlights it as the user's temporary comparison choice. It does not change `ThemeData` or apply the font to any other screen.
 - The preview uses the existing dark charcoal and neon-lime Clipkeo visual identity.
 - The preview is temporary and should be removed or relocated after the final font decision.
