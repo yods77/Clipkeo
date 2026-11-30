@@ -293,29 +293,32 @@ class _TypographyPreviewScreenState extends State<TypographyPreviewScreen> {
                       ),
                     ),
                     SizedBox(height: 13.h),
-                    SizedBox(
+                    Container(
                       width: double.infinity,
                       height: 43.h,
-                      child: ElevatedButton.icon(
-                        onPressed: () {},
-                        icon: Icon(Icons.account_balance_wallet_outlined, size: 17.sp),
-                        label: Text(
-                          'Tarik Saldo',
-                          style: _fontStyle(
-                            option,
-                            size: 13,
-                            weight: FontWeight.w800,
+                      decoration: BoxDecoration(
+                        color: _lime,
+                        borderRadius: BorderRadius.circular(12.r),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.account_balance_wallet_outlined,
+                            size: 17.sp,
                             color: Colors.black,
                           ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _lime,
-                          foregroundColor: Colors.black,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
+                          SizedBox(width: 8.w),
+                          Text(
+                            'Tarik Saldo',
+                            style: _fontStyle(
+                              option,
+                              size: 13,
+                              weight: FontWeight.w800,
+                              color: Colors.black,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ],
