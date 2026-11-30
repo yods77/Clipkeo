@@ -1,9 +1,9 @@
 # Campaign Marketplace Clipkeo — UI/UX Specification v1
 
-**Status:** Design direction approved; implementation not started  
+**Status:** Design direction approved; initial Campaign screen implementation committed; local validation pending  
 **Date:** 2026-11-30  
 **Target:** Android application for Clipper users only  
-**Branch:** fix/security-authentication
+**Branch:** feat/android-ui-ux-refresh
 
 ## 1. Approved design decisions
 
@@ -197,4 +197,4 @@ Out of scope:
 8. Install via wireless ADB and inspect screenshots on the physical Android device.
 9. Fix visual issues; only then prepare a commit for owner review.
 
-**Implementation status:** specification only. No Flutter source code, API, database, or business logic has been changed by this document.
+**Implementation status:** initial Flutter Campaign screen implementation is committed on feat/android-ui-ux-refresh (commit f5dbb54177ac4dc1131acf6ae9c6e458ad0dd3d3). Local formatter/analyzer, APK build, and wireless-device validation remain pending. MainScreen floating navigation has not yet been redesigned. No API, database, or business logic was changed.
