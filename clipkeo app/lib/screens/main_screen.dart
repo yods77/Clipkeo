@@ -272,7 +272,8 @@ class _MainScreenState extends State<MainScreen> {
 
       // --- NAVBAR BAWAH (SOLAR ICONS) ---
       bottomNavigationBar: Container(
-        height: 75.h,
+        // Give BottomAppBar enough room for its notch and navigation labels.
+        height: 84.h,
         decoration: BoxDecoration(
           color: const Color.fromARGB(0, 255, 255, 255),
           boxShadow: [
@@ -359,19 +360,24 @@ class _MainScreenState extends State<MainScreen> {
       child: SizedBox(
         width: 70.w,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
               isActive ? iconBold : iconOutline,
               color: isActive ? const Color(0xFFC8FF00) : Colors.grey[400],
-              size: 26.sp,
+              size: 24.sp,
             ),
-            SizedBox(height: 4.h),
+            SizedBox(height: 2.h),
             Text(
               label,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: isActive ? const Color(0xFFC8FF00) : Colors.grey[400],
-                fontSize: 10.sp,
+                fontSize: 9.sp,
+                height: 1,
                 fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
               ),
             ),
