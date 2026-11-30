@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:ui'; // Wajib untuk ImageFilter
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
@@ -83,7 +82,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   // Colors
   final Color neonGreen = const Color(0xFFC8FF00);
-  final Color surfaceWhite = Colors.white;
 
   @override
   void initState() {
@@ -392,6 +390,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           ),
                         )
+                      else if (_creatorStats.isEmpty)
+                        _buildSectionCard(
+                          child: Text(
+                            'Statistik belum dapat dimuat. Tarik layar ke bawah untuk mencoba lagi.',
+                            style: TextStyle(
+                              color: Colors.white60,
+                              fontSize: 11.sp,
+                            ),
+                          ),
+                        )
                       else
                         _buildCreatorStatsCard(),
                       SizedBox(height: 14.h),
@@ -436,7 +444,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
 
       final response = await http.get(
-        Uri.parse('\${AppConfig.baseUrl}/dashboard'),
+        Uri.parse('${AppConfig.baseUrl}/dashboard'),
         headers: {
           'Authorization': 'Bearer $token',
           'Accept': 'application/json',
@@ -475,7 +483,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
 
       final response = await http.get(
-        Uri.parse('\${AppConfig.baseUrl}/my-active-missions'),
+        Uri.parse('${AppConfig.baseUrl}/my-active-missions'),
         headers: {
           'Authorization': 'Bearer $token',
           'Accept': 'application/json',
@@ -1313,13 +1321,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildPaymentMethodCard() {
-    final bank = _selectedBank.isEmpty ? 'Belum ditambahkan' : _selectedBank;
     final account = _bankNumController.text;
+    final bank = account.isEmpty ? 'Belum ditambahkan' : _selectedBank;
     final maskedAccount = account.isEmpty
         ? 'Nomor rekening belum diisi'
         : account.length <= 4
             ? account
-            : '\u2022\u2022\u2022\u2022 \${account.substring(account.length - 4)}';
+            : '\u2022\u2022\u2022\u2022 ${account.substring(account.length - 4)}';
 
     return _buildModularMenu(
       title: 'Metode Pembayaran',
