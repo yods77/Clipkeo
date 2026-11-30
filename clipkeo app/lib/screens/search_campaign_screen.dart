@@ -49,6 +49,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
 
   int _currentPage = 0;
   int _lastPage = 1;
+  int _requestSequence = 0;
 
   @override
   void initState() {
@@ -127,10 +128,10 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
   }
 
   Future<void> _fetchCampaigns({bool reset = false}) async {
-    if (_isRequesting) return;
-    if (!reset && _currentPage >= _lastPage) return;
+    if (!reset && (_isRequesting || _currentPage >= _lastPage)) return;
 
     final requestedPage = reset ? 1 : _currentPage + 1;
+    final requestId = reset ? ++_requestSequence : _requestSequence;
     _isRequesting = true;
 
     if (mounted) {
@@ -179,7 +180,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
           : <String, dynamic>{};
       final lastPage = int.tryParse(meta['last_page']?.toString() ?? '') ?? 1;
 
-      if (!mounted) return;
+      if (!mounted || requestId != _requestSequence) return;
       setState(() {
         if (reset) {
           _campaigns = items;
@@ -196,7 +197,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
         _hasError = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || requestId != _requestSequence) return;
       setState(() {
         _isLoading = false;
         _isLoadingMore = false;
@@ -208,7 +209,9 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
         }
       });
     } finally {
-      _isRequesting = false;
+      if (requestId == _requestSequence) {
+        _isRequesting = false;
+      }
     }
   }
 
