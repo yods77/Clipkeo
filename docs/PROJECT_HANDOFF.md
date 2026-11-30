@@ -6,7 +6,7 @@
 > **Repository:** https://github.com/yods77/Clipkeo  
 > **Branch kerja Android UI/UX:** `feat/android-ui-ux-refresh`  
 > **Branch integrasi backend/security:** `fix/security-authentication`  
-> **Commit kode Android terakhir:** `cbcbbfa72e33b48fd9098857e42750658d33b802` — `fix(android): render withdrawal CTA as non-interactive preview`  
+> **Commit kode Android terakhir:** `8b246c4ac8f4a63d6c3459c7287d6d31c4aec4df` — `feat(android): apply Inter typography and compact UI sizing`  
 > **Aturan penting:** kerjakan refresh Android di branch UI/UX; jangan merge ke `main` tanpa instruksi eksplisit dari pemilik proyek.
 
 ---
@@ -1617,3 +1617,65 @@ Ask the owner to compare the three samples on the physical device and select Pop
 ### Guardrails
 - Preview-only UI change; no API, database, wallet, submission, reward, authentication, FCM, or withdrawal behavior was changed.
 - Do not merge to `main`.
+
+
+---
+
+## 31. Penerapan Inter dan Standardisasi Ukuran UI Seluruh Aplikasi (2026-11-30)
+
+### Keputusan tipografi
+- Pemilik proyek memilih **Inter sebagai font utama yang diterapkan pada aplikasi Clipkeo**.
+- Ini adalah keputusan implementasi untuk tahap UI/UX ini; pemeriksaan visual akhir tetap dilakukan pada perangkat Android setelah build.
+- Font global dikonfigurasi pada `clipkeo app/lib/main.dart` menggunakan `GoogleFonts.interTextTheme(...)` dan `GoogleFonts.interTextTheme(...primaryTextTheme...)`.
+- Penggunaan eksplisit `GoogleFonts.poppins` pada Welcome diganti menjadi `GoogleFonts.inter`.
+- Deklarasi family Poppins di `pubspec.yaml` dihapus agar font Poppins tidak lagi dibundel sebagai font aplikasi aktif. File TTF Poppins tetap berada di repository sebagai arsip dan tidak digunakan oleh UI aktif.
+- Dependency `google_fonts` tetap dipakai untuk Inter. Inter dapat memerlukan koneksi internet pada pemuatan pertama sebelum font tersimpan di cache; offline-first bundling belum dilakukan.
+
+### Standardisasi skala tipografi
+Seluruh layar aktif yang memiliki ukuran teks eksplisit diselaraskan ke skala yang lebih mudah dibaca dan lebih dekat dengan referensi TryBuzzer, tanpa menyalin layout:
+- Label sangat kecil dinaikkan dari rentang 8–10 sp ke sekitar 9–11 sp.
+- Teks pendukung dan body dinaikkan satu tingkat pada umumnya, misalnya 11–13 sp menjadi 12–14 sp.
+- Judul kartu dan section mengikuti rentang sekitar 17–18 sp.
+- Nominal utama dan heading besar dipertahankan dalam hierarki yang jelas (sekitar 21–32 sp); angka input penarikan besar tetap dipertahankan sesuai kebutuhan interaksi.
+
+### Penyesuaian kepadatan komponen
+- Padding besar pada `EdgeInsets` dipadatkan secara proporsional (contoh: 20→18, 24→20, 28→23, 30→24).
+- Radius kartu dan panel besar dipadatkan (contoh: 20→16, 22→18, 24→20, 28→22); bentuk kapsul navigasi/tabs tetap dipertahankan.
+- Jarak dan susunan layout inti tidak dirombak. Struktur, urutan, dan fungsi komponen tetap mengikuti desain Clipkeo yang sudah ada.
+- Tidak ada penyalinan layout TryBuzzer; referensi hanya digunakan untuk skala kartu, tipografi, padding, dan radius.
+
+### Cakupan layar
+Penerapan dilakukan pada theme global dan screen/widget yang memiliki style eksplisit, termasuk:
+- Splash, Welcome, tutorial/onboarding, Login, registrasi nama/telepon, OTP, setup PIN, dan lupa password.
+- Beranda, campaign marketplace/search, detail campaign, Submissions, Leaderboard, Notifikasi, Profil, dan Wallet.
+- Withdrawal input, withdrawal result/success, serta pemutar tutorial video.
+- Navigasi utama dan komponen yang mewarisi global TextTheme otomatis menggunakan Inter.
+
+### Pembersihan preview
+- Halaman sementara `typography_preview_screen.dart` dihapus setelah pemilik memilih Inter.
+- Tombol **Preview Tipografi (Sementara)** dan import-nya di halaman Profil dihapus.
+- Poppins dan Plus Jakarta Sans tidak lagi ditawarkan sebagai pilihan runtime dalam UI aktif.
+
+### Guardrails dan integritas fungsi
+Perubahan hanya menyentuh font, ukuran teks, padding, dan radius. Tidak ada perubahan yang disengaja pada:
+- API, database, autentikasi, Firebase/FCM, reward, dan submission.
+- Saldo, ledger, biaya admin 10%, PIN, rekening tujuan, withdrawal, idempotency, atau refund.
+- Routing, navigasi, posisi tombol, urutan komponen, dan alur bisnis.
+
+### Validasi yang masih harus dilakukan di Windows/HP
+Belum ada klaim bahwa formatter, analyzer, build, atau regresi perangkat telah lulus. Setelah sinkronisasi:
+```powershell
+cd "E:\\Clipkeo\\clipkeo app"
+flutter pub get
+dart format lib/main.dart lib/screens lib/widgets
+flutter analyze
+flutter build apk --debug
+```
+Lalu periksa pada perangkat:
+1. Semua halaman dan slide/onboarding menampilkan Inter.
+2. Teks kecil tetap terbaca dan nominal Rupiah tidak terpotong.
+3. Kartu campaign, wallet, profil, notifikasi, submission, dan withdrawal tidak overflow.
+4. Tombol, bottom navigation, tab, modal, dan bottom sheet tetap berfungsi.
+5. Uji Login, campaign detail, submission, saldo, penarikan, dan riwayat untuk memastikan fungsi bisnis tidak berubah.
+
+**Jangan merge ke `main`** sebelum hasil build dan pemeriksaan perangkat disetujui pemilik proyek.

@@ -6,8 +6,8 @@
 > **Repository:** https://github.com/yods77/Clipkeo  
 > **Branch acuan untuk pembaruan Android UI/UX:** `feat/android-ui-ux-refresh`  
 > **Branch integrasi backend/security:** `fix/security-authentication`  
-> **Pembaruan terakhir:** 2026-11-30 — logo resmi Clipkeo telah diterapkan pada header Beranda dan Profil; audit tipografi selesai, keputusan font utama masih menunggu persetujuan pemilik  
-> **Baseline kode Android yang ditinjau:** commit `cbcbbfa72e33b48fd9098857e42750658d33b802` — typography preview tersedia, font utama belum diubah  
+> **Pembaruan terakhir:** 2026-11-30 — Inter diterapkan sebagai font utama dan skala ukuran teks/padding/radius dipadatkan pada seluruh screen aktif  
+> **Baseline kode Android yang ditinjau:** commit `8b246c4ac8f4a63d6c3459c7287d6d31c4aec4df` — Inter dan compact UI sizing diterapkan  
 > **Penting:** item roadmap adalah rekomendasi/temuan audit, bukan klaim bahwa fitur sudah tersedia atau sudah diuji. Verifikasi ulang kode dan perilaku aktual sebelum implementasi.
 
 ---
@@ -1200,3 +1200,52 @@ Owner reviews the preview on the physical phone and chooses one family. Until ex
 
 ### Scope guardrails
 This evaluation is UI-only. Do not alter API, database, wallet ledger, withdrawal fee, PIN, idempotency, refund, campaign reward, submission, authentication, or FCM behavior. Keep changes on `feat/android-ui-ux-refresh`; do not merge to `main`.
+
+
+---
+
+## 27. Inter Typography & Compact Component Sizing Rollout (2026-11-30)
+
+### Owner decision
+The owner selected **Inter as the primary Clipkeo font** and approved applying it across all application pages and slides. Treat Inter as the active implementation choice; final device review remains a validation gate, not a reason to revert to Poppins automatically.
+
+### Implementation
+- Global text theme in `clipkeo app/lib/main.dart` now uses `GoogleFonts.interTextTheme` for both `textTheme` and `primaryTextTheme`.
+- Explicit Poppins usage in Welcome was changed to Inter.
+- The Poppins font-family declaration was removed from Flutter's `pubspec.yaml` font bundle. Existing Poppins TTF files remain in the repository as archive material only.
+- The existing `google_fonts` dependency remains in use for Inter. First-time loading may require network access until the font is cached. A fully bundled/offline Inter font asset is a possible follow-up if offline startup testing requires it.
+
+### Typography scale
+Explicit font sizes were increased selectively to bring small labels and body copy closer to the supplied TryBuzzer sizing reference while preserving hierarchy:
+- Tiny labels: 8–10 sp values moved to approximately 9–11 sp.
+- Supporting/body copy: generally increased by one scale step (e.g. 11–13 sp to 12–14 sp).
+- Card and section titles generally target 17–18 sp.
+- Main headings and money values retain their larger hierarchy (about 21–32 sp); the large withdrawal amount entry remains intentionally prominent.
+
+### Component density
+- Larger EdgeInsets padding values were compacted proportionally (examples: 20→18, 24→20, 28→23, 30→24).
+- Larger card/panel corner radii were reduced (examples: 20→16, 22→18, 24→20, 28→22).
+- Pill-shaped navigation/tab elements and the existing Clipkeo layout structure are retained.
+- The supplied TryBuzzer images are used only as sizing references. No TryBuzzer layout, brand colors, or component arrangement was copied.
+
+### Screen coverage
+Changes include the global app theme and explicit text/padding/radius styles across Welcome/onboarding, authentication and registration, home/campaign marketplace, campaign details, submissions, leaderboard, notifications, profile, wallet, withdrawal input/result, and tutorial-video components. Screens without explicit typography inherit Inter from the global theme.
+
+### Preview cleanup
+- Removed the temporary `typography_preview_screen.dart`.
+- Removed the temporary Profile entry **Preview Tipografi (Sementara)**.
+- Poppins and Plus Jakarta Sans are no longer exposed as runtime comparison choices.
+
+### Safety boundaries
+This is a visual-only rollout. No intended changes to API, database, authentication, Firebase/FCM, campaign/reward logic, submission flow, wallet ledger, 10% withdrawal fee, PIN, payout destination, idempotency, or refunds. Routing and existing component order remain unchanged.
+
+### Required local validation
+Formatter, analyzer, APK build, and physical-device regression are still pending; do not report them as passed until the user shares their results. After pull:
+```powershell
+cd "E:\\Clipkeo\\clipkeo app"
+flutter pub get
+dart format lib/main.dart lib/screens lib/widgets
+flutter analyze
+flutter build apk --debug
+```
+Then review all pages/slides on the Android device for Inter font loading, readable small text, untruncated Rupiah values, compact card density, overflow, and unchanged navigation/business flows.
