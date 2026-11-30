@@ -1328,3 +1328,38 @@ Branch acuan: fix/security-authentication.
 6. Tampilkan hasil ke pemilik untuk review; jangan commit sebelum tampilan diperiksa/disetujui.
 
 **Status handoff:** desain v1 disetujui; specification file committed; belum ada perubahan Flutter source code atau API. TikTok onboarding tetap paused.
+
+
+---
+
+## 26. Handoff — Dedicated Android UI/UX Branch (2026-11-30)
+
+### Branch khusus
+- Nama: \`feat/android-ui-ux-refresh\`
+- Dibuat dari \`fix/security-authentication\` pada base commit \`47a5ed90ff07e793c574fdcbf37c6d1f9202d1fc\`.
+- Semua redesign Flutter Android dikerjakan di branch ini.
+- Target Pull Request: \`fix/security-authentication\`.
+- Jangan merge langsung ke \`main\`.
+
+### Batas scope
+- Hanya aplikasi Android Flutter untuk role Clipper.
+- Website Laravel, Admin, dan Publisher tidak diubah.
+- UI-only sebisa mungkin: jangan ubah API, database, aturan reward, submission business logic, wallet, withdrawal, authentication, atau FCM.
+- Pertahankan TikTok OAuth sebagai roadmap terpisah yang masih ditunda.
+
+### Dokumen acuan
+- \`docs/CAMPAIGN_MARKETPLACE_UI_SPEC.md\` — spesifikasi Campaign Marketplace v1 yang sudah disetujui.
+- \`docs/PRODUCT_ROADMAP.md\` — prioritas dan keputusan desain.
+- \`docs/PROJECT_HANDOFF.md\` — konteks dan guardrails.
+
+### Status saat handoff
+- [x] Branch khusus dibuat dari base yang telah disepakati.
+- [x] Scope UI/UX Android Clipper ditetapkan.
+- [x] Target PR ditetapkan ke \`fix/security-authentication\`.
+- [ ] Developer mengubah working tree lokal ke branch baru dan memeriksa git status.
+- [ ] Implementasi Campaign Marketplace.
+- [ ] Implementasi floating navigation.
+- [ ] Pengujian format, analyze, tests, APK, dan wireless ADB.
+- [ ] Review pemilik dan PR.
+
+**Penting:** pembuatan branch tidak mengubah file lokal pengguna secara otomatis. Sebelum coding, fetch branch dan checkout di komputer pengguna setelah memastikan working tree bersih atau perubahan lokal sudah diamankan.
