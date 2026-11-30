@@ -1371,14 +1371,14 @@ Branch acuan: fix/security-authentication.
 
 ### Current branch and commit
 - Branch: `feat/android-ui-ux-refresh`
-- Latest UI commit: `f5dbb54177ac4dc1131acf6ae9c6e458ad0dd3d3`
+- Latest UI commit: `be874bcf620e314f46f63f29fa3f0d51cab3e14b`
 - File changed: `clipkeo app/lib/screens/search_campaign_screen.dart`
 - Branch target PR remains `fix/security-authentication`; do not merge directly to `main`.
 
 ### Implemented in the initial pass
 - Dark charcoal/lime Campaign screen.
 - Latest campaign hero card; additional campaigns render in a two-column grid.
-- Dynamic categories, debounced search, safe query parameter encoding, pagination, pull-to-refresh.
+- Dynamic categories, debounced search with stale-response protection, safe query parameter encoding, pagination, pull-to-refresh.
 - Reward display for CPM and performance-tiered rules; total budget and remaining budget are distinct.
 - Cached campaign images, skeleton loading, error and empty states.
 - Existing detail navigation preserved.
