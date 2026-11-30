@@ -1432,3 +1432,75 @@ Branch acuan: fix/security-authentication.
 6. Confirm there is no `BOTTOM OVERFLOWED` message, labels are readable, the center search button remains centered, and all five destinations still navigate correctly.
 
 **Do not commit local changes or merge this branch until the device screenshot and test results have been reviewed.** No backend or business logic was changed.
+
+
+---
+
+## Handoff — Android Marketplace Home + Creator Profile (2026-11-30)
+
+### Branch and scope
+
+- Continue only on `feat/android-ui-ux-refresh`.
+- Do not merge to `main`.
+- Design references: TernakKlip for Beranda marketplace; TryBuzzer for Profil creator.
+- Preserve the current floating bottom navigation positions and routing: Beranda (0), Dompet (1), center Search FAB (2), Submissions (3), Profil (4). Auxiliary routes at indices 5–7 remain unchanged.
+
+### Files changed
+
+- `clipkeo app/lib/screens/dashboard_screen.dart`
+  - Converted to a thin Beranda wrapper that opens `SearchCampaignScreen(isHome: true)`.
+- `clipkeo app/lib/screens/search_campaign_screen.dart`
+  - Added home-mode marketplace layout while retaining the regular Search layout.
+  - Home mode includes dynamic categories from `GET /categories`, campaign data from `GET /campaigns`, search, sorting, platform filter, latest campaign hero, grid/list toggle, pagination, refresh, and existing campaign-detail navigation.
+- `clipkeo app/lib/screens/profile_screen.dart`
+  - Redesigned as a dark Clipper Profile.
+  - Reads profile data from `GET /user`, creator stats from `GET /dashboard`, and latest activity from `GET /my-active-missions`.
+  - Retains avatar upload, personal/social editing, payout editing, and logout.
+  - Social rows say “Tersimpan”; they must not imply OAuth verification.
+- `clipkeo app/lib/screens/main_screen.dart`
+  - Keeps the existing bottom navigation and page indices.
+  - Passes the existing notification destination to the Profile header.
+
+### Known data limitations
+
+- Do not add fake follower counts, verified badges, membership date, cumulative earnings, pending balance, or Discord details. These are not supplied by the current profile API.
+- Dynamic campaign categories are authoritative. GMV/UGC should only appear if backend category data supports them.
+- “Campaign Pilihan” currently means the newest campaign in the API response, not a backend-designated special campaign.
+- Platform filtering and sorting are client-side over the campaigns currently loaded. Validate pagination behavior and consider server-side query parameters only in a later, separately scoped backend task.
+
+### Required local validation
+
+From PowerShell:
+
+```powershell
+git fetch origin
+git pull --ff-only origin feat/android-ui-ux-refresh
+
+cd "E:\\Clipkeo\\clipkeo app"
+
+dart format lib/screens/dashboard_screen.dart lib/screens/search_campaign_screen.dart lib/screens/profile_screen.dart lib/screens/main_screen.dart
+
+flutter analyze lib/screens/dashboard_screen.dart lib/screens/search_campaign_screen.dart lib/screens/profile_screen.dart lib/screens/main_screen.dart
+
+flutter build apk --debug
+```
+
+Then install to the OPPO CPH2481 using the exact wireless ADB serial shown by `adb devices -l`:
+
+```powershell
+adb -s <SERIAL_HP> install -r .\build\app\outputs\flutter-apk\app-debug.apk
+```
+
+### Device test checklist
+
+1. Beranda loads active campaigns and dynamic category chips.
+2. Search text, category chips, platform filter, and sorting options behave correctly.
+3. Featured campaign and grid/list cards open the correct campaign detail.
+4. Pull-to-refresh and pagination load without duplicate cards or stuck spinners.
+5. Profil shows real user identity and API-backed statistics; missing API values are not displayed as zero-as-fact or invented data.
+6. Avatar upload, personal-info edit, social-username edit, payout edit, and logout still work.
+7. Notification shortcut on Beranda and Profil opens the existing notification page.
+8. Bottom navigation remains in the same positions, center Search FAB remains centered, and there are no overflow indicators or system-navigation overlaps.
+9. Check dark status-bar icon contrast and scroll padding on the OPPO screen.
+
+**Validation status:** not yet run from the developer's Windows/Flutter environment. Review all `dart format` changes before committing; run the analyzer and debug build; then send the analyzer output and screenshots for review. Do not merge to `main` until device verification is accepted.
