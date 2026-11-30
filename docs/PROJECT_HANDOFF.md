@@ -2,12 +2,12 @@
 
 > Dokumen ini adalah catatan induk untuk melanjutkan pengembangan dan pengujian Clipkeo lintas percakapan. Dokumen ini menyimpan posisi teknis terakhir. Untuk visi produk, evaluasi UX, rekomendasi fitur, prioritas skala, dan cara AI memberi saran proaktif, baca juga `docs/PRODUCT_ROADMAP.md`. Perbarui keduanya saat ada perubahan kode, keputusan produk, atau hasil pengujian baru.
 >
-> **Terakhir diperbarui:** 2026-11-28  
+> **Terakhir diperbarui:** 2026-11-30  
 > **Repository:** https://github.com/yods77/Clipkeo  
-> **Branch kerja:** `fix/security-authentication`  
-> **Commit aplikasi terbaru sebelum pembaruan dokumentasi:** `b29f84c` — `Harden FCM delivery response and request timeouts`  
-> **Roadmap social integration:** commit dokumentasi awal `02b7990`; audit kode dan API terbaru dicatat pada `7a69d53`  
-> **Aturan penting:** jangan merge ke `main` tanpa instruksi eksplisit dari pemilik proyek.
+> **Branch kerja Android UI/UX:** `feat/android-ui-ux-refresh`  
+> **Branch integrasi backend/security:** `fix/security-authentication`  
+> **Commit kode Android terakhir yang terverifikasi:** `24bf59924538a5d0163ad6a81082fa6eeb42fb6f` — `fix(android): use official Clipkeo logo on profile header`  
+> **Aturan penting:** kerjakan refresh Android di branch UI/UX; jangan merge ke `main` tanpa instruksi eksplisit dari pemilik proyek.
 
 ---
 
@@ -1504,3 +1504,68 @@ adb -s <SERIAL_HP> install -r .\build\app\outputs\flutter-apk\app-debug.apk
 9. Check dark status-bar icon contrast and scroll padding on the OPPO screen.
 
 **Validation status:** not yet run from the developer's Windows/Flutter environment. Review all `dart format` changes before committing; run the analyzer and debug build; then send the analyzer output and screenshots for review. Do not merge to `main` until device verification is accepted.
+
+
+---
+
+## 29. Pembaruan Brand Identity Android — Logo Resmi dan Audit Tipografi (2026-11-30)
+
+### Branch dan posisi kode
+- Repository: `yods77/Clipkeo`
+- Branch aktif: `feat/android-ui-ux-refresh`
+- Commit kode terakhir saat pembaruan ini: `24bf59924538a5d0163ad6a81082fa6eeb42fb6f`
+- Target integrasi setelah review: `fix/security-authentication`
+- Jangan merge ke `main` tanpa persetujuan eksplisit.
+
+### Implementasi logo resmi Clipkeo
+Asset logo simbol resmi telah dioptimalkan menjadi WebP transparan:
+- `clipkeo app/assets/images/clipkeo_logo_mark.webp`
+- Asset berada di direktori `assets/images/`, yang sudah tercakup dalam deklarasi assets Flutter di `pubspec.yaml`.
+
+Riwayat commit:
+- `71eec168d86547f4f11048affc83036881a1b920` — menerapkan logo Clipkeo pada Login, Welcome, Wallet, serta tombol pencarian tengah yang dianimasikan; menambahkan reusable widget `clipkeo_logo.dart`.
+- `5b387424ef2ade7c5d800fdfeb10f4af3804c5c4` — menghapus fallback logo placeholder.
+- `39222edbb1dbb482554789041326736719ee87e9` — mengganti ikon petir dummy pada header Beranda dengan logo resmi.
+- `24bf59924538a5d0163ad6a81082fa6eeb42fb6f` — mengganti ikon petir dummy pada header Profil dengan logo resmi.
+
+File UI yang terkait:
+- `clipkeo app/lib/widgets/clipkeo_logo.dart`
+- `clipkeo app/lib/screens/main_screen.dart`
+- `clipkeo app/lib/screens/wallet_screen.dart`
+- `clipkeo app/lib/screens/login_screen.dart`
+- `clipkeo app/lib/screens/welcome_screen.dart`
+- `clipkeo app/lib/screens/search_campaign_screen.dart`
+- `clipkeo app/lib/screens/profile_screen.dart`
+
+Pemilik proyek telah mengonfirmasi secara visual bahwa logo resmi berhasil tampil pada Beranda dan Profil. Jangan mengklaim formatter, analyzer, build, atau seluruh regresi sudah lulus; validasi lokal untuk commit terbaru masih perlu dilaporkan.
+
+### Audit tipografi saat ini
+Hasil pemeriksaan source code:
+- `clipkeo app/lib/main.dart` menerapkan `GoogleFonts.poppinsTextTheme(...)` pada tema aplikasi.
+- `clipkeo app/pubspec.yaml` sudah memiliki dependency `google_fonts`.
+- Font lokal Poppins telah dideklarasikan dengan asset Regular, SemiBold, dan Bold.
+- `welcome_screen.dart` juga menggunakan `GoogleFonts.poppins` secara eksplisit.
+- Mayoritas screen baru menetapkan ukuran dan bobot teks, tetapi tidak menetapkan `fontFamily` per widget; sehingga tema global menjadi dasar pewarisan tipografi.
+
+**Kesimpulan audit:** Poppins sudah menjadi font dasar yang diterapkan dalam kode saat ini. Belum ada perubahan font pada tahap ini.
+
+### Evaluasi font yang akan diputuskan
+Kandidat untuk dibandingkan:
+1. **Poppins** — pilihan saat ini; geometris, ramah, dan sudah tersedia dalam project.
+2. **Plus Jakarta Sans** — kandidat rekomendasi untuk kesan modern, premium, dan tetap hangat.
+3. **Inter** — kandidat untuk keterbacaan UI yang sangat jelas, khususnya label kecil, angka saldo, dan informasi transaksi.
+
+Rekomendasi awal: evaluasi **Plus Jakarta Sans** sebagai calon font utama, tetapi keputusan final menunggu persetujuan pemilik setelah melihat perbandingan visual. Jangan mengganti font sebelum keputusan disetujui.
+
+### Langkah berikutnya
+1. Tampilkan perbandingan tipografi Poppins, Plus Jakarta Sans, dan Inter menggunakan contoh yang sama: heading Beranda, saldo Wallet, tombol Tarik Saldo, label status transaksi, dan body text.
+2. Pemilik memilih satu keluarga font utama atau meminta Poppins dipertahankan.
+3. Setelah disetujui, tetapkan font secara konsisten pada ThemeData dan reusable text styles; siapkan bobot yang dibutuhkan serta asset lokal agar tampilan tidak bergantung pada unduhan font saat runtime.
+4. Jalankan `dart format`, `flutter analyze`, `flutter build apk --debug`, lalu periksa hasil di perangkat.
+5. Catat pilihan font, file yang diubah, commit, dan hasil pengujian pada dokumen ini serta `docs/PRODUCT_ROADMAP.md`.
+
+### Guardrails
+- Tahap tipografi adalah perubahan visual saja.
+- Jangan mengubah API, database, autentikasi, FCM, reward, submission, saldo, biaya admin, PIN, withdrawal, idempotency, atau refund.
+- Pertahankan logo resmi dan navigasi tengah yang sudah ada.
+- Jangan merge ke `main`.
