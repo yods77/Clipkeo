@@ -9,7 +9,6 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config.dart';
 import 'setup_pin_screen.dart';
-import '../widgets/app_background_scaffold.dart';
 
 class WithdrawInputScreen extends StatefulWidget {
   final double maxBalance;
@@ -307,8 +306,10 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AppBackgroundScaffold(
-      child: Column(
+    return Scaffold(
+      backgroundColor: const Color(0xFF090A0C),
+      body: SafeArea(
+        child: Column(
         children: [
           _buildPremiumHeader(),
           Expanded(
@@ -324,6 +325,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
                       fontSize: 44.sp,
                       fontWeight: FontWeight.w900,
                       letterSpacing: -2,
+                      color: Colors.white,
                     ),
                   ),
                   SizedBox(height: 10.h),
@@ -332,7 +334,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
                     style: TextStyle(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.bold,
-                      color: const Color.fromARGB(255, 58, 58, 58),
+                      color: Colors.white70,
                     ),
                   ),
 
@@ -354,6 +356,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
           ),
           _buildCompactKeypad(),
         ],
+      ),
       ),
     );
   }
@@ -379,12 +382,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
               style: TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 17.sp,
-                color: const Color.fromARGB(
-                  255,
-                  34,
-                  34,
-                  34,
-                ), // Pastikan warna kontras dengan background
+                color: Colors.white,
               ),
             ),
           ),
@@ -407,8 +405,9 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
     child: Container(
       padding: EdgeInsets.all(10.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFF1B1E21),
         shape: BoxShape.circle,
+        border: Border.all(color: Colors.white.withOpacity(0.08)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.2),
@@ -417,7 +416,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
           ),
         ],
       ),
-      child: Icon(icon, size: 20.sp),
+      child: Icon(icon, size: 20.sp, color: Colors.white),
     ),
   );
 
@@ -442,9 +441,9 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
       return Container(
         padding: EdgeInsets.all(15.w),
         decoration: BoxDecoration(
-          color: Colors.red[50],
+          color: const Color(0xFF281719),
           borderRadius: BorderRadius.circular(20.r),
-          border: Border.all(color: Colors.red[200]!),
+          border: Border.all(color: Colors.redAccent.withOpacity(0.25)),
         ),
         child: Row(
           children: [
@@ -453,7 +452,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
             Expanded(
               child: Text(
                 "Data Bank Kosong.\nSilahkan isi data bank terlebih dahulu.",
-                style: TextStyle(color: Colors.red, fontSize: 12.sp),
+                style: TextStyle(color: Colors.red[200], fontSize: 12.sp),
               ),
             ),
           ],
@@ -485,7 +484,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 18.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFF1A1D20),
         borderRadius: BorderRadius.circular(28.r),
         boxShadow: [
           BoxShadow(
@@ -494,7 +493,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
             offset: const Offset(0, 5),
           ),
         ],
-        border: Border.all(color: Colors.grey[100]!),
+        border: Border.all(color: Colors.white.withOpacity(0.07)),
       ),
       child: Row(
         children: [
@@ -525,6 +524,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 13.sp,
+                    color: Colors.white,
                   ),
                 ),
                 Text(
@@ -634,9 +634,9 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
     return FadeInUp(
       duration: const Duration(milliseconds: 600),
       child: Container(
-        padding: EdgeInsets.fromLTRB(40.w, 20.h, 40.w, systemPadding + 20.h),
+        padding: EdgeInsets.fromLTRB(30.w, 13.h, 30.w, systemPadding + 10.h),
         decoration: BoxDecoration(
-          color: const Color(0xFFF9F9FB),
+          color: const Color(0xFF151719),
           borderRadius: BorderRadius.vertical(top: Radius.circular(40.r)),
           boxShadow: const [
             BoxShadow(
@@ -650,11 +650,11 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _keyRow(["1", "2", "3"]),
-            SizedBox(height: 12.h),
+            SizedBox(height: 8.h),
             _keyRow(["4", "5", "6"]),
-            SizedBox(height: 12.h),
+            SizedBox(height: 8.h),
             _keyRow(["7", "8", "9"]),
-            SizedBox(height: 12.h),
+            SizedBox(height: 8.h),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -664,9 +664,9 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
                   onTap: onBackspace,
                   child: Container(
                     width: 70.w,
-                    height: 42.h,
+                    height: 38.h,
                     color: Colors.transparent,
-                    child: Icon(SolarIconsOutline.backspace, size: 24.sp),
+                    child: Icon(SolarIconsOutline.backspace, size: 24.sp, color: Colors.white70),
                   ),
                 ),
               ],
@@ -683,7 +683,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
     onTap: _isSubmitting ? null : _validatePinAndWithdraw,
     child: Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: 18.h),
+      padding: EdgeInsets.symmetric(vertical: 15.h),
       decoration: BoxDecoration(
         color: _isSubmitting ? Colors.grey[400] : const Color(0xFFC8FF00),
         borderRadius: BorderRadius.circular(28.r),
@@ -727,12 +727,12 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
     onTap: () => onKeyTap(v),
     child: Container(
       width: 70.w,
-      height: 42.h,
+      height: 38.h,
       color: Colors.transparent,
       child: Center(
         child: Text(
           v,
-          style: TextStyle(fontSize: 24.sp, fontWeight: FontWeight.w800),
+          style: TextStyle(fontSize: 24.sp, fontWeight: FontWeight.w800, color: Colors.white),
         ),
       ),
     ),
