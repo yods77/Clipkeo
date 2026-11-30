@@ -1031,3 +1031,21 @@ Pemilik proyek menyetujui branch khusus untuk seluruh pekerjaan UI/UX aplikasi A
 Perubahan yang masuk ke branch ini mencakup Campaign Marketplace, floating navigation, Dashboard, Campaign Detail, Submission, Wallet, Profile, dan reusable visual components. Jangan memasukkan perubahan backend/business logic yang tidak diperlukan untuk UI.
 
 Branch dibuat dari \`fix/security-authentication\` setelah spesifikasi Campaign Marketplace UI v1 dan pembaruan Roadmap/Handoff tersedia. Belum ada perubahan source code Flutter pada saat branch dibuat.
+
+
+---
+
+## 22. Campaign Marketplace v1 — Initial Flutter Implementation (2026-11-30)
+
+- **Branch:** `feat/android-ui-ux-refresh`
+- **Commit:** `f5dbb54177ac4dc1131acf6ae9c6e458ad0dd3d3`
+- **File changed:** `clipkeo app/lib/screens/search_campaign_screen.dart`
+- Replaced the previous light, one-column campaign list with the approved dark premium/lime campaign marketplace.
+- Added latest-campaign hero, remaining-campaign two-column grid, dynamic category chips, debounced search, pull-to-refresh, API pagination using `meta`, loading skeleton, error/empty states, and cached campaign images.
+- Reward display follows the inspected API contract: CPM uses `rate_per_view`; performance-tiered campaigns read `rules.tiers`; `reward_amount` is displayed as total budget and `remaining_budget` as remaining budget.
+- Existing `JobDetailScreen` navigation is preserved. No backend, database, reward calculation, submission, authentication, FCM, wallet, or withdrawal logic was changed.
+- Live API check returned one active campaign: `Campaign Uji Validasi`, Publisher Testing, TikTok, total budget Rp1.000.000, remaining budget Rp900.000, tier reward Rp50.000 for 1.000 views, deadline 27 Dec 2026. With one result, show only the hero and do not duplicate it in the grid.
+- **Pending local validation:** dart format, targeted flutter analyze, APK build, and wireless ADB visual/interaction test.
+- **Not yet implemented:** floating bottom navigation redesign in `MainScreen`.
+
+The implementation is not considered complete until local analysis/build and device verification pass.
