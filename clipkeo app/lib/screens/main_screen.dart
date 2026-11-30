@@ -219,7 +219,7 @@ class _MainScreenState extends State<MainScreen> {
       WalletScreen(onShowWithdraw: () => _onItemTapped(6)),
       SearchCampaignScreen(onBack: () => _onItemTapped(0)),
       MissionScreen(onBack: () => _onItemTapped(0)),
-      const ProfileScreen(), // Index 4
+      ProfileScreen(onShowNotification: () => _onItemTapped(7)), // Index 4
       LeaderboardScreen(onBack: () => _onItemTapped(0)),
       WithdrawInputScreen(
         maxBalance: walletBalance, // Ambil variabel saldo lo
