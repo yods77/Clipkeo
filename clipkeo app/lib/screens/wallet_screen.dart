@@ -261,7 +261,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 alignment: Alignment.center,
                 children: [
                   Icon(
-                    SolarIconsOutline.bell,
+                    Icons.notifications_none_rounded,
                     color: Colors.white,
                     size: 23.sp,
                   ),
@@ -411,7 +411,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 children: [
                   Expanded(
                     child: _buildSummaryValue(
-                      label: 'Total Penghasilan',
+                      label: (_walletData['role']?.toString() == 'publisher') ? 'Total Deposit' : 'Total Penghasilan',
                       value: _money(totalIncome),
                     ),
                   ),
@@ -505,7 +505,7 @@ class _WalletScreenState extends State<WalletScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(SolarIconsBold.walletMoney, size: 19.sp),
+            Icon(Icons.account_balance_wallet_rounded, size: 19.sp),
             SizedBox(width: 9.w),
             Text(
               'Tarik Saldo',
@@ -539,7 +539,7 @@ class _WalletScreenState extends State<WalletScreen> {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              SolarIconsOutline.wallet,
+              Icons.account_balance_wallet_outlined,
               color: _accent.withOpacity(0.8),
               size: 37.sp,
             ),
@@ -617,8 +617,8 @@ class _WalletScreenState extends State<WalletScreen> {
               ),
               child: Icon(
                 isRefund
-                    ? SolarIconsOutline.walletCheck
-                    : SolarIconsOutline.walletMoney,
+                    ? Icons.assignment_return_outlined
+                    : Icons.account_balance_wallet_outlined,
                 color: amountColor,
                 size: 23.sp,
               ),
