@@ -4,7 +4,6 @@ import 'package:solar_icons/solar_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:animate_do/animate_do.dart';
 import '../services/mission_service.dart';
-import '../widgets/app_background_scaffold.dart';
 
 class MissionScreen extends StatefulWidget {
   final VoidCallback onBack;
@@ -60,8 +59,9 @@ class _MissionScreenState extends State<MissionScreen>
 
   @override
   Widget build(BuildContext context) {
-    return AppBackgroundScaffold(
-      child: Stack(
+    return Scaffold(
+      backgroundColor: const Color(0xFF08090B),
+      body: Stack(
         children: [
           SafeArea(
             child: Column(
@@ -113,9 +113,9 @@ class _MissionScreenState extends State<MissionScreen>
 
           // 2. Judul di Tengah
           Text(
-            "Misi Saya",
+            "Submission Saya",
             style: TextStyle(
-              color: Colors.black,
+              color: Colors.white,
               fontWeight: FontWeight.w900,
               fontSize: 18.sp,
             ),
@@ -202,36 +202,58 @@ class _MissionScreenState extends State<MissionScreen>
     }).toList();
 
     if (filtered.isEmpty) {
-      return Center(
-        child: FadeIn(
-          // 🔥 Tambahkan animasi biar nggak kaget munculnya
-          duration: const Duration(milliseconds: 600),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: EdgeInsets.all(20.w),
-                decoration: BoxDecoration(
-                  color: Colors.grey[100],
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  SolarIconsOutline.clipboardList,
-                  size: 40.sp,
-                  color: const Color.fromARGB(255, 70, 70, 70),
-                ),
+      return RefreshIndicator(
+        onRefresh: _loadMissions,
+        color: const Color(0xFFC8FF00),
+        backgroundColor: const Color(0xFF171A1D),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          children: [
+            SizedBox(height: MediaQuery.of(context).size.height * 0.20),
+            FadeIn(
+              duration: const Duration(milliseconds: 600),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(22.w),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFC8FF00).withOpacity(0.08),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: const Color(0xFFC8FF00).withOpacity(0.14),
+                      ),
+                    ),
+                    child: Icon(
+                      SolarIconsOutline.clipboardList,
+                      size: 42.sp,
+                      color: const Color(0xFFC8FF00),
+                    ),
+                  ),
+                  SizedBox(height: 17.h),
+                  Text(
+                    "Belum ada submission ${status}",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: 6.h),
+                  Text(
+                    "Tarik layar ke bawah untuk memperbarui data.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white38,
+                      fontSize: 10.sp,
+                    ),
+                  ),
+                ],
               ),
-              SizedBox(height: 16.h),
-              Text(
-                "Tidak ada misi ${status}",
-                style: TextStyle(
-                  color: const Color.fromARGB(255, 49, 49, 49),
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       );
     }
@@ -326,7 +348,7 @@ class _MissionScreenState extends State<MissionScreen>
                           'dd MMM yyyy',
                         ).format(DateTime.parse(item['created_at'])),
                         style: TextStyle(
-                          color: Colors.grey[600],
+                          color: Colors.white54,
                           fontSize: 11.sp,
                           fontWeight: FontWeight.bold,
                         ),
