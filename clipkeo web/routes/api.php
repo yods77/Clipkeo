@@ -136,7 +136,20 @@ Route::middleware('auth:sanctum')->group(function () {
         $submissions = $request->user()->submissions()
             ->with('bounty')
             ->latest()
-            ->get();
+            ->get()
+            ->each(function ($submission) {
+                // Samakan format URL gambar dengan endpoint /campaigns.
+                if ($submission->bounty && $submission->bounty->image_path) {
+                    $imagePath = ltrim($submission->bounty->image_path, '/');
+
+                    $submission->bounty->setAttribute(
+                        'image_url',
+                        asset('storage/' . $imagePath)
+                    );
+                } elseif ($submission->bounty) {
+                    $submission->bounty->setAttribute('image_url', null);
+                }
+            });
 
         return response()->json([
             'status' => 'success',
