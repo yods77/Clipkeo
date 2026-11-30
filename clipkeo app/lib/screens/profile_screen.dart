@@ -415,7 +415,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _buildRecentActivitiesCard(),
                       SizedBox(height: 14.h),
                       _buildPaymentMethodCard(),
-                      SizedBox(height: 14.h),
                       SizedBox(height: 22.h),
                       _buildLogoutButton(),
                       SizedBox(height: 20.h),
