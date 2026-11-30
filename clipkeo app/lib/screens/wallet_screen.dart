@@ -1,67 +1,78 @@
-import 'dart:convert'; // Tambahan untuk decode JSON
+import 'dart:convert';
+
+import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:animate_do/animate_do.dart';
-import 'package:solar_icons/solar_icons.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
-import 'package:http/http.dart' as http; // Tambahan untuk request ke API User
-import 'package:shared_preferences/shared_preferences.dart'; // Tambahan untuk Token
-import '../config.dart'; // Pastikan path config benar
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:solar_icons/solar_icons.dart';
+
+import '../config.dart';
 import '../services/wallet_service.dart';
-import '../widgets/app_background_scaffold.dart';
+import 'notification_screen.dart';
 
 class WalletScreen extends StatefulWidget {
-  final VoidCallback onShowWithdraw; // 🔥 Tambahkan ini
-  const WalletScreen({super.key, required this.onShowWithdraw});
+  final VoidCallback onShowWithdraw;
+
+  const WalletScreen({
+    super.key,
+    required this.onShowWithdraw,
+  });
 
   @override
   State<WalletScreen> createState() => _WalletScreenState();
 }
 
 class _WalletScreenState extends State<WalletScreen> {
+  static const Color _background = Color(0xFF08090B);
+  static const Color _surface = Color(0xFF171A1D);
+  static const Color _accent = Color(0xFFC8FF00);
+
   final WalletService _walletService = WalletService();
-  final currencyFormat = NumberFormat.currency(
+  final NumberFormat _currencyFormat = NumberFormat.currency(
     locale: 'id',
     symbol: 'Rp ',
     decimalDigits: 0,
   );
 
-  // --- STATE VARIABLES ---
   Map<String, dynamic> _walletData = {};
   bool _isLoading = true;
-
-  // Data User untuk Kartu Saldo (Default Value)
-  String _displayName = "Clipkeo Member";
-  String _bankName = "BANK";
-  String _accountNumber = "---- ---- ----";
+  String _displayName = 'Clipkeo Member';
 
   @override
   void initState() {
     super.initState();
-    // Ambil data dompet & data profil secara bersamaan
     _fetchAllData();
   }
 
   Future<void> _fetchAllData() async {
-    await Future.wait([_fetchWalletData(), _fetchUserProfile()]);
-    if (mounted) setState(() => _isLoading = false);
-  }
+    await Future.wait([
+      _fetchWalletData(),
+      _fetchUserProfile(),
+    ]);
 
-  // 1. Ambil Data Saldo & Transaksi
-  Future<void> _fetchWalletData() async {
-    try {
-      final data = await _walletService.getWalletDashboard();
-      if (mounted) setState(() => _walletData = data);
-    } catch (_) {
-      // Jangan tulis detail respons/API ke log produksi.
+    if (mounted) {
+      setState(() => _isLoading = false);
     }
   }
 
-  // 2. Ambil Data User (Nama & Bank)
+  Future<void> _fetchWalletData() async {
+    try {
+      final data = await _walletService.getWalletDashboard();
+      if (mounted) {
+        setState(() => _walletData = data);
+      }
+    } catch (_) {
+      // Keep the page usable; the next pull-to-refresh retries the request.
+    }
+  }
+
   Future<void> _fetchUserProfile() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('token');
+
       if (token == null || token.isEmpty) return;
 
       final response = await http.get(
@@ -80,468 +91,475 @@ class _WalletScreenState extends State<WalletScreen> {
       final userData = decoded['data'] ?? decoded;
       if (userData is! Map) return;
 
-      final name = (userData['name'] ?? 'Clipkeo Member').toString();
-      final bank = (userData['bank_name'] ?? userData['bank'])?.toString();
-      final accountNumber =
-          (userData['account_number'] ?? userData['bank_number'])?.toString();
-
       if (!mounted) return;
       setState(() {
-        _displayName = name;
-        if (bank != null && bank.isNotEmpty) _bankName = bank;
-        if (accountNumber != null && accountNumber.isNotEmpty) {
-          _accountNumber = accountNumber;
-        }
+        _displayName = (userData['name'] ?? 'Clipkeo Member').toString();
       });
     } catch (_) {
-      // Pertahankan nilai default jika profil gagal dimuat.
+      // The wallet balance remains available even if the profile request fails.
     }
   }
 
-  // Helper untuk Logo Bank
-  String _getBankLogoPath(String bankName) {
-    String name = bankName.toLowerCase();
-    if (name.contains("bca")) return "assets/banks/bca.png";
-    if (name.contains("bri")) return "assets/banks/bri.png";
-    if (name.contains("mandiri")) return "assets/banks/mandiri.png";
-    if (name.contains("bni")) return "assets/banks/bni.png";
-    if (name.contains("cimb")) return "assets/banks/cimb.png";
-    if (name.contains("bsi")) return "assets/banks/bsi.png";
-    if (name.contains("danamon")) return "assets/banks/danamon.png";
-    if (name.contains("permata")) return "assets/banks/permata.png";
-    if (name.contains("jago")) return "assets/banks/jago.png";
-    if (name.contains("sea")) return "assets/banks/seabank.png";
-    if (name.contains("dana")) return "assets/banks/dana.png";
-    if (name.contains("ovo")) return "assets/banks/ovo.png";
-    if (name.contains("gopay")) return "assets/banks/gopay.png";
-    if (name.contains("shopee")) return "assets/banks/shopeepay.png";
-    return "";
+  double _asDouble(dynamic value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '') ?? 0;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final num balance = _walletData['balance'] ?? 0;
-    final List transactions = _walletData['transactions'] as List? ?? [];
+  String _money(dynamic value) => _currencyFormat.format(_asDouble(value));
 
-    return AppBackgroundScaffold(
-      child: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFFC8FF00)),
-            )
-          : RefreshIndicator(
-              onRefresh: _fetchAllData, // Refresh semua data saat ditarik
-              color: const Color(0xFFC8FF00),
-              child: Stack(
-                children: [
-                  SafeArea(
-                    child: Column(
-                      children: [
-                        _buildTopBar(context),
-                        Expanded(
-                          child: SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.fromLTRB(
-                              24.w,
-                              10.h,
-                              24.w,
-                              40.h,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _buildBalanceCard(balance),
-                                SizedBox(height: 40.h),
-                                FadeInUp(
-                                  duration: const Duration(milliseconds: 600),
-                                  delay: const Duration(
-                                    milliseconds: 100,
-                                  ), // Muncul setelah kartu saldo turun
-                                  child: Text(
-                                    "Riwayat Transaksi",
-                                    style: TextStyle(
-                                      fontSize: 18.sp,
-                                      fontWeight: FontWeight.w800,
-                                      color: const Color.fromARGB(
-                                        255,
-                                        22,
-                                        22,
-                                        22,
-                                      ), // Pastikan warna sesuai tema gelapmu
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(height: 20.h),
-                                transactions.isEmpty
-                                    ? _buildEmptyState()
-                                    : _buildTransactionItems(transactions),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-    );
+  String _formatDate(dynamic value) {
+    final date = DateTime.tryParse(value?.toString() ?? '');
+    if (date == null) return 'Tanggal tidak tersedia';
+    return DateFormat('dd MMM yyyy, HH:mm').format(date.toLocal());
   }
 
-  // --- HEADER & TOP BAR ---
-  Widget _buildTopBar(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(24.w, 20.h, 24.w, 10.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          SizedBox(width: 45.w),
-          Text(
-            "Dompet Digital",
-            style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w800),
-          ),
-          SizedBox(width: 45.w),
-        ],
-      ),
-    );
-  }
-
-  // --- KARTU SALDO UTAMA (UPDATED: REAL USER DATA) ---
-  Widget _buildBalanceCard(num balance) {
-    const Color accentColor = Color(0xFFC8FF00);
-
-    // Ambil Logo Bank berdasarkan nama bank user
-    String logoPath = _getBankLogoPath(_bankName);
-
-    return FadeInDown(
-      duration: const Duration(milliseconds: 800),
-      delay: const Duration(milliseconds: 200),
-      child: AspectRatio(
-        aspectRatio: 1.58,
-        child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(24.w),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF1A1A1A), Color(0xFF252525)],
-            ),
-            borderRadius: BorderRadius.circular(24.r),
-            border: Border.all(color: accentColor.withOpacity(0.15), width: 1),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.5),
-                blurRadius: 25,
-                offset: const Offset(0, 15),
-              ),
-            ],
-          ),
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // --- HEADER KARTU ---
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // KIRI: Label & Nama User
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Saldo Utama",
-                            style: TextStyle(
-                              color: Colors.grey[400],
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          SizedBox(height: 4.h),
-                          // NAMA USER ASLI
-                          SizedBox(
-                            width:
-                                150.w, // Batasi lebar agar tidak menabrak logo
-                            child: Text(
-                              _displayName.toUpperCase(),
-                              style: TextStyle(
-                                color: accentColor.withOpacity(0.9),
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.w800,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      // KANAN: Logo Bank (Menggantikan Icon Wifi)
-                      Container(
-                        width: 60.w,
-                        height: 38.h,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(6.r),
-                        ),
-                        child: logoPath.isNotEmpty
-                            ? Image.asset(logoPath, fit: BoxFit.contain)
-                            : Center(
-                                child: Text(
-                                  "BANK",
-                                  style: TextStyle(
-                                    fontSize: 8.sp,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ),
-                      ),
-                    ],
-                  ),
-
-                  // --- SALDO UTAMA ---
-                  Padding(
-                    padding: EdgeInsets.symmetric(vertical: 5.h),
-                    child: Text(
-                      currencyFormat.format(balance),
-                      style: TextStyle(
-                        fontSize: 30.sp,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                  ),
-
-                  // --- FOOTER KARTU ---
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      // INFO REKENING
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _bankName.toUpperCase(),
-                            style: TextStyle(
-                              color: Colors.grey[500],
-                              fontSize: 9.sp,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.0,
-                            ),
-                          ),
-                          SizedBox(height: 2.h),
-
-                          // 🔥 UPDATE DI SINI: MASKING NOMOR 🔥
-                          Text(
-                            _maskAccountNumber(
-                              _accountNumber,
-                            ), // <-- Pakai fungsi helper tadi
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing:
-                                  2.0, // Spasi agak lebar biar bintangnya rapi
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      // Tombol Tarik Saldo
-                      Material(
-                        color: accentColor,
-                        borderRadius: BorderRadius.circular(50),
-                        child: InkWell(
-                          onTap: () {
-                            _showWithdrawModal(context, balance);
-                          },
-                          borderRadius: BorderRadius.circular(50),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 16.w,
-                              vertical: 8.h,
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(50),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: accentColor.withOpacity(0.4),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  SolarIconsBold.cardTransfer,
-                                  size: 16.sp,
-                                  color: Colors.black,
-                                ),
-                                SizedBox(width: 6.w),
-                                Text(
-                                  "Tarik Saldo",
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 12.sp,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
+  void _openNotifications() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationScreen(
+          onBack: () => Navigator.of(context).pop(),
         ),
       ),
     );
   }
 
-  // --- RIWAYAT TRANSAKSI (STYLE PREMIUM) ---
-  Widget _buildTransactionItems(List transactions) {
-    return Column(
-      children: transactions.asMap().entries.map((entry) {
-        int index = entry.key; // Index urutan (0, 1, 2...)
-        var trx = entry.value; // Data transaksi asli
-        final String transactionType = (trx['type'] ?? '').toString();
-        final String userRole = (_walletData['role'] ?? 'clipper').toString();
-        final bool isIncome = transactionType == 'deposit' ||
-            transactionType == 'bounty_refund' ||
-            transactionType == 'refund' ||
-            transactionType == 'withdrawal_refund' ||
-            transactionType == 'reward' ||
-            (transactionType == 'bounty_prize' && userRole == 'clipper');
-        final bool isWithdraw = !isIncome;
-        final bool isFailed = (trx['status'] ?? '').toString() == 'failed';
-        return FadeInUp(
-          // 🔥 2. Bungkus dengan FadeInUp
-          // 🔥 3. Atur delay berdasarkan index (makin ke bawah makin lambat munculnya)
-          delay: Duration(milliseconds: 400 * index),
-          duration: const Duration(milliseconds: 600),
-          child: Container(
-            height: 90.h,
-            margin: EdgeInsets.only(bottom: 18.h),
-            padding: EdgeInsets.symmetric(horizontal: 18.w),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24.r),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.15),
-                  blurRadius: 6,
-                  offset: const Offset(0, 6),
+  @override
+  Widget build(BuildContext context) {
+    final balance = _asDouble(_walletData['balance']);
+    final totalIncome = _asDouble(_walletData['total_income']);
+    final totalWithdrawal = _asDouble(_walletData['total_withdrawal']);
+    final minimumWithdrawal = _asDouble(_walletData['min_withdraw'] ?? 50000);
+    final unreadCount = int.tryParse(
+          _walletData['unread_notifications_count']?.toString() ?? '0',
+        ) ??
+        0;
+
+    final transactions =
+        (_walletData['transactions'] as List?)?.whereType<Map>().toList() ??
+            <Map>[];
+
+    final withdrawalTransactions = transactions.where((transaction) {
+      final type = (transaction['type'] ?? '').toString();
+      return type == 'withdrawal' ||
+          type == 'platform_fee' ||
+          type == 'withdrawal_refund';
+    }).toList();
+
+    return Scaffold(
+      backgroundColor: _background,
+      body: SafeArea(
+        child: _isLoading
+            ? const Center(
+                child: CircularProgressIndicator(
+                  color: _accent,
+                  strokeWidth: 2.5,
                 ),
-              ],
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                _buildPremiumIcon(isWithdraw),
-                SizedBox(width: 16.w),
-                Expanded(
+              )
+            : RefreshIndicator(
+                onRefresh: _fetchAllData,
+                color: _accent,
+                backgroundColor: _surface,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 34.h),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        trx['description'] ?? 'Transaksi',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13.sp,
-                          color: isFailed ? Colors.grey[600] : Colors.black,
-                          decoration: isFailed ? TextDecoration.lineThrough : TextDecoration.none,
-                          letterSpacing: -0.3,
+                      _buildHeader(unreadCount),
+                      SizedBox(height: 22.h),
+                      FadeInDown(
+                        duration: const Duration(milliseconds: 650),
+                        child: _buildBalanceCard(
+                          balance: balance,
+                          totalIncome: totalIncome,
+                          totalWithdrawal: totalWithdrawal,
                         ),
                       ),
-                      SizedBox(height: 4.h),
-                      Text(
-                        DateFormat(
-                          'dd MMM yyyy, HH:mm',
-                        ).format(DateTime.parse(trx['created_at'])),
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          color: Colors.grey[500],
-                          fontWeight: FontWeight.w500,
-                        ),
+                      SizedBox(height: 20.h),
+                      _buildWithdrawButton(
+                        balance: balance,
+                        minimumWithdrawal: minimumWithdrawal,
                       ),
-                      if (isFailed) ...[
-                        SizedBox(height: 2.h),
-                        Text(
-                          'GAGAL',
+                      SizedBox(height: 12.h),
+                      Center(
+                        child: Text(
+                          balance < minimumWithdrawal
+                              ? 'Minimum penarikan ${_money(minimumWithdrawal)}. Kumpulkan saldo lagi ya!'
+                              : 'Penarikan minimum ${_money(minimumWithdrawal)}.',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 9.sp,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.grey[600],
+                            color: Colors.white54,
+                            fontSize: 11.sp,
+                            height: 1.5,
                           ),
                         ),
-                      ],
+                      ),
+                      SizedBox(height: 34.h),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Riwayat Penarikan',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          if (withdrawalTransactions.isNotEmpty)
+                            Text(
+                              '${withdrawalTransactions.length} transaksi',
+                              style: TextStyle(
+                                color: Colors.white38,
+                                fontSize: 10.sp,
+                              ),
+                            ),
+                        ],
+                      ),
+                      SizedBox(height: 16.h),
+                      if (withdrawalTransactions.isEmpty)
+                        _buildEmptyState()
+                      else
+                        ...withdrawalTransactions.map(_buildWithdrawalItem),
                     ],
                   ),
                 ),
-                Text(
-                  isWithdraw
-                      ? "- ${currencyFormat.format(double.tryParse(trx['amount'].toString()) ?? 0)}"
-                      : "+ ${currencyFormat.format(double.tryParse(trx['amount'].toString()) ?? 0)}",
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 12.sp,
-                    color: isFailed
-                        ? Colors.grey[600]
-                        : (isWithdraw ? Colors.red[700] : Colors.green[700]),
-                    decoration: isFailed ? TextDecoration.lineThrough : TextDecoration.none,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      }).toList(),
+              ),
+      ),
     );
   }
 
-  Widget _buildPremiumIcon(bool isWithdraw) {
-    Color baseColor = isWithdraw ? Colors.red[600]! : Colors.green[600]!;
+  Widget _buildHeader(int unreadCount) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            'Saldo',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 27.sp,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.8,
+            ),
+          ),
+        ),
+        Material(
+          color: _surface,
+          borderRadius: BorderRadius.circular(16.r),
+          child: InkWell(
+            onTap: _openNotifications,
+            borderRadius: BorderRadius.circular(16.r),
+            child: Container(
+              width: 48.w,
+              height: 48.w,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16.r),
+                border: Border.all(color: Colors.white.withOpacity(0.07)),
+              ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Icon(
+                    SolarIconsOutline.bell,
+                    color: Colors.white,
+                    size: 23.sp,
+                  ),
+                  if (unreadCount > 0)
+                    Positioned(
+                      top: 5.h,
+                      right: 5.w,
+                      child: Container(
+                        constraints: BoxConstraints(
+                          minWidth: 17.w,
+                          minHeight: 17.w,
+                        ),
+                        padding: EdgeInsets.symmetric(horizontal: 4.w),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFFF4D5E),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: Text(
+                            unreadCount > 99 ? '99+' : '$unreadCount',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 8.sp,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
+  Widget _buildBalanceCard({
+    required double balance,
+    required double totalIncome,
+    required double totalWithdrawal,
+  }) {
     return Container(
-      width: 56.w,
-      height: 56.w,
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(21.w, 20.h, 21.w, 19.h),
       decoration: BoxDecoration(
-        color: baseColor.withOpacity(0.1),
-        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF1B2410),
+            Color(0xFF101510),
+            Color(0xFF101113),
+          ],
+          stops: [0, 0.48, 1],
+        ),
+        borderRadius: BorderRadius.circular(26.r),
+        border: Border.all(color: _accent.withOpacity(0.55), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: _accent.withOpacity(0.11),
+            blurRadius: 26,
+            spreadRadius: 1,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.45),
+            blurRadius: 20,
+            offset: const Offset(0, 12),
+          ),
+        ],
       ),
       child: Stack(
-        alignment: Alignment.center,
         children: [
-          Icon(SolarIconsBold.wallet, color: baseColor, size: 28.sp),
           Positioned(
-            right: 8.w,
-            top: 10.h,
-            child: Container(
-              padding: EdgeInsets.all(2.w),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
+            right: -18.w,
+            top: 40.h,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.075,
+                child: Image.asset(
+                  'assets/images/clipkeo_logo_mark.png',
+                  width: 170.w,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
               ),
-              child: Icon(
-                isWithdraw
-                    ? SolarIconsBold.arrowRightUp
-                    : SolarIconsBold.arrowLeftDown,
-                color: baseColor,
-                size: 14.sp,
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Image.asset(
+                    'assets/images/clipkeo_logo_mark.png',
+                    width: 39.w,
+                    height: 34.h,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => Icon(
+                      Icons.bolt_rounded,
+                      color: _accent,
+                      size: 34.sp,
+                    ),
+                  ),
+                  SizedBox(width: 9.w),
+                  Text(
+                    'Clipkeo',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 21.sp,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.6,
+                    ),
+                  ),
+                ],
               ),
+              SizedBox(height: 19.h),
+              Text(
+                'Saldo Tersedia',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              SizedBox(height: 3.h),
+              Text(
+                _money(balance),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 31.sp,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -1.1,
+                ),
+              ),
+              SizedBox(height: 21.h),
+              Container(
+                height: 1,
+                color: Colors.white.withOpacity(0.14),
+              ),
+              SizedBox(height: 15.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildSummaryValue(
+                      label: 'Total Penghasilan',
+                      value: _money(totalIncome),
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 38.h,
+                    color: Colors.white.withOpacity(0.18),
+                  ),
+                  SizedBox(width: 16.w),
+                  Expanded(
+                    child: _buildSummaryValue(
+                      label: 'Total Penarikan',
+                      value: _money(totalWithdrawal),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 3.h),
+              Text(
+                _displayName.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: _accent.withOpacity(0.82),
+                  fontSize: 9.sp,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.1,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryValue({
+    required String label,
+    required String value,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: Colors.white60,
+            fontSize: 10.sp,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        SizedBox(height: 5.h),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 14.sp,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildWithdrawButton({
+    required double balance,
+    required double minimumWithdrawal,
+  }) {
+    final canWithdraw = balance >= minimumWithdrawal;
+
+    return SizedBox(
+      width: double.infinity,
+      height: 54.h,
+      child: ElevatedButton(
+        onPressed: canWithdraw ? widget.onShowWithdraw : null,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _accent,
+          disabledBackgroundColor: const Color(0xFF292C2E),
+          foregroundColor: Colors.black,
+          disabledForegroundColor: Colors.white38,
+          elevation: canWithdraw ? 8 : 0,
+          shadowColor: _accent.withOpacity(0.28),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(19.r),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(SolarIconsBold.walletMoney, size: 19.sp),
+            SizedBox(width: 9.w),
+            Text(
+              'Tarik Saldo',
+              style: TextStyle(
+                fontSize: 15.sp,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(vertical: 34.h, horizontal: 20.w),
+      decoration: BoxDecoration(
+        color: _surface.withOpacity(0.55),
+        borderRadius: BorderRadius.circular(22.r),
+        border: Border.all(color: Colors.white.withOpacity(0.055)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 76.w,
+            height: 76.w,
+            decoration: BoxDecoration(
+              color: _accent.withOpacity(0.07),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              SolarIconsOutline.wallet,
+              color: _accent.withOpacity(0.8),
+              size: 37.sp,
+            ),
+          ),
+          SizedBox(height: 17.h),
+          Text(
+            'Belum ada riwayat penarikan',
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 13.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          SizedBox(height: 5.h),
+          Text(
+            'Riwayat penarikan akan muncul di sini.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white38,
+              fontSize: 10.sp,
             ),
           ),
         ],
@@ -549,122 +567,111 @@ class _WalletScreenState extends State<WalletScreen> {
     );
   }
 
-  Widget _buildEmptyState() => Center(
-    child: Padding(
-      padding: EdgeInsets.only(top: 40.h),
-      child: const Text(
-        "Belum ada riwayat transaksi.",
-        style: TextStyle(color: Colors.grey),
-      ),
-    ),
-  );
+  Widget _buildWithdrawalItem(Map transaction) {
+    final type = (transaction['type'] ?? '').toString();
+    final status = (transaction['status'] ?? 'pending').toString();
+    final isRefund = type == 'withdrawal_refund';
+    final isFee = type == 'platform_fee';
+    final amount = _asDouble(transaction['amount']);
 
-  void _showWithdrawModal(BuildContext context, num balance) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: const Color(0xFF111111),
-      isScrollControlled: true,
-      transitionAnimationController: AnimationController(
-        vsync: Navigator.of(context),
-        duration: const Duration(milliseconds: 500),
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30.r)),
-      ),
-      builder: (context) {
-        final double bottomPadding = MediaQuery.of(context).viewPadding.bottom;
-        return Padding(
-          padding: EdgeInsets.fromLTRB(24.w, 20.h, 24.w, 40.h + bottomPadding),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FadeInDown(
-                duration: const Duration(milliseconds: 400),
-                child: Container(
-                  width: 40.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[700],
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
-              ),
-              SizedBox(height: 24.h),
-              Container(
-                padding: EdgeInsets.all(15.w),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFC8FF00).withOpacity(0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  SolarIconsBold.cardTransfer,
-                  color: const Color(0xFFC8FF00),
-                  size: 30.sp,
-                ),
-              ),
-              SizedBox(height: 16.h),
-              Text(
-                "Tarik Saldo",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                "Pastikan data rekening Anda sudah benar\nsebelum melanjutkan.",
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey[500], fontSize: 12.sp),
-              ),
-              SizedBox(height: 30.h),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    // 1. Tutup Dialog atau BottomSheet-nya dulu
-                    Navigator.pop(context);
+    final title = isFee
+        ? 'Biaya admin penarikan'
+        : isRefund
+            ? 'Pengembalian dana penarikan'
+            : (transaction['description'] ?? 'Penarikan saldo').toString();
 
-                    // 2. Pindah ke halaman Withdraw via MainScreen (Index 6)
-                    // Pastikan widget ini sudah menerima parameter onShowWithdraw
-                    widget.onShowWithdraw();
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFC8FF00),
-                    foregroundColor: Colors.black,
-                    padding: EdgeInsets.symmetric(vertical: 16.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15.r),
-                    ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    "Lanjut ke Penarikan",
+    final amountColor = isRefund
+        ? const Color(0xFF75D99A)
+        : const Color(0xFFFF7777);
+
+    final statusColor = status == 'success'
+        ? const Color(0xFF75D99A)
+        : status == 'failed'
+            ? const Color(0xFFFF7777)
+            : _accent;
+
+    final statusLabel = status == 'success'
+        ? 'BERHASIL'
+        : status == 'failed'
+            ? 'GAGAL'
+            : 'DIPROSES';
+
+    return FadeInUp(
+      duration: const Duration(milliseconds: 380),
+      child: Container(
+        margin: EdgeInsets.only(bottom: 11.h),
+        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 15.h),
+        decoration: BoxDecoration(
+          color: _surface,
+          borderRadius: BorderRadius.circular(19.r),
+          border: Border.all(color: Colors.white.withOpacity(0.055)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 47.w,
+              height: 47.w,
+              decoration: BoxDecoration(
+                color: amountColor.withOpacity(0.10),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                isRefund
+                    ? SolarIconsOutline.walletCheck
+                    : SolarIconsOutline.walletMoney,
+                color: amountColor,
+                size: 23.sp,
+              ),
+            ),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 11.sp,
                       fontWeight: FontWeight.w800,
-                      fontSize: 14.sp,
                     ),
                   ),
-                ),
+                  SizedBox(height: 5.h),
+                  Text(
+                    _formatDate(transaction['created_at']),
+                    style: TextStyle(
+                      color: Colors.white54,
+                      fontSize: 9.sp,
+                    ),
+                  ),
+                  SizedBox(height: 5.h),
+                  Text(
+                    statusLabel,
+                    style: TextStyle(
+                      color: statusColor,
+                      fontSize: 8.sp,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        );
-      },
+            ),
+            SizedBox(width: 8.w),
+            Text(
+              '${isRefund ? '+' : '-'} ${_money(amount)}',
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                color: isRefund ? const Color(0xFF75D99A) : amountColor,
+                fontSize: 10.sp,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
-}
-
-String _maskAccountNumber(String number) {
-  // 1. Bersihkan input (hapus spasi/strip jika ada) biar aman
-  String cleanNum = number.replaceAll(RegExp(r'[^0-9]'), '');
-
-  // 2. Kalau nomornya kependekan (misal error), tampilkan apa adanya
-  if (cleanNum.length <= 4) return number;
-
-  // 3. Ambil 4 digit terakhir
-  String last4 = cleanNum.substring(cleanNum.length - 4);
-
-  // 4. Gabungkan dengan bintang-bintang estetik
-  return "**** **** $last4";
 }
