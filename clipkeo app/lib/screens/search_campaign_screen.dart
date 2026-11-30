@@ -979,18 +979,13 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
       padding: EdgeInsets.fromLTRB(20.w, 14.h, 18.w, 14.h),
       child: Row(
         children: [
-          Container(
-            width: 34.w,
-            height: 34.w,
-            decoration: BoxDecoration(
-              color: _lime,
-              borderRadius: BorderRadius.circular(10.r),
-            ),
-            child: Icon(
-              Icons.bolt_rounded,
-              color: _background,
-              size: 23.sp,
-            ),
+          Image.asset(
+            'assets/images/clipkeo_logo_mark.webp',
+            width: 42.w,
+            height: 32.h,
+            fit: BoxFit.contain,
+            semanticLabel: 'Logo Clipkeo',
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
           ),
           SizedBox(width: 10.w),
           Expanded(
