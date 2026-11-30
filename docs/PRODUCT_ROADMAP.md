@@ -4,9 +4,10 @@
 >
 > **Tanggal baseline:** 2026-11-27  
 > **Repository:** https://github.com/yods77/Clipkeo  
-> **Branch acuan:** `fix/security-authentication`  
-> **Pembaruan terakhir:** 2026-11-28 — perencanaan integrasi akun media sosial dan validasi submission terhubung; kode fitur belum diimplementasikan  
-> **Baseline kode yang ditinjau:** commit `36d668e84a32b77adaf129e1d4dfa58150d39175`  
+> **Branch acuan untuk pembaruan Android UI/UX:** `feat/android-ui-ux-refresh`  
+> **Branch integrasi backend/security:** `fix/security-authentication`  
+> **Pembaruan terakhir:** 2026-11-30 — logo resmi Clipkeo telah diterapkan pada header Beranda dan Profil; audit tipografi selesai, keputusan font utama masih menunggu persetujuan pemilik  
+> **Baseline kode Android yang ditinjau:** commit `24bf59924538a5d0163ad6a81082fa6eeb42fb6f`  
 > **Penting:** item roadmap adalah rekomendasi/temuan audit, bukan klaim bahwa fitur sudah tersedia atau sudah diuji. Verifikasi ulang kode dan perilaku aktual sebelum implementasi.
 
 ---
@@ -1095,3 +1096,62 @@ The implementation is not considered complete until local analysis/build and dev
   - Platform filtering and budget sorting currently operate on campaign records loaded in the app; confirm the expected behavior with paginated data during testing.
 - **Backend scope:** no Laravel routes, database schema, authentication, FCM, wallet, submission, or reward logic changed for this UI pass.
 - **Status:** implementation committed to the feature branch; Dart formatting, Flutter analysis, debug APK build, and OPPO wireless-ADB verification are still pending. Do not merge to `main` until these checks pass.
+
+
+---
+
+## 25. Brand Identity Android — Official Logo Rollout & Typography Review (2026-11-30)
+
+### Current branch and verified code
+- Android UI/UX branch: `feat/android-ui-ux-refresh`.
+- Latest verified Android code commit at review time: `24bf59924538a5d0163ad6a81082fa6eeb42fb6f`.
+- Backend/security integration target remains `fix/security-authentication`.
+- Do not merge directly to `main`.
+
+### Official Clipkeo logo rollout
+- Official transparent logo mark is stored as `clipkeo app/assets/images/clipkeo_logo_mark.webp`.
+- The asset is covered by the existing Flutter `assets/images/` declaration in `pubspec.yaml`.
+- The logo was applied to Login, Welcome, Wallet, and the animated center Search FAB in commit `71eec168d86547f4f11048affc83036881a1b920`.
+- Placeholder fallback was removed in commit `5b387424ef2ade7c5d800fdfeb10f4af3804c5c4`.
+- Beranda header dummy bolt icon was replaced by the official mark in commit `39222edbb1dbb482554789041326736719ee87e9`.
+- Profil header dummy bolt icon was replaced by the official mark in commit `24bf59924538a5d0163ad6a81082fa6eeb42fb6f`.
+- Owner visually confirmed that the Beranda and Profil logos display successfully.
+- Latest visual changes still require local formatter/analyzer/debug-build and device regression checks; do not mark those checks complete until their outputs are received.
+
+### Typography audit — current implementation
+Source inspection of the feature branch found:
+- `clipkeo app/lib/main.dart` uses `GoogleFonts.poppinsTextTheme(...)` for the application theme.
+- `clipkeo app/pubspec.yaml` includes the `google_fonts` dependency and local Poppins Regular, SemiBold, and Bold assets.
+- `welcome_screen.dart` explicitly uses `GoogleFonts.poppins`.
+- Most recently redesigned screens specify font sizes and weights while inheriting the application text theme for the font family.
+
+Therefore, **Poppins is already the current baseline font**. No font-family change has been made.
+
+### Candidate evaluation
+Evaluate these families using identical interface samples:
+1. **Poppins (current):** geometric, approachable, visually familiar, and already included in the project.
+2. **Plus Jakarta Sans (initial recommendation):** modern and polished while retaining a friendly character suitable for a creator marketplace and wallet experience.
+3. **Inter:** highly neutral and UI-oriented; a strong option for dense labels, transaction details, and numeric information.
+
+Initial recommendation: test Plus Jakarta Sans against the current Poppins and Inter before making a final decision. This is a recommendation, not an approved design decision. Do not change the production theme until the owner selects a font.
+
+### Next design task
+Prepare a side-by-side typography comparison using the same copy and hierarchy:
+- Beranda page title and supporting text.
+- Wallet available balance and Rupiah amount.
+- “Tarik Saldo” primary action.
+- Withdrawal status and transaction date.
+- Profile section headings and supporting labels.
+
+After approval:
+1. Adopt one primary family consistently unless the owner explicitly approves a pairing.
+2. Configure required weights in the global theme and reusable text styles.
+3. Prefer bundled local font assets for predictable offline rendering; do not rely on a first-run network download.
+4. Check numeral clarity, Indonesian text rendering, weight availability, and layout wrapping on the target Android device.
+5. Run formatter, analyzer, debug APK build, and visual regression tests.
+
+### Scope guardrails
+- Typography work is UI-only.
+- Preserve logo placement, animated center navigation, page routing, and current screen behavior.
+- Do not change API, database, authentication, FCM, reward, submission, wallet ledger, withdrawal fee, PIN, idempotency, or refund logic.
+- Keep work on `feat/android-ui-ux-refresh`; do not merge to `main`.
