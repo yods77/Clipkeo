@@ -1064,3 +1064,34 @@ The implementation is not considered complete until local analysis/build and dev
 - Kept the existing five destinations, center search FAB, page indices, tap handlers, balance refresh behavior, and page routing unchanged.
 - **Pending local validation:** formatter, targeted analyzer, debug APK build, and physical-device check. Confirm labels are visible and no red overflow indicators remain.
 - No API, database, authentication, FCM, wallet, withdrawal, submission, or reward logic changed.
+
+
+---
+
+## 24. Android UI/UX Refresh — Marketplace Home + Clipper Profile (2026-11-30)
+
+- **Branch:** `feat/android-ui-ux-refresh`
+- **Design reference mapping:**
+  - Android **Beranda** follows the campaign marketplace pattern from TernakKlip.
+  - Android **Profil** follows the creator-profile information hierarchy from TryBuzzer.
+  - Keep Clipkeo's own dark visual system and neon-lime accent (`#C8FF00`); do not copy competitor branding.
+- **Navigation decision:** keep the existing floating bottom navigation and its current destinations/positions: Beranda, Dompet, center Search FAB, Submissions, Profil. The center Search FAB remains in the middle.
+- **Beranda implementation started:**
+  - `DashboardScreen` now delegates to the shared `SearchCampaignScreen` in home mode.
+  - Uses existing Laravel `GET /campaigns` and `GET /categories` data.
+  - Adds a featured latest-campaign card, dynamic category chips, search field, platform filter sheet, sorting sheet, and grid/list display toggle.
+  - Campaign cards continue to open the existing `JobDetailScreen`.
+  - The regular Search tab remains available as a separate destination.
+- **Profil implementation started:**
+  - `ProfileScreen` now uses a dark creator-profile layout.
+  - Shows identity/avatar, wallet balance, total submissions, reputation points, current level, level progress, saved social usernames, expandable personal information, recent submission activity, masked payout account, and logout.
+  - Reuses existing `GET /user`, `GET /dashboard`, and `GET /my-active-missions` endpoints.
+  - Existing avatar upload, profile edit, social username edit, payout edit, and logout flows are retained.
+- **Data integrity constraints:**
+  - A saved social username is not an OAuth verification. Do not show a verified badge until an actual platform verification integration exists.
+  - Current APIs do not provide follower counts, membership date, cumulative earnings, pending balance, or a complete achievement catalogue; do not fabricate these values.
+  - Categories are rendered from `GET /categories`; do not hardcode GMV/UGC until those categories exist in backend data.
+  - The hero card currently highlights the newest campaign returned by the API; there is no dedicated featured-campaign flag yet.
+  - Platform filtering and budget sorting currently operate on campaign records loaded in the app; confirm the expected behavior with paginated data during testing.
+- **Backend scope:** no Laravel routes, database schema, authentication, FCM, wallet, submission, or reward logic changed for this UI pass.
+- **Status:** implementation committed to the feature branch; Dart formatting, Flutter analysis, debug APK build, and OPPO wireless-ADB verification are still pending. Do not merge to `main` until these checks pass.
