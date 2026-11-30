@@ -1278,3 +1278,53 @@ Ambil prinsip UX dan pola alur; jangan menyalin aset atau identitas visual kompe
 - [ ] Design direction dan design system disetujui.
 - [ ] Implementasi UI dimulai.
 - [ ] Regression tests dan perangkat Android.
+
+
+---
+
+## 25. Handoff — Campaign Marketplace UI v1 Approved (2026-11-30)
+
+### Keputusan yang sudah disepakati
+- Benchmark: gabungan TryBuzzer + TernakKlip.
+- Brand: dark charcoal/black + lime #C8FF00.
+- Layout campaign: satu hero “Campaign Terbaru” lalu grid dua kolom.
+- Visual: dark premium + sedikit glass.
+- CTA kartu: “Lihat Detail”; “Ambil Misi” tetap pada JobDetailScreen.
+- Bottom navigation: floating pill.
+- Android app hanya untuk Clipper; admin/publisher tetap website.
+
+### Dokumen spesifikasi
+Baca **docs/CAMPAIGN_MARKETPLACE_UI_SPEC.md** sebelum implementasi. Dokumen tersebut adalah acuan untuk token visual, komposisi halaman, reward summary, API contract, navigasi, states, acceptance criteria dan urutan coding.
+
+### Source code yang sudah diperiksa
+Branch acuan: fix/security-authentication.
+- Flutter: clipkeo app/lib/screens/search_campaign_screen.dart
+- Flutter detail: clipkeo app/lib/screens/job_detail_screen.dart
+- Flutter navigation: clipkeo app/lib/screens/main_screen.dart
+- Flutter background wrapper: clipkeo app/lib/widgets/app_background_scaffold.dart
+- Laravel API: clipkeo web/app/Http/Controllers/Api/BountyController.php
+- Laravel routes: clipkeo web/routes/api.php
+- Laravel model: clipkeo web/app/Models/Bounty.php
+- Flutter dependencies: clipkeo app/pubspec.yaml
+
+### Hal-hal teknis wajib dijaga
+1. Bounty.reward_amount adalah total maksimum budget campaign, bukan reward per video.
+2. CPM summary memakai rate_per_view dan min_views.
+3. Performance-tiered summary memakai rules.tiers (target_views, reward); jika data tidak valid, arahkan pengguna melihat skema reward di detail, jangan menebak.
+4. remaining_budget adalah budget yang masih tersedia; tampilkan sebagai budget tersisa. Progress hanya jika total budget valid dan > 0.
+5. API index memfilter active, orderBy created_at desc, paginate 10, dan response memuat data + meta. Gunakan first record sebagai “Campaign Terbaru”, bukan label Featured/Editor's Pick karena field is_featured tidak ditemukan.
+6. API search yang diperiksa hanya memfilter title/description. Placeholder harus “Cari campaign...” sampai dukungan brand search benar-benar ada.
+7. GET /api/campaigns dideklarasikan lebih dari sekali di routes/api.php. Verifikasi route aktif dan response sebelum implementasi; jangan ubah backend dalam pekerjaan visual tanpa persetujuan.
+8. Pertahankan dynamic category endpoint, detail navigation, image URL fix, dan tombol Ambil Misi di halaman detail.
+9. Bottom navigation perlu mempertahankan destination/index: Beranda 0, Dompet 1, Campaign 2, Submissions 3, Profil 4. Jangan masukkan menu Admin/Publisher.
+10. Jangan mengubah reward/business logic, submission, wallet, withdrawal, authentication, FCM, schema, atau OAuth dalam pekerjaan UI ini.
+
+### Langkah berikutnya untuk developer
+1. Periksa git status dan branch lokal; jangan menimpa perubahan lokal.
+2. Jalankan php artisan route:list --path=campaigns dan inspect response JSON.
+3. Implementasikan Campaign page dan floating nav sesuai spec.
+4. Pastikan hero/grid responsive, image placeholders, loading/empty/error/refresh states, dan search/category filters.
+5. Format, flutter analyze, unit/widget tests, build debug APK, install via wireless ADB, lalu periksa screenshot.
+6. Tampilkan hasil ke pemilik untuk review; jangan commit sebelum tampilan diperiksa/disetujui.
+
+**Status handoff:** desain v1 disetujui; specification file committed; belum ada perubahan Flutter source code atau API. TikTok onboarding tetap paused.
