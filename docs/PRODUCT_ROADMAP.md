@@ -7,7 +7,7 @@
 > **Branch acuan untuk pembaruan Android UI/UX:** `feat/android-ui-ux-refresh`  
 > **Branch integrasi backend/security:** `fix/security-authentication`  
 > **Pembaruan terakhir:** 2026-11-30 — logo resmi Clipkeo telah diterapkan pada header Beranda dan Profil; audit tipografi selesai, keputusan font utama masih menunggu persetujuan pemilik  
-> **Baseline kode Android yang ditinjau:** commit `89e25574fddb8595e97672940892d0dfa955fc5b` — temporary typography preview tersedia, font utama belum diubah  
+> **Baseline kode Android yang ditinjau:** commit `cbcbbfa72e33b48fd9098857e42750658d33b802` — typography preview tersedia, font utama belum diubah  
 > **Penting:** item roadmap adalah rekomendasi/temuan audit, bukan klaim bahwa fitur sudah tersedia atau sudah diuji. Verifikasi ulang kode dan perilaku aktual sebelum implementasi.
 
 ---
@@ -1173,6 +1173,7 @@ Let the owner compare three font families on the actual Android device before ch
   - Inter (candidate).
 - Shared sample content: creator greeting, campaign supporting copy, available balance, Tarik Saldo CTA, withdrawal history title, date, status, and transaction amount.
 - Cards can be tapped to highlight the font currently under consideration.
+- The withdrawal CTA is rendered as a non-interactive visual sample, not an active transaction action.
 - Selection is only a visual marker on the preview screen. It does not update `ThemeData`, `main.dart`, or any other screen.
 - Design follows Clipkeo's charcoal/black and neon-lime identity.
 
