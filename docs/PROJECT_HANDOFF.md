@@ -6,7 +6,7 @@
 > **Repository:** https://github.com/yods77/Clipkeo  
 > **Branch kerja Android UI/UX:** `feat/android-ui-ux-refresh`  
 > **Branch integrasi backend/security:** `fix/security-authentication`  
-> **Commit kode Android terakhir yang terverifikasi:** `24bf59924538a5d0163ad6a81082fa6eeb42fb6f` — `fix(android): use official Clipkeo logo on profile header`  
+> **Commit kode Android terakhir:** `89e25574fddb8595e97672940892d0dfa955fc5b` — `feat(android): expose temporary typography preview from profile`  
 > **Aturan penting:** kerjakan refresh Android di branch UI/UX; jangan merge ke `main` tanpa instruksi eksplisit dari pemilik proyek.
 
 ---
@@ -1569,3 +1569,51 @@ Rekomendasi awal: evaluasi **Plus Jakarta Sans** sebagai calon font utama, tetap
 - Jangan mengubah API, database, autentikasi, FCM, reward, submission, saldo, biaya admin, PIN, withdrawal, idempotency, atau refund.
 - Pertahankan logo resmi dan navigasi tengah yang sudah ada.
 - Jangan merge ke `main`.
+
+
+---
+
+## 30. Typography Preview — Three Font Comparison Screen (2026-11-30)
+
+### Branch and commits
+- Branch: `feat/android-ui-ux-refresh`.
+- Preview screen commit: `788a011733e860936d3c4f11c2b63eff43b0a55b`.
+- Profile entry-point commit: `89e25574fddb8595e97672940892d0dfa955fc5b`.
+- No changes were made to the global app theme or existing font selection.
+
+### Implemented
+- New screen: `clipkeo app/lib/screens/typography_preview_screen.dart`.
+- Temporary entry point added to the bottom of the Profile page, above the Logout button: **Preview Tipografi (Sementara)**.
+- Three samples use the same Indonesian UI copy, same content hierarchy, and same sample balance/transaction:
+  1. Poppins — current app font; uses the existing locally bundled Poppins family.
+  2. Plus Jakarta Sans — Google Fonts runtime family.
+  3. Inter — Google Fonts runtime family.
+- Each sample includes a creator greeting, supporting text, available wallet balance, primary withdrawal button, transaction title/date/status, and amount.
+- Tapping a card only highlights it as the user's temporary comparison choice. It does not change `ThemeData` or apply the font to any other screen.
+- The preview uses the existing dark charcoal and neon-lime Clipkeo visual identity.
+- The preview is temporary and should be removed or relocated after the final font decision.
+
+### Network and font loading note
+- Poppins is available from the existing local font asset declaration.
+- Plus Jakarta Sans and Inter are requested through the existing `google_fonts` package and may require an internet connection on first load if their font files are not cached.
+- Do not treat the candidate font previews as offline-validated or bundled production fonts yet.
+
+### Validation status
+- Source files and GitHub commits have been created.
+- Flutter formatter, analyzer, debug APK build, and OPPO CPH2481 device rendering have **not yet been run/confirmed** in the user's Windows environment.
+- Specifically verify Google Fonts runtime loading, no overflow on the phone, consistent number rendering, card scrolling, and Profile navigation back behavior.
+- After local pull, run:
+  ```powershell
+  cd "E:\\Clipkeo\\clipkeo app"
+  dart format lib/screens/typography_preview_screen.dart lib/screens/profile_screen.dart
+  flutter analyze lib/screens/typography_preview_screen.dart lib/screens/profile_screen.dart
+  flutter build apk --debug
+  ```
+- Install the debug APK and open **Profil → Preview Tipografi (Sementara)**.
+
+### Next decision
+Ask the owner to compare the three samples on the physical device and select Poppins, Plus Jakarta Sans, or Inter. Until the owner explicitly approves a final family, keep the global theme unchanged and keep Poppins as the app baseline.
+
+### Guardrails
+- Preview-only UI change; no API, database, wallet, submission, reward, authentication, FCM, or withdrawal behavior was changed.
+- Do not merge to `main`.
