@@ -979,3 +979,38 @@ Audit ini adalah pembacaan source, belum pengujian visual seluruh layar pada per
 - Jangan mengubah backend/business logic kecuali ditemukan bug yang harus dipisahkan dan disetujui.
 - Jangan menyalin logo, warna, aset, atau layar kompetitor secara persis.
 - Belum ada perubahan kode UI yang dilakukan pada audit awal ini; implementasi dimulai setelah design direction disepakati dan screenshot/current device review dilakukan.
+
+
+---
+
+## 20. Approved Campaign Marketplace UI Specification v1 — 2026-11-30
+
+Pemilik proyek menyetujui arah desain halaman Campaign Android:
+- Benchmark gabungan TryBuzzer (hierarki informasi dan alur yang jelas) + TernakKlip (visual modern/premium).
+- Identitas Clipkeo tetap charcoal/black dengan lime #C8FF00.
+- Layout hybrid: satu hero “Campaign Terbaru” + grid dua kolom.
+- Visual dark premium dengan glass effect secukupnya.
+- CTA kartu “Lihat Detail”; aksi “Ambil Misi” tetap berada di halaman detail.
+- Navigasi bawah floating pill.
+- Aplikasi Android tetap khusus Clipper; Admin/Publisher hanya website.
+
+Spesifikasi implementasi lengkap berada di **docs/CAMPAIGN_MARKETPLACE_UI_SPEC.md**.
+
+### Temuan source/data penting sebelum coding
+- SearchCampaignScreen saat ini memakai AppBackgroundScaffold abu/silver, search bar putih, category chips, dan list satu kolom.
+- MainScreen saat ini memakai BottomAppBar hitam dan FAB pencarian di tengah; belum berupa floating pill.
+- API BountyController index mengurutkan campaign aktif terbaru lebih dulu dan paginate 10; record memiliki title, category, image_url, reward_amount, remaining_budget, platform, distribution_strategy, min_views, company_name, deadline_at, rules, dan rate_per_view.
+- **reward_amount adalah total maksimum budget campaign, bukan reward per video.** CPM memakai rate_per_view; performance_tiered memakai rules.tiers dengan target_views dan reward. UI tidak boleh menyamakan total budget dengan payout per video.
+- API index mendukung pencarian judul/deskripsi; jangan menjanjikan pencarian brand sebelum backend diperluas.
+- routes/api.php memiliki lebih dari satu deklarasi GET /campaigns. Verifikasi route aktif dengan php artisan route:list --path=campaigns dan response JSON sebelum implementasi.
+- Dependencies CachedNetworkImage, shimmer, glassmorphism, ScreenUtil dan Poppins sudah ada di pubspec.yaml.
+
+### Urutan implementasi
+1. Verifikasi branch/working tree lokal, route aktif, dan response JSON.
+2. Implementasikan design tokens, SearchCampaignScreen, hero terbaru, grid dua kolom, dan reward summary akurat.
+3. Implementasikan floating navigation di MainScreen dengan mempertahankan index/destination.
+4. Lengkapi loading, empty, error, refresh, image fallback, dan pagination dari meta jika diaktifkan.
+5. Jalankan dart format, flutter analyze, test, build APK, dan smoke test perangkat Android melalui wireless ADB.
+6. Review screenshot dengan pemilik sebelum commit.
+
+**Status:** keputusan dan spesifikasi disetujui; dokumen spec telah dibuat. Implementasi Flutter belum dimulai. Tidak ada perubahan API, database, atau business logic. Lihat docs/CAMPAIGN_MARKETPLACE_UI_SPEC.md untuk acceptance criteria dan guardrails.
