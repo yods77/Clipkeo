@@ -210,10 +210,7 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     final List<Widget> _pages = [
       DashboardScreen(
-        onShowLeaderboard: () => _onItemTapped(5),
-        onShowWithdraw: () => _onItemTapped(6),
         onShowSearch: () => _onItemTapped(2),
-        onShowMission: () => _onItemTapped(3),
         onShowNotification: () => _onItemTapped(7),
       ), // Index 0
       WalletScreen(onShowWithdraw: () => _onItemTapped(6)),
