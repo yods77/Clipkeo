@@ -197,4 +197,4 @@ Out of scope:
 8. Install via wireless ADB and inspect screenshots on the physical Android device.
 9. Fix visual issues; only then prepare a commit for owner review.
 
-**Implementation status:** initial Flutter Campaign screen implementation is committed on feat/android-ui-ux-refresh (commit be874bcf620e314f46f63f29fa3f0d51cab3e14b). Local formatter/analyzer, APK build, and wireless-device validation remain pending. MainScreen floating navigation has not yet been redesigned. No API, database, or business logic was changed.
+**Implementation status:** Campaign screen initial implementation and the floating bottom navigation overflow fix are committed on `feat/android-ui-ux-refresh` (latest code commit `fad5e0dc2fa7f09e655b173d34e9033beade8423`). The bottom navigation height and item layout were adjusted to address the 7-pixel overflow reported on the OPPO screenshot. Local formatter/analyzer, APK build, and wireless-device validation for this navigation fix remain pending. No API, database, or business logic was changed.
