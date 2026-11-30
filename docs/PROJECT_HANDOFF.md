@@ -1405,3 +1405,30 @@ Branch acuan: fix/security-authentication.
 - Pull Request to `fix/security-authentication`.
 
 **Guardrail:** Do not refactor backend or alter reward/submission/business rules as part of this UI-only branch.
+
+
+---
+
+## 28. Handoff — Floating Bottom Navigation Overflow Fix (2026-11-30)
+
+### Current branch and code commit
+- Branch: `feat/android-ui-ux-refresh`
+- Commit: `fad5e0dc2fa7f09e655b173d34e9033beade8423`
+- File changed: `clipkeo app/lib/screens/main_screen.dart`
+
+### Fix applied
+- Bottom navigation container height: `75.h` → `84.h`.
+- Navigation item columns use `MainAxisSize.min`.
+- Icons reduced from `26.sp` to `24.sp`; gap from `4.h` to `2.h`.
+- Labels use `9.sp`, explicit `height: 1`, single-line ellipsis and no soft wrapping.
+- Preserved page indices 0, 1, 2 (center search FAB), 3 and 4, all existing handlers, and the other page destinations (5–7).
+
+### Local verification required
+1. From repository root: `git pull --ff-only origin feat/android-ui-ux-refresh`.
+2. From `E:\\Clipkeo\\clipkeo app`: `dart format lib/screens/main_screen.dart`.
+3. Run `flutter analyze lib/screens/main_screen.dart`.
+4. Run `flutter build apk --debug`.
+5. Install via the selected wireless ADB serial and inspect the bottom bar on the OPPO CPH2481.
+6. Confirm there is no `BOTTOM OVERFLOWED` message, labels are readable, the center search button remains centered, and all five destinations still navigate correctly.
+
+**Do not commit local changes or merge this branch until the device screenshot and test results have been reviewed.** No backend or business logic was changed.
