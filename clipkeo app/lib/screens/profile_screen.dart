@@ -10,6 +10,7 @@ import 'package:solar_icons/solar_icons.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:intl/intl.dart';
 import 'login_screen.dart';
+import 'typography_preview_screen.dart';
 import '../config.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -415,6 +416,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _buildRecentActivitiesCard(),
                       SizedBox(height: 14.h),
                       _buildPaymentMethodCard(),
+                      SizedBox(height: 14.h),
+                      _buildTypographyPreviewEntry(),
                       SizedBox(height: 22.h),
                       _buildLogoutButton(),
                       SizedBox(height: 20.h),
@@ -1334,6 +1337,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
       icon: SolarIconsOutline.card,
       color: neonGreen,
       onTap: () => _showEditBank(context),
+    );
+  }
+
+  Widget _buildTypographyPreviewEntry() {
+    return OutlinedButton.icon(
+      onPressed: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => const TypographyPreviewScreen(),
+          ),
+        );
+      },
+      icon: Icon(Icons.text_fields_rounded, size: 18.sp),
+      label: const Text('Preview Tipografi (Sementara)'),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: neonGreen,
+        side: BorderSide(color: neonGreen.withValues(alpha: 0.35)),
+        minimumSize: Size(double.infinity, 48.h),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14.r),
+        ),
+      ),
     );
   }
 
