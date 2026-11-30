@@ -293,7 +293,7 @@ class _MissionScreenState extends State<MissionScreen>
     );
     final verificationCode = _asText(
       item['verification_code'],
-      fallback: '#\${item['id'] ?? '-'}',
+      fallback: '#${item['id'] ?? '-'}',
     );
 
     final approvedAt = item['approved_at'];
@@ -325,7 +325,7 @@ class _MissionScreenState extends State<MissionScreen>
     };
 
     return FadeInUp(
-      key: ValueKey('submission_\${item['id'] ?? index}'),
+      key: ValueKey('submission_${item['id'] ?? index}'),
       duration: const Duration(milliseconds: 420),
       delay: Duration(milliseconds: 55 * index.clamp(0, 5).toInt()),
       child: Container(
