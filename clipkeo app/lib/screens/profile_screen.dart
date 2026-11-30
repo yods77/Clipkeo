@@ -552,18 +552,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final unreadCount = _asInt(_creatorStats['unread_notifications_count']);
     return Row(
       children: [
-        Container(
-          width: 36.w,
-          height: 36.w,
-          decoration: BoxDecoration(
-            color: neonGreen,
-            borderRadius: BorderRadius.circular(10.r),
-          ),
-          child: Icon(
-            Icons.bolt_rounded,
-            color: const Color(0xFF101010),
-            size: 24.sp,
-          ),
+        Image.asset(
+          'assets/images/clipkeo_logo_mark.webp',
+          width: 42.w,
+          height: 32.h,
+          fit: BoxFit.contain,
+          semanticLabel: 'Logo Clipkeo',
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
         ),
         SizedBox(width: 10.w),
         Text(
