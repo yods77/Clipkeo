@@ -42,12 +42,11 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  # Perbaikan 1: Di sini CUMA deklarasi versi plugin saja
   flutter_launcher_icons: ^0.13.1
+  image: ^4.7.2
   rename: ^3.0.0
   flutter_lints: ^6.0.0
 
-# Bagian ini konfigurasi Flutter (Aset & Font)
 flutter:
   uses-material-design: true
   assets:
@@ -60,13 +59,12 @@ flutter:
     - assets/videos/splash_video.mp4
     - assets/banks/
 
-
-# Perbaikan 3: Settingan Icon dipindah ke PALING BAWAH (Sejajar tembok kiri)
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/icon/logo_app.png"
+  image_path: "assets/icon/clipkeo_launcher.png"
   min_sdk_android: 21
-  # Tambahan: Warna Background biar HP baru gak item doang
-  adaptive_icon_background: "#ffffff" 
-  adaptive_icon_foreground: "assets/icon/logo_app.png"
+  adaptive_icon_background: "#000000"
+  adaptive_icon_foreground: "assets/icon/clipkeo_launcher_foreground.png"
+  remove_alpha_ios: true
+  background_color_ios: "#000000"
