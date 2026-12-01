@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -6,14 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../widgets/clipkeo_logo.dart';
 import 'login_screen.dart';
 import 'main_screen.dart';
 
-/// Animated Clipkeo splash screen.
-///
-/// The legacy class name is intentionally retained so main.dart and the
-/// existing app entry point do not need to change.
+/// Splash screen Clipkeo dengan animasi satu logo berputar dan membesar,
+/// kemudian berhenti dan kembali ke ukuran normal.
 class VideoSplashScreen extends StatefulWidget {
   const VideoSplashScreen({super.key});
 
@@ -23,16 +21,15 @@ class VideoSplashScreen extends StatefulWidget {
 
 class _VideoSplashScreenState extends State<VideoSplashScreen>
     with TickerProviderStateMixin {
-  static const Color _background = Color(0xFF08090B);
+  static const Color _background = Color(0xFF000000);
   static const Color _neonGreen = Color(0xFFC8FF00);
 
-  late final AnimationController _introController;
-  late final AnimationController _pulseController;
+  late final AnimationController _logoController;
+  late final AnimationController _glowController;
 
-  late final Animation<double> _logoOpacity;
+  late final Animation<double> _rotation;
   late final Animation<double> _logoScale;
-  late final Animation<double> _taglineOpacity;
-  late final Animation<Offset> _taglineSlide;
+  late final Animation<double> _logoOpacity;
 
   StreamSubscription<RemoteMessage>? _splashSubscription;
   Timer? _navigationTimer;
@@ -44,10 +41,10 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
     _initializeAnimations();
     _listenForForegroundMessages();
 
-    _introController.forward();
-    _pulseController.repeat(reverse: true);
+    _logoController.forward();
+    _glowController.repeat(reverse: true);
 
-    // Give the complete logo animation time to play before routing the user.
+    // Beri waktu agar animasi selesai dan logo sempat diam sebelum navigasi.
     _navigationTimer = Timer(
       const Duration(milliseconds: 3200),
       _navigateToNext,
@@ -55,43 +52,57 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
   }
 
   void _initializeAnimations() {
-    _introController = AnimationController(
+    _logoController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1800),
     );
 
-    _pulseController = AnimationController(
+    _glowController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1700),
+      duration: const Duration(milliseconds: 1600),
     );
 
-    _logoOpacity = CurvedAnimation(
-      parent: _introController,
-      curve: const Interval(0.0, 0.58, curve: Curves.easeOut),
-    );
-
-    _logoScale = Tween<double>(
-      begin: 0.76,
-      end: 1.0,
+    // Logo berputar satu putaran penuh pada 72% awal animasi,
+    // lalu berhenti pada posisi tegak.
+    _rotation = Tween<double>(
+      begin: 0,
+      end: math.pi * 2,
     ).animate(
       CurvedAnimation(
-        parent: _introController,
-        curve: const Interval(0.0, 0.72, curve: Curves.easeOutBack),
+        parent: _logoController,
+        curve: const Interval(
+          0.0,
+          0.72,
+          curve: Curves.easeInOutCubic,
+        ),
       ),
     );
 
-    _taglineOpacity = CurvedAnimation(
-      parent: _introController,
-      curve: const Interval(0.48, 0.92, curve: Curves.easeOut),
-    );
+    // Saat berputar logo membesar, setelah putaran selesai logo
+    // mengecil kembali ke ukuran normal.
+    _logoScale = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween<double>(
+          begin: 1.0,
+          end: 1.28,
+        ).chain(CurveTween(curve: Curves.easeOutCubic)),
+        weight: 72,
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(
+          begin: 1.28,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeOutCubic)),
+        weight: 28,
+      ),
+    ]).animate(_logoController);
 
-    _taglineSlide = Tween<Offset>(
-      begin: const Offset(0, 0.22),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _introController,
-        curve: const Interval(0.42, 0.95, curve: Curves.easeOutCubic),
+    _logoOpacity = CurvedAnimation(
+      parent: _logoController,
+      curve: const Interval(
+        0.0,
+        0.22,
+        curve: Curves.easeOut,
       ),
     );
   }
@@ -99,10 +110,6 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
   void _listenForForegroundMessages() {
     _splashSubscription = FirebaseMessaging.onMessage.listen((message) {
       if (!mounted || _isNavigating || message.notification == null) return;
-
-      debugPrint(
-        'Pesan Masuk di Splash: ${message.notification?.title}',
-      );
 
       showDialog<void>(
         context: context,
@@ -168,8 +175,8 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
   void dispose() {
     _navigationTimer?.cancel();
     _splashSubscription?.cancel();
-    _introController.dispose();
-    _pulseController.dispose();
+    _logoController.dispose();
+    _glowController.dispose();
     super.dispose();
   }
 
@@ -177,7 +184,7 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
+        statusBarColor: _background,
         statusBarIconBrightness: Brightness.light,
         systemNavigationBarColor: _background,
         systemNavigationBarIconBrightness: Brightness.light,
@@ -185,173 +192,65 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
       child: Scaffold(
         backgroundColor: _background,
         body: SafeArea(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment(0, -0.12),
-                    radius: 1.15,
-                    colors: [
-                      Color(0xFF151C08),
-                      _background,
-                    ],
-                    stops: [0.0, 1.0],
-                  ),
-                ),
-              ),
+          child: Center(
+            child: AnimatedBuilder(
+              animation: Listenable.merge([
+                _logoController,
+                _glowController,
+              ]),
+              builder: (context, _) {
+                final pulse = _glowController.value;
+                final glowSize = 126.w + (pulse * 12.w);
+                final glowOpacity = 0.14 + (pulse * 0.07);
 
-              // Soft ambient light in the background.
-              Positioned(
-                top: -100.h,
-                right: -105.w,
-                child: _buildAmbientGlow(230.w),
-              ),
-              Positioned(
-                bottom: -130.h,
-                left: -115.w,
-                child: _buildAmbientGlow(250.w),
-              ),
-
-              Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.w),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                return SizedBox(
+                  width: 220.w,
+                  height: 220.w,
+                  child: Stack(
+                    alignment: Alignment.center,
                     children: [
+                      // Satu lingkaran glow hijau lembut di belakang logo.
+                      Container(
+                        width: glowSize,
+                        height: glowSize,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              _neonGreen.withOpacity(glowOpacity),
+                              _neonGreen.withOpacity(glowOpacity * 0.42),
+                              _neonGreen.withOpacity(0),
+                            ],
+                            stops: const [0.0, 0.46, 1.0],
+                          ),
+                        ),
+                      ),
+
+                      // Satu file logo utuh: tidak dipotong dan tidak digandakan.
                       FadeTransition(
                         opacity: _logoOpacity,
-                        child: ScaleTransition(
-                          scale: _logoScale,
-                          child: AnimatedBuilder(
-                            animation: _pulseController,
-                            builder: (context, child) {
-                              final pulse = _pulseController.value;
-                              final glowOpacity = 0.10 + (pulse * 0.10);
-
-                              return Container(
-                                width: 310.w,
-                                height: 132.h,
-                                decoration: BoxDecoration(
-                                  gradient: RadialGradient(
-                                    colors: [
-                                      _neonGreen.withOpacity(glowOpacity),
-                                      _neonGreen.withOpacity(0),
-                                    ],
-                                  ),
-                                ),
-                                alignment: Alignment.center,
-                                child: child,
-                              );
-                            },
-                            child: ClipkeoLogo(
-                              markWidth: 76.w,
-                              markHeight: 70.w,
-                              fontSize: 39.sp,
-                              spacing: 11.w,
-                              textColor: Colors.white,
-                              fontWeight: FontWeight.w800,
+                        child: Transform.rotate(
+                          angle: _rotation.value,
+                          child: Transform.scale(
+                            scale: _logoScale.value,
+                            child: Image.asset(
+                              'assets/images/clipkeo_logo_mark.webp',
+                              width: 112.w,
+                              height: 112.w,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) =>
+                                  const SizedBox.shrink(),
                             ),
                           ),
                         ),
                       ),
-
-                      SizedBox(height: 12.h),
-
-                      SlideTransition(
-                        position: _taglineSlide,
-                        child: FadeTransition(
-                          opacity: _taglineOpacity,
-                          child: Column(
-                            children: [
-                              Text(
-                                'MONETIZE YOUR CREATIVITY',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Colors.white.withOpacity(0.68),
-                                  fontSize: 10.sp,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 2.1,
-                                ),
-                              ),
-                              SizedBox(height: 17.h),
-                              Container(
-                                width: 34.w,
-                                height: 3.h,
-                                decoration: BoxDecoration(
-                                  color: _neonGreen,
-                                  borderRadius: BorderRadius.circular(10.r),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: _neonGreen.withOpacity(0.45),
-                                      blurRadius: 12,
-                                      spreadRadius: 1,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
                     ],
                   ),
-                ),
-              ),
-
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 38.h,
-                child: FadeTransition(
-                  opacity: _taglineOpacity,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        width: 23.w,
-                        height: 23.w,
-                        child: const CircularProgressIndicator(
-                          color: _neonGreen,
-                          backgroundColor: Color(0xFF252A22),
-                          strokeWidth: 2.2,
-                        ),
-                      ),
-                      SizedBox(height: 13.h),
-                      Text(
-                        'MENYIAPKAN APLIKASI',
-                        style: TextStyle(
-                          color: Colors.white.withOpacity(0.34),
-                          fontSize: 9.sp,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 1.8,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+                );
+              },
+            ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildAmbientGlow(double size) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: _neonGreen.withOpacity(0.075),
-            blurRadius: size * 0.48,
-            spreadRadius: size * 0.10,
-          ),
-        ],
       ),
     );
   }
