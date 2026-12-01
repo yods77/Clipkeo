@@ -28,7 +28,7 @@ Future<void> main() async {
 
   await Directory(outputDirectory).create(recursive: true);
 
-  // Icon biasa: logo memakai sekitar 61% lebar kanvas agar tidak memenuhi tile.
+  // Icon standar: logo memakai sekitar 45% lebar kanvas agar punya margin.
   final legacyCanvas = img.Image(
     width: canvasSize,
     height: canvasSize,
@@ -41,7 +41,7 @@ Future<void> main() async {
 
   final legacyLogo = img.copyResize(
     decodedLogo,
-    width: 620,
+    width: 460,
     interpolation: img.Interpolation.cubic,
   );
   img.compositeImage(
@@ -66,7 +66,7 @@ Future<void> main() async {
 
   final adaptiveLogo = img.copyResize(
     decodedLogo,
-    width: 620,
+    width: 460,
     interpolation: img.Interpolation.cubic,
   );
   img.compositeImage(
