@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -9,44 +11,57 @@ import 'package:provider/provider.dart'; // 🔥 Import Provider
 import 'providers/user_provider.dart'; // 🔥 Import UserProvider yang kita buat tadi
 
 void main() async {
-  // 1. Pastikan engine Flutter siap
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Firebase Core disiapkan sebelum Flutter UI karena splash screen
+  // sudah memasang listener Firebase Messaging.
   await Firebase.initializeApp();
 
-  // --- TAMBAHAN BARU (Minta Izin) ---
-  FirebaseMessaging messaging = FirebaseMessaging.instance;
-
-  // 1. Minta izin notifikasi (Wajib buat Android 13+)
-  await messaging.requestPermission(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
-
-  // 2. Tampilkan notifikasi saat aplikasi dibuka (Foreground)
-  await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
-
-  await FirebaseMessaging.instance.getToken();
-
-  // 2. 🔥 WAJIB: Kunci Orientasi Layar ke Portrait (Berdiri)
-  // Supaya desain tidak hancur saat HP dimiringkan
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
+
+  // Jalankan Flutter secepat mungkin agar VideoSplashScreen langsung tampil.
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => UserProvider()),
-        // Jika nanti ada provider lain (misal BountyProvider), tinggal tambah di sini
       ],
       child: const MyApp(),
     ),
   );
+
+  // Jangan menahan tampilan splash untuk dialog izin atau permintaan token FCM.
+  // Jalankan setelah animasi splash mulai selesai.
+  unawaited(
+    Future<void>.delayed(
+      const Duration(seconds: 4),
+      _configureFirebaseMessaging,
+    ),
+  );
+}
+
+Future<void> _configureFirebaseMessaging() async {
+  try {
+    final messaging = FirebaseMessaging.instance;
+
+    await messaging.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+
+    await messaging.setForegroundNotificationPresentationOptions(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+
+    await messaging.getToken();
+  } catch (error) {
+    debugPrint('Gagal menyiapkan notifikasi Firebase: $error');
+  }
 }
 
 class MyApp extends StatelessWidget {
