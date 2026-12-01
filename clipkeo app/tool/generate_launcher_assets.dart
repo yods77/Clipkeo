@@ -2,13 +2,10 @@ import 'dart:io';
 
 import 'package:image/image.dart' as img;
 
-/// Generate square launcher images from the exact Clipkeo logo mark.
+/// Generate launcher images from the original Clipkeo logo mark.
 ///
 /// Run from the Flutter project directory:
 ///   dart run tool/generate_launcher_assets.dart
-///
-/// The adaptive foreground is intentionally almost full-width here because
-/// flutter_launcher_icons 0.13.1 applies its standard adaptive-icon inset.
 Future<void> main() async {
   const sourcePath = 'assets/images/clipkeo_logo_mark.webp';
   const outputDirectory = 'assets/icon';
@@ -31,7 +28,7 @@ Future<void> main() async {
 
   await Directory(outputDirectory).create(recursive: true);
 
-  // Icon standar: latar hitam, logo hijau di tengah dengan ruang yang cukup.
+  // Icon biasa: logo memakai sekitar 61% lebar kanvas agar tidak memenuhi tile.
   final legacyCanvas = img.Image(
     width: canvasSize,
     height: canvasSize,
@@ -44,7 +41,7 @@ Future<void> main() async {
 
   final legacyLogo = img.copyResize(
     decodedLogo,
-    width: 760,
+    width: 620,
     interpolation: img.Interpolation.cubic,
   );
   img.compositeImage(
@@ -56,8 +53,7 @@ Future<void> main() async {
 
   await File(legacyOutputPath).writeAsBytes(img.encodePng(legacyCanvas));
 
-  // Adaptive foreground: transparan. Android akan memasangkan layer ini
-  // dengan background hitam dari konfigurasi flutter_launcher_icons.
+  // Adaptive foreground transparan dengan margin aman untuk masking Android.
   final foregroundCanvas = img.Image(
     width: canvasSize,
     height: canvasSize,
@@ -70,7 +66,7 @@ Future<void> main() async {
 
   final adaptiveLogo = img.copyResize(
     decodedLogo,
-    width: 980,
+    width: 620,
     interpolation: img.Interpolation.cubic,
   );
   img.compositeImage(
@@ -88,6 +84,7 @@ Future<void> main() async {
   stdout.writeln('- $legacyOutputPath');
   stdout.writeln('- $foregroundOutputPath');
   stdout.writeln(
+    'Logo dibuat lebih kecil dengan margin lebih luas. '
     'Sumber: $sourcePath (${decodedLogo.width}x${decodedLogo.height})',
   );
 }
