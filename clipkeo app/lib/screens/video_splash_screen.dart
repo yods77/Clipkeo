@@ -200,7 +200,7 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
               ]),
               builder: (context, _) {
                 final pulse = _glowController.value;
-                final glowSize = 126.w + (pulse * 12.w);
+                final glowSize = 100.w + (pulse * 8.w);
                 final glowOpacity = 0.14 + (pulse * 0.07);
 
                 return SizedBox(
@@ -235,8 +235,8 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                             scale: _logoScale.value,
                             child: Image.asset(
                               'assets/images/clipkeo_logo_mark.webp',
-                              width: 112.w,
-                              height: 112.w,
+                              width: 84.w,
+                              height: 84.w,
                               fit: BoxFit.contain,
                               errorBuilder: (_, __, ___) =>
                                   const SizedBox.shrink(),
