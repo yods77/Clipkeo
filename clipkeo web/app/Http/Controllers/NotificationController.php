@@ -30,53 +30,53 @@ class NotificationController extends Controller
         $notification->markAsRead();
 
         // 3. Ambil Data Penting dari dalam JSON Notifikasi
-        $type = $notification->data['type'] ?? null;       // Contoh: 'submission_in_review'
-        $dataId = $notification->data['data_id'] ?? null;  // ID dari Submission/Bounty/Transaksi
+        $type = $notification->data['type'] ?? null;
+        $dataId = $notification->data['data_id'] ?? null;
 
-        // 4. Logika Redirect Berdasarkan Tipe (Switch Case)
+        // 4. Logika Redirect Berdasarkan Tipe Notifikasi
         switch ($type) {
-            
-            // --- KASUS A: PUBLISHER (Ada Pelamar Baru) ---
-            // Arahkan ke halaman List Submission di dalam Bounty tersebut
+
+            // PUBLISHER: Ada pelamar baru
             case 'submission_in_review':
                 $submission = Submission::find($dataId);
                 if ($submission) {
                     return redirect()->route('bounties.submissions', $submission->bounty_id)
-                        ->with('highlight_submission', $submission->id); // (Opsional) Bisa dipakai buat highlight baris
+                        ->with('highlight_submission', $submission->id);
                 }
                 break;
 
-            // --- KASUS B: CLIPPER (Status Submission Update) ---
-            // Arahkan ke halaman "Riwayat Submission Saya"
+            // CLIPPER: Status submission berubah
             case 'submission_approved':
             case 'submission_rejected':
             case 'submission_created':
                 return redirect()->route('submissions.my');
-                break;
 
-            // --- KASUS C: PUBLISHER (Bounty Tayang) ---
-            // Arahkan ke halaman detail Bounty publik
-            case 'bounty_pending_review': // Sedang Ditinjau
-            case 'campaign_approved':     // Disetujui
-            case 'campaign_rejected':     // Ditolak
-            case 'bounty_created':        // Dibuat (Legacy)
+            // CLIPPER: Pengingat campaign yang masih aktif
+            case 'campaign_reminder':
+                if ($dataId && Bounty::whereKey($dataId)->where('status', 'active')->exists()) {
+                    return redirect()->route('bounties.show', $dataId);
+                }
+                return redirect()->route('bounties.index');
+
+            // PUBLISHER: Status campaign
+            case 'bounty_pending_review':
+            case 'campaign_approved':
+            case 'campaign_rejected':
+            case 'bounty_created':
                 return redirect()->route('dashboard');
-                break;
 
-            // --- KASUS D: KEUANGAN (Deposit) ---
-            // Arahkan ke halaman detail Deposit
+            // KEUANGAN: Deposit
+            case 'deposit_success':
+                return redirect()->route('wallet.index', [
+                    'search' => $notification->data['reference_id'] ?? '',
+                    'type' => 'deposit',
+                ]);
+
             case 'deposit':
-                return redirect()->route('wallet.index');
-                break;
-            
-            // --- KASUS E: KEUANGAN (Withdrawal) ---
-            // Arahkan ke halaman Dompet utama
             case 'withdrawal':
                 return redirect()->route('wallet.index');
-                break;
         }
 
-        // Default: Jika tipe tidak dikenali atau link spesifik gagal, kembali ke Dashboard
         return redirect()->route('dashboard');
     }
 
@@ -84,13 +84,11 @@ class NotificationController extends Controller
     |--------------------------------------------------------------------------
     | TANDAI SEMUA DIBACA (READ ALL)
     |--------------------------------------------------------------------------
-    | Fungsi sederhana untuk menandai semua notifikasi user sebagai 'read'
-    | tanpa membuka satu per satu.
     */
     public function readAll()
     {
         auth()->user()->unreadNotifications->markAsRead();
-        
+
         return back()->with('success', 'Semua notifikasi ditandai sudah dibaca.');
     }
 }

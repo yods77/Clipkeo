@@ -8,103 +8,131 @@ use Illuminate\Support\Facades\Log;
 class FcmHelper
 {
     /**
-     * Kirim Notifikasi ke User (Versi High Priority V1)
-     * * @param  mixed  $user    Object User (harus punya kolom fcm_token)
-     * @param  string $title   Judul Notifikasi
-     * @param  string $body    Isi Pesan
-     * @param  array  $data    Data tambahan (opsional)
-     * @return mixed
+     * Send an Android push notification through Firebase Cloud Messaging HTTP v1.
+     *
+     * @return object|false The decoded FCM success response, or false on failure.
      */
     public static function sendToUser($user, $title, $body, $data = [])
     {
-        // 1. Cek User & Token
         if (!$user || empty($user->fcm_token)) {
-            Log::warning("FCM: Gagal kirim. User/Token kosong.");
+            Log::warning('FCM: Gagal kirim. User/Token kosong.');
             return false;
         }
 
-        // 2. Setup File JSON
         $credentialsPath = storage_path('app/firebase_credentials.json');
-        if (!file_exists($credentialsPath)) {
-            Log::error("FCM: File JSON credential hilang di storage/app/.");
+        if (!is_file($credentialsPath)) {
+            Log::error('FCM: File JSON credential hilang di storage/app/.');
             return false;
         }
 
         try {
-            // 3. Baca Project ID
             $jsonContent = file_get_contents($credentialsPath);
+            if (!is_string($jsonContent)) {
+                Log::error('FCM: File credential tidak dapat dibaca.');
+                return false;
+            }
+
             $jsonData = json_decode($jsonContent, true);
             $projectId = $jsonData['project_id'] ?? null;
+            if (!is_string($projectId) || $projectId === '') {
+                Log::error('FCM: Project ID tidak ditemukan di file credential.');
+                return false;
+            }
 
-            // 4. Setup Google Client
             $client = new GoogleClient();
             $client->setAuthConfig($credentialsPath);
             $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
-            $accessToken = $client->fetchAccessTokenWithAssertion()['access_token'];
 
-            // 5. Setup URL
-            $url = "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send";
+            $tokenResponse = $client->fetchAccessTokenWithAssertion();
+            $accessToken = $tokenResponse['access_token'] ?? null;
+            if (!is_string($accessToken) || $accessToken === '') {
+                Log::error('FCM: Google access token tidak berhasil diperoleh.', [
+                    'error' => $tokenResponse['error'] ?? 'unknown',
+                ]);
+                return false;
+            }
 
-            // --- [UPDATE PENTING MULAI DI SINI] ---
-            
-            // Konversi semua data tambahan menjadi string (Wajib buat Android)
-            // Mengatasi error jika ada data bertipe integer/null
-            $stringData = array_map(function($value) {
-                return (string) $value;
-            }, $data);
+            $stringData = array_map(
+                static fn ($value) => (string) $value,
+                $data
+            );
 
             $payload = [
                 'message' => [
                     'token' => $user->fcm_token,
-                    
-                    // Notifikasi Visual (Title & Body)
                     'notification' => [
                         'title' => $title,
-                        'body'  => $body,
+                        'body' => $body,
                     ],
-
-                    // Data Tambahan (Logic di App)
                     'data' => $stringData,
-
-                    // 🔥 KONFIGURASI KHUSUS ANDROID (AGAR BUNYI SAAT LAYAR MATI)
                     'android' => [
-                        'priority' => 'high', // Memaksa bangun dari Doze mode
+                        'priority' => 'high',
                         'notification' => [
                             'default_sound' => true,
                             'default_vibrate_timings' => true,
-                            'visibility' => 'public', // Muncul di lockscreen
-                        ]
-                    ]
-                ]
+                            'visibility' => 'public',
+                        ],
+                    ],
+                ],
             ];
-            // --- [UPDATE SELESAI] ---
 
-            // 6. Kirim Pakai CURL
-            $ch = curl_init();
-            curl_setopt($ch, CURLOPT_URL, $url);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                'Authorization: Bearer ' . $accessToken,
-                'Content-Type: application/json'
-            ]);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
-            
-            $result = curl_exec($ch);
-            
-            if (curl_errno($ch)) {
-                throw new \Exception(curl_error($ch));
+            $url = "https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send";
+            $ch = curl_init($url);
+
+            if ($ch === false) {
+                throw new \RuntimeException('Tidak dapat menginisialisasi koneksi FCM.');
             }
-            
+
+            curl_setopt_array($ch, [
+                CURLOPT_POST => true,
+                CURLOPT_HTTPHEADER => [
+                    'Authorization: Bearer ' . $accessToken,
+                    'Content-Type: application/json',
+                ],
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_POSTFIELDS => json_encode($payload, JSON_THROW_ON_ERROR),
+                CURLOPT_CONNECTTIMEOUT => 10,
+                CURLOPT_TIMEOUT => 20,
+            ]);
+
+            $result = curl_exec($ch);
+            $curlError = curl_error($ch);
+            $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
 
-            // Log Hasil Singkat
-            Log::info("FCM Sent to {$user->name}. Result Length: " . strlen($result));
-            
-            return json_decode($result);
+            if ($result === false) {
+                throw new \RuntimeException($curlError ?: 'Permintaan FCM gagal.');
+            }
 
-        } catch (\Exception $e) {
-            Log::error("FCM Helper Error: " . $e->getMessage());
+            $decoded = json_decode($result);
+            if (
+                $httpCode < 200 ||
+                $httpCode >= 300 ||
+                !is_object($decoded) ||
+                empty($decoded->name) ||
+                isset($decoded->error)
+            ) {
+                Log::warning('FCM: Firebase menolak pengiriman notifikasi.', [
+                    'user_id' => $user->id ?? null,
+                    'http_status' => $httpCode,
+                    'error_status' => $decoded->error->status ?? null,
+                ]);
+
+                return false;
+            }
+
+            Log::info('FCM: Notifikasi diterima Firebase.', [
+                'user_id' => $user->id ?? null,
+                'http_status' => $httpCode,
+            ]);
+
+            return $decoded;
+        } catch (\Throwable $exception) {
+            Log::error('FCM Helper Error: ' . $exception->getMessage(), [
+                'user_id' => $user->id ?? null,
+                'exception' => get_class($exception),
+            ]);
+
             return false;
         }
     }
