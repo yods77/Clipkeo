@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'login_screen.dart';
@@ -233,13 +234,12 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                           angle: _rotation.value,
                           child: Transform.scale(
                             scale: _logoScale.value,
-                            child: Image.asset(
-                              'assets/images/clipkeo_logo_mark.webp',
+                            child: SvgPicture.asset(
+                              'assets/images/clipkeo_logo_mark.svg',
                               width: 84.w,
                               height: 84.w,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) =>
-                                  const SizedBox.shrink(),
+                              alignment: Alignment.center,
                             ),
                           ),
                         ),
