@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="224dp"
+    android:height="224dp"
+    android:viewportWidth="900"
+    android:viewportHeight="900">
+    <group android:translateY="157">
+        <path android:pathData="M548,93 233,93 232,94 225,94 212,98 199,106 191,114 176,138 173,145 168,152 157,173 133,213 126,227 112,250 109,257 104,264 94,283 81,304 78,311 70,323 63,337 50,358 45,368 41,382 41,398 42,399 42,403 45,412 50,422 61,439 63,444 83,477 89,489 97,501 106,518 113,528 118,533 133,542 140,544 144,544 145,545 290,545 292,543 316,500 324,488 327,481 337,465 340,458 354,435 369,407 375,398 374,397 219,397 212,393 209,387 209,383 212,376 221,362 225,353 234,339 241,325 254,304 280,257 291,245 297,242 300,242 301,241 465,241 474,226 477,219 486,205 488,200 497,186 499,181 501,179 504,172 506,170 520,144 522,142 524,137 526,135 529,128 531,126 545,100 547,98 549,94Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="41"
+                    android:startY="93"
+                    android:endX="549"
+                    android:endY="545">
+                    <item android:offset="0.0" android:color="#D2FF18" />
+                    <item android:offset="0.48" android:color="#C8FF00" />
+                    <item android:offset="1.0" android:color="#A9E500" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:pathData="M781,51 769,44 763,42 759,42 758,41 608,41 605,44 599,56 594,63 587,77 573,100 570,107 565,114 562,121 560,123 554,135 545,149 542,156 525,184 524,188 578,188 579,189 581,188 584,189 662,189 663,188 672,188 673,189 682,189 687,193 689,197 689,204 686,211 681,218 674,232 669,239 666,246 661,253 659,258 646,279 618,329 608,340 600,344 555,344 554,345 433,345 419,370 417,372 415,377 413,379 411,384 409,386 407,391 405,393 402,400 393,414 390,421 388,423 370,456 361,470 358,477 353,484 350,490 351,492 667,492 668,491 678,490 686,486 688,486 697,480 708,469 726,439 728,434 733,427 772,357 784,338 787,331 796,317 807,296 815,284 818,277 827,263 841,237 846,230 855,212 857,205 857,201 858,200 857,180 850,162 818,109 815,102 813,100 790,60Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="350"
+                    android:startY="41"
+                    android:endX="858"
+                    android:endY="492">
+                    <item android:offset="0.0" android:color="#CFFF12" />
+                    <item android:offset="0.52" android:color="#BEF500" />
+                    <item android:offset="1.0" android:color="#9FD900" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>
