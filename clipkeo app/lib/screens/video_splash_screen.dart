@@ -224,22 +224,24 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
               ]),
               builder: (context, _) {
                 final pulse = _glowController.value;
-                final glowSize = 100.w + (pulse * 8.w);
+                final glowSize = 90.w + (pulse * 6.w);
                 final glowOpacity = 0.14 + (pulse * 0.07);
 
                 return SizedBox(
-                  width: 266.w,
-                  height: 120.w,
+                  width: 224.w,
+                  height: 110.w,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+                      Transform.translate(
+                        offset: Offset(-7.w, 0),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           SizedBox(
-                            width: 108.w,
-                            height: 108.w,
+                            width: 98.w,
+                            height: 98.w,
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
@@ -266,8 +268,8 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                                       scale: _logoScale.value,
                                       child: SvgPicture.asset(
                                         'assets/images/clipkeo_splash_mark.svg',
-                                        width: 84.w,
-                                        height: 84.w,
+                                        width: 70.w,
+                                        height: 70.w,
                                         fit: BoxFit.contain,
                                         alignment: Alignment.center,
                                       ),
@@ -283,16 +285,18 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                               opacity: _wordmarkOpacity,
                               child: SvgPicture.asset(
                                 'assets/images/clipkeo_wordmark.svg',
-                                width: 158.w,
-                                height: 52.w,
+                                width: 126.w,
+                                height: 42.w,
                                 fit: BoxFit.contain,
                                 alignment: Alignment.centerLeft,
                               ),
                             ),
                           ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
+                    clipBehavior: Clip.none,
                   ),
                 );
               },
