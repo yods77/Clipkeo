@@ -1,0 +1,70 @@
+name: Flutter Android CI
+
+on:
+  push:
+    branches:
+      - feat/android-ui-ux-refresh
+    paths:
+      - "clipkeo app/**"
+      - ".github/workflows/flutter-android-ci.yml"
+  pull_request:
+    branches:
+      - fix/security-authentication
+    paths:
+      - "clipkeo app/**"
+      - ".github/workflows/flutter-android-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Analyze, test, and build Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Resolve Flutter dependencies
+        working-directory: clipkeo app
+        run: flutter pub get
+
+      - name: Analyze Dart and Flutter code
+        working-directory: clipkeo app
+        run: flutter analyze
+
+      - name: Run Flutter tests
+        working-directory: clipkeo app
+        run: flutter test
+
+      - name: Build Android debug APK
+        working-directory: clipkeo app
+        run: flutter build apk --debug
+
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clipkeo-android-debug-apk
+          path: clipkeo app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
