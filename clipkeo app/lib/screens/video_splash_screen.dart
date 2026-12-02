@@ -241,7 +241,7 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.center,
                           child: SizedBox(
-                            width: 208.w,
+                            width: 188.w,
                             height: 110.w,
                             child: Stack(
                               alignment: Alignment.center,
@@ -251,8 +251,8 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
                                     SizedBox(
-                                      width: 104.w,
-                                      height: 104.w,
+                                      width: 78.w,
+                                      height: 78.w,
                                       child: Stack(
                                         alignment: Alignment.center,
                                         clipBehavior: Clip.none,
