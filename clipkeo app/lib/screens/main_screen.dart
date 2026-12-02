@@ -426,7 +426,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
       NotificationScreen(onBack: () => _onItemTapped(0)),
     ];
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: const Color(0xFF08090B),
 
       // --- BODY UTAMA ---
       // --- BODY UTAMA DENGAN ANIMASI ---
