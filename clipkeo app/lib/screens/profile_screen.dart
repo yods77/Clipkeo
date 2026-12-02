@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,38 @@ import 'package:intl/intl.dart';
 import 'login_screen.dart';
 import '../config.dart';
 import '../widgets/clipkeo_brand_lockup.dart';
+
+class _DashedCirclePainter extends CustomPainter {
+  const _DashedCirclePainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (size.shortestSide - 3) / 2;
+    const dashCount = 34;
+    final step = (2 * math.pi) / dashCount;
+    final dashSweep = step * 0.56;
+    final bounds = Rect.fromCircle(center: center, radius: radius);
+
+    for (var i = 0; i < dashCount; i++) {
+      final startAngle = -math.pi / 2 + (step * i);
+      canvas.drawArc(bounds, startAngle, dashSweep, false, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedCirclePainter oldDelegate) {
+    return oldDelegate.color != color;
+  }
+}
 
 class ProfileScreen extends StatefulWidget {
   final VoidCallback? onShowNotification;
@@ -379,33 +412,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _buildProfileTopBar(),
                       SizedBox(height: 18.h),
                       _buildProfileHero(),
-                      SizedBox(height: 10.h),
-                      if (_isStatsLoading)
-                        _buildSectionCard(
-                          child: Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(13.h),
-                              child: CircularProgressIndicator(
-                                color: neonGreen,
-                                strokeWidth: 2,
-                              ),
-                            ),
-                          ),
-                        )
-                      else if (_creatorStats.isEmpty)
-                        _buildSectionCard(
-                          child: Text(
-                            'Statistik belum dapat dimuat. Tarik layar ke bawah untuk mencoba lagi.',
-                            style: TextStyle(
-                              color: Colors.white60,
-                              fontSize: 11.5.sp,
-                            ),
-                          ),
-                        )
-                      else
-                        _buildCreatorStatsCard(),
                       if (!_isStatsLoading && _creatorStats.isNotEmpty) ...[
-                        SizedBox(height: 10.h),
+                        SizedBox(height: 12.h),
                         _buildLevelProgressCard(),
                       ],
                       SizedBox(height: 10.h),
@@ -613,34 +621,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final username = displayUsername.startsWith('@')
         ? displayUsername
         : '@$displayUsername';
+    final hasStats = _creatorStats.isNotEmpty;
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.fromLTRB(13.w, 13.h, 11.w, 13.h),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16.r),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF292929), Color(0xFF171717)],
-        ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Row(
+    final submissions = hasStats
+        ? NumberFormat('#,##0', 'id_ID').format(
+            _asInt(_creatorStats['total_submission']),
+          )
+        : '—';
+    final level = hasStats
+        ? (_creatorStats['current_level'] ?? 'Newbie Clipper').toString()
+        : '—';
+    final reputationPoints = hasStats
+        ? NumberFormat('#,##0', 'id_ID').format(
+            _asInt(_creatorStats['current_xp']),
+          )
+        : '—';
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(4.w, 4.h, 4.w, 8.h),
+      child: Column(
         children: [
-          GestureDetector(
-            onTap: _pickImage,
-            child: Stack(
-              children: [
-                Container(
-                  padding: EdgeInsets.all(3.w),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: neonGreen, width: 2),
-                  ),
+          Tooltip(
+            message: 'Ubah foto profil',
+            child: GestureDetector(
+              onTap: _pickImage,
+              child: CustomPaint(
+                size: Size(82.w, 82.w),
+                painter: _DashedCirclePainter(color: neonGreen),
+                child: Center(
                   child: CircleAvatar(
-                    radius: 28.r,
-                    backgroundColor: const Color(0xFF383838),
+                    radius: 31.r,
+                    backgroundColor: const Color(0xFF25282A),
                     backgroundImage: _imageFile != null
                         ? FileImage(_imageFile!)
                         : (avatarUrl != null && avatarUrl!.isNotEmpty)
@@ -654,202 +665,123 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 : 'C',
                             style: TextStyle(
                               color: neonGreen,
-                              fontSize: 22.sp,
-                              fontWeight: FontWeight.w900,
+                              fontSize: 23.sp,
+                              fontWeight: FontWeight.w800,
                             ),
                           )
                         : null,
                   ),
                 ),
-                Positioned(
-                  right: 0,
-                  bottom: 0,
-                  child: Container(
-                    width: 20.w,
-                    height: 20.w,
-                    decoration: BoxDecoration(
-                      color: neonGreen,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: const Color(0xFF202020),
-                        width: 2,
-                      ),
-                    ),
-                    child: Icon(
-                      Icons.camera_alt_rounded,
-                      size: 10.sp,
-                      color: const Color(0xFF101010),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'PROFIL CLIPPER',
-                  style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 9.sp,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  displayName.isEmpty ? 'Clipper' : displayName,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 19.sp,
-                    fontWeight: FontWeight.w900,
-                    height: 1.1,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  username,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 10.5.sp,
-                  ),
-                ),
-                SizedBox(height: 6.h),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 8.w,
-                    vertical: 4.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: neonGreen.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(16.r),
-                    border: Border.all(
-                      color: neonGreen.withValues(alpha: 0.35),
-                    ),
-                  ),
-                  child: Text(
-                    role.toUpperCase(),
-                    style: TextStyle(
-                      color: neonGreen,
-                      fontSize: 9.sp,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                ),
-              ],
+          SizedBox(height: 9.h),
+          Text(
+            displayName.isEmpty ? 'Clipper' : displayName,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 19.sp,
+              fontWeight: FontWeight.w800,
+              height: 1.15,
             ),
           ),
-          IconButton(
-            tooltip: 'Ubah foto profil',
-            padding: EdgeInsets.all(4.w),
-            constraints: BoxConstraints.tightFor(width: 32.w, height: 32.h),
-            visualDensity: VisualDensity.compact,
-            onPressed: _pickImage,
-            icon: Icon(Icons.edit_outlined, color: Colors.white70, size: 16.sp),
+          SizedBox(height: 3.h),
+          Text(
+            username,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white54,
+              fontSize: 11.sp,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          SizedBox(height: 19.h),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              _buildProfileMetric(
+                value: submissions,
+                label: 'Submission',
+                icon: Icons.play_circle_outline_rounded,
+              ),
+              Container(
+                width: 1,
+                height: 42.h,
+                color: Colors.white.withValues(alpha: 0.10),
+              ),
+              _buildProfileMetric(
+                value: level,
+                label: 'Level',
+                icon: Icons.verified_rounded,
+              ),
+              Container(
+                width: 1,
+                height: 42.h,
+                color: Colors.white.withValues(alpha: 0.10),
+              ),
+              _buildProfileMetric(
+                value: reputationPoints,
+                label: 'Reputation Point',
+                icon: Icons.stars_rounded,
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildProfileStat({
+  Widget _buildProfileMetric({
     required String value,
     required String label,
     required IconData icon,
-    Color? valueColor,
   }) {
     return Expanded(
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 10.h),
+        padding: EdgeInsets.symmetric(horizontal: 5.w),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: neonGreen, size: 16.sp),
-            SizedBox(height: 7.h),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: valueColor ?? Colors.white,
-                fontSize: 14.5.sp,
-                fontWeight: FontWeight.w900,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: neonGreen, size: 16.sp),
+                SizedBox(width: 5.w),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: 2.h),
+            SizedBox(height: 4.h),
             Text(
               label,
-              maxLines: 2,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: Colors.white60, fontSize: 9.sp),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white60,
+                fontSize: 9.sp,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildCreatorStatsCard() {
-    final balance = _formatProfileMoney(_creatorStats['wallet_balance']);
-    final submissions = NumberFormat('#,##0', 'id_ID').format(
-      _asInt(_creatorStats['total_submission']),
-    );
-    final points = NumberFormat('#,##0', 'id_ID').format(
-      _asInt(_creatorStats['current_xp']),
-    );
-    final level = (_creatorStats['current_level'] ?? 'Newbie Clipper')
-        .toString();
-
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF171717),
-        borderRadius: BorderRadius.circular(13.r),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              _buildProfileStat(
-                value: balance,
-                label: 'Saldo tersedia',
-                icon: Icons.account_balance_wallet_outlined,
-                valueColor: neonGreen,
-              ),
-              Container(width: 1, height: 54.h, color: Colors.white12),
-              _buildProfileStat(
-                value: submissions,
-                label: 'Total submission',
-                icon: Icons.video_library_outlined,
-              ),
-            ],
-          ),
-          Container(height: 1, color: Colors.white12),
-          Row(
-            children: [
-              _buildProfileStat(
-                value: points,
-                label: 'Reputation points',
-                icon: Icons.stars_outlined,
-                valueColor: neonGreen,
-              ),
-              Container(width: 1, height: 54.h, color: Colors.white12),
-              _buildProfileStat(
-                value: level,
-                label: 'Level clipper',
-                icon: Icons.workspace_premium_outlined,
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }
