@@ -2194,3 +2194,28 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Verify selected filter, unread badge, unread dot, action links, and refresh indicator all use neon green; confirm notification cards are visibly more compact and no text is clipped on the device.
 - No merge to `main`.
 
+## 54. Home Screen Compact UI Pass (2026-12-02)
+
+### Owner request
+- Reduce all card dimensions and text sizes on the Clipkeo Home screen.
+- Keep the app's existing dark and neon-green visual identity.
+- The user plans a later separate pass to reduce cards and typography throughout the whole app, so this change is scoped to Home.
+
+### Implementation
+- Updated `clipkeo app/lib/screens/search_campaign_screen.dart` on `feat/notification-screen-redesign`.
+- Added optional compact rendering modes to the featured hero card, grid campaign cards, category badges, budget progress, loading skeleton, and error state. The non-Home Campaign search page continues using its previous default sizing.
+- Home hero card height reduced from `350.h` to `320.h`; title reduced from `22.sp` to `19.sp`; publisher and deadline metadata, reward panel, minimum views, budget label, and remaining amount also use smaller typography and spacing.
+- Home grid cards reduced from `315.h` to `280.h` on regular widths and from `285.h` to `250.h` on narrow widths; image height reduced from `105.h` to `88.h`. Card padding, radius, title, publisher, reward, budget, and action text were reduced.
+- Home list cards reduced to an `88.w × 100.h` thumbnail with smaller padding, radii, and typography.
+- Reduced Home header lockup, tagline, refresh/notification buttons, search field to `42.h`, sort/filter buttons to `38 × 38`, category filter height to `38.h`, chip labels/padding, section title, campaign count, and view-mode controls.
+- Added compact prefix/suffix icon constraints to the shorter Home search field to prevent the default input icons from overflowing its reduced height.
+- Preserved campaign loading, filtering, sorting, search, refresh, navigation, grid/list switching, and campaign detail behavior.
+- Search Campaign page (non-Home) keeps default card dimensions and typography through optional compact parameters.
+- Code commits: `0fce03173723bf299e45b2afde996e036a393721` (compact Home cards and typography), `f5071f7aac561a83ea9ddacf5e6641ea3fada75d` (spacing and sizing refinement), `eebd526c265ffaee9ec4a0cf3d9c49aba67a11a6` (search/list control polish), and `8d045af887ca0775a4ba62e235c9ad3b7760076f` (search/filter overflow safeguards).
+
+### Validation and local run
+- Latest GitHub Actions run for the Home compact pass is pending; verify Flutter analyze, tests, and Android build before treating CI as passed.
+- In VS Code, pull `feat/notification-screen-redesign`, then run `cd "clipkeo app"`, `flutter pub get`, and `flutter run`.
+- On device, verify the featured card fits without overflow, grid and list cards remain readable, search field icons fit inside the compact field, and category chips/action buttons do not overflow.
+- No merge to `main`.
+
