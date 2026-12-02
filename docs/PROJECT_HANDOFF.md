@@ -2031,3 +2031,21 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 ### Validation
 - Verify CI for the latest commits before claiming analyzer/test/build success.
 - Physical-device visual check is still needed for header proportions and spacing on both Home and Profile screens.
+
+## 46. Clarify brand replacement targets and update Wallet balance card (2026-12-02)
+
+### Owner clarification
+- The requested brand locations are the content header at the upper-left of Home, the content header at the upper-left of Profile, and the logo/wordmark inside the Wallet balance card.
+- Do not change the centered floating logo button or the bottom navigation bar. These navigation elements are separate from the requested page-content branding.
+
+### Implementation
+- Home and Profile content headers already use the shared ClipkeoBrandLockup introduced in section 45.
+- Updated WalletScreen._buildBalanceCard() to use the same shared ClipkeoBrandLockup with responsive card proportions (mark 42.w × 26.h, wordmark 78.w × 26.h, gap 5.w).
+- Replaced the Wallet balance card's faint oversized background watermark with the original clipkeo_splash_mark.svg as well.
+- Removed the old ClipkeoLogo widget import from WalletScreen; no wallet calculations, balance data, or navigation behavior changed.
+- MainScreen floating action button and bottom navigation were not edited.
+- Wallet commit: 2bae1823ed615d7a4b7e9f8514cf77176475fe8f. Branch: feat/android-ui-ux-refresh. No merge to main.
+
+### Validation
+- Confirm the next CI run completes analyzer, tests, and Android debug APK build.
+- Visually verify Home, Profile, and Wallet balance card on the owner's OPPO device. Confirm the centered navigation logo remains unchanged.
