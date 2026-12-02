@@ -11,8 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'login_screen.dart';
 import 'main_screen.dart';
 
-/// Splash screen Clipkeo dengan animasi satu logo berputar dan membesar,
-/// kemudian berhenti dan kembali ke ukuran normal.
+/// Splash screen Clipkeo dengan logo asli berputar, lalu wordmark masuk dari kanan.
 class VideoSplashScreen extends StatefulWidget {
   const VideoSplashScreen({super.key});
 
@@ -31,6 +30,8 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
   late final Animation<double> _rotation;
   late final Animation<double> _logoScale;
   late final Animation<double> _logoOpacity;
+  late final Animation<Offset> _wordmarkSlide;
+  late final Animation<double> _wordmarkOpacity;
 
   StreamSubscription<RemoteMessage>? _splashSubscription;
   Timer? _navigationTimer;
@@ -45,7 +46,7 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
     _logoController.forward();
     _glowController.repeat(reverse: true);
 
-    // Beri waktu agar animasi selesai dan logo sempat diam sebelum navigasi.
+    // Logo dan wordmark tampil utuh sebelum navigasi berikutnya.
     _navigationTimer = Timer(
       const Duration(milliseconds: 3200),
       _navigateToNext,
@@ -63,8 +64,7 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
       duration: const Duration(milliseconds: 1600),
     );
 
-    // Logo berputar satu putaran penuh pada 72% awal animasi,
-    // lalu berhenti pada posisi tegak.
+    // Logo menyelesaikan satu putaran pada 72% awal animasi.
     _rotation = Tween<double>(
       begin: 0,
       end: math.pi * 2,
@@ -79,8 +79,7 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
       ),
     );
 
-    // Saat berputar logo membesar, setelah putaran selesai logo
-    // mengecil kembali ke ukuran normal.
+    // Logo membesar ketika berputar, lalu kembali ke ukuran normal.
     _logoScale = TweenSequence<double>([
       TweenSequenceItem(
         tween: Tween<double>(
@@ -103,6 +102,30 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
       curve: const Interval(
         0.0,
         0.22,
+        curve: Curves.easeOut,
+      ),
+    );
+
+    // Wordmark mulai meluncur dari kanan setelah putaran logo selesai.
+    _wordmarkSlide = Tween<Offset>(
+      begin: const Offset(0.65, 0),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _logoController,
+        curve: const Interval(
+          0.72,
+          1.0,
+          curve: Curves.easeOutCubic,
+        ),
+      ),
+    );
+
+    _wordmarkOpacity = CurvedAnimation(
+      parent: _logoController,
+      curve: const Interval(
+        0.76,
+        1.0,
         curve: Curves.easeOut,
       ),
     );
@@ -205,44 +228,70 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                 final glowOpacity = 0.14 + (pulse * 0.07);
 
                 return SizedBox(
-                  width: 220.w,
-                  height: 220.w,
+                  width: 252.w,
+                  height: 100.w,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Satu lingkaran glow hijau lembut di belakang logo.
-                      Container(
-                        width: glowSize,
-                        height: glowSize,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [
-                              _neonGreen.withOpacity(glowOpacity),
-                              _neonGreen.withOpacity(glowOpacity * 0.42),
-                              _neonGreen.withOpacity(0),
-                            ],
-                            stops: const [0.0, 0.46, 1.0],
-                          ),
-                        ),
-                      ),
-
-                      // Satu file logo utuh: tidak dipotong dan tidak digandakan.
-                      FadeTransition(
-                        opacity: _logoOpacity,
-                        child: Transform.rotate(
-                          angle: _rotation.value,
-                          child: Transform.scale(
-                            scale: _logoScale.value,
-                            child: SvgPicture.asset(
-                              'assets/images/clipkeo_logo_mark.svg',
-                              width: 84.w,
-                              height: 84.w,
-                              fit: BoxFit.contain,
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 84.w,
+                            height: 84.w,
+                            child: Stack(
                               alignment: Alignment.center,
+                              children: [
+                                Container(
+                                  width: glowSize,
+                                  height: glowSize,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: RadialGradient(
+                                      colors: [
+                                        _neonGreen.withOpacity(glowOpacity),
+                                        _neonGreen.withOpacity(glowOpacity * 0.42),
+                                        _neonGreen.withOpacity(0),
+                                      ],
+                                      stops: const [0.0, 0.46, 1.0],
+                                    ),
+                                  ),
+                                ),
+                                FadeTransition(
+                                  opacity: _logoOpacity,
+                                  child: Transform.rotate(
+                                    angle: _rotation.value,
+                                    child: Transform.scale(
+                                      scale: _logoScale.value,
+                                      child: SvgPicture.asset(
+                                        'assets/images/clipkeo_splash_mark.svg',
+                                        width: 84.w,
+                                        height: 84.w,
+                                        fit: BoxFit.contain,
+                                        alignment: Alignment.center,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
+                          SizedBox(width: 10.w),
+                          SlideTransition(
+                            position: _wordmarkSlide,
+                            child: FadeTransition(
+                              opacity: _wordmarkOpacity,
+                              child: SvgPicture.asset(
+                                'assets/images/clipkeo_wordmark.svg',
+                                width: 158.w,
+                                height: 52.w,
+                                fit: BoxFit.contain,
+                                alignment: Alignment.centerLeft,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
