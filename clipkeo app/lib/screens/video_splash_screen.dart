@@ -229,34 +229,33 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                 return LayoutBuilder(
                   builder: (context, constraints) {
                     final compositionWidth = math.min(
-                      188.w,
+                      208.w,
                       constraints.maxWidth * 0.82,
                     ).toDouble();
 
                     return SizedBox(
                       width: compositionWidth,
-                      height: 90.w,
+                      height: 110.w,
                       child: ClipRect(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.center,
                           child: SizedBox(
-                            width: 188.w,
-                            height: 90.w,
+                            width: 208.w,
+                            height: 110.w,
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
-                                Transform.translate(
-                                  offset: Offset(-4.w, 0),
-                                  child: Row(
+                                Row(
                                     mainAxisSize: MainAxisSize.min,
                                     crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
                                       SizedBox(
-                                        width: 78.w,
-                                        height: 78.w,
+                                        width: 104.w,
+                                        height: 104.w,
                                         child: Stack(
                                           alignment: Alignment.center,
+                                          clipBehavior: Clip.none,
                                           children: [
                                             Container(
                                               width: 72.w + (pulse * 5.w),
@@ -307,7 +306,6 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                                       ),
                                     ],
                                   ),
-                                ),
                               ],
                               clipBehavior: Clip.none,
                             ),
