@@ -895,24 +895,29 @@ class _PinInputDialogState extends State<_PinInputDialog> {
     // Gunakan Dialog transparan agar kita bisa custom bentuknya
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: EdgeInsets.all(18.w),
+      insetPadding: EdgeInsets.symmetric(horizontal: 30.w, vertical: 24.h),
       child: ZoomIn(
-        // 🔥 ANIMASI MUNCUL
         duration: const Duration(milliseconds: 300),
         child: Container(
-          padding: EdgeInsets.all(21.w),
+          width: 300.w,
+          padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 17.h),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.055),
+            color: const Color(0xFF171B1E),
             borderRadius: BorderRadius.circular(18.r),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: Colors.white.withValues(alpha: 0.09),
               width: 0.8,
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFC8FF00).withValues(alpha: 0.06),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
+                color: Colors.black.withValues(alpha: 0.42),
+                blurRadius: 24,
+                offset: const Offset(0, 12),
+              ),
+              BoxShadow(
+                color: const Color(0xFFC8FF00).withValues(alpha: 0.035),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -921,7 +926,7 @@ class _PinInputDialogState extends State<_PinInputDialog> {
             children: [
               // --- ICON GEMBOK ---
               Container(
-                padding: EdgeInsets.all(12.w),
+                padding: EdgeInsets.all(9.w),
                 decoration: BoxDecoration(
                   color: const Color(0xFFC8FF00).withOpacity(0.1),
                   shape: BoxShape.circle,
@@ -929,10 +934,10 @@ class _PinInputDialogState extends State<_PinInputDialog> {
                 child: Icon(
                   SolarIconsOutline.lockPassword,
                   color: const Color(0xFFC8FF00),
-                  size: 24.sp,
+                  size: 20.sp,
                 ),
               ),
-              SizedBox(height: 14.h),
+              SizedBox(height: 10.h),
 
               // --- TITLE ---
               Text(
@@ -940,16 +945,16 @@ class _PinInputDialogState extends State<_PinInputDialog> {
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
-                  fontSize: 16.sp,
+                  fontSize: 15.sp,
                 ),
               ),
-              SizedBox(height: 8.h),
+              SizedBox(height: 6.h),
               Text(
                 "Demi keamanan, masukkan 6 digit PIN kamu.",
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey[500], fontSize: 11.sp),
+                style: TextStyle(color: Colors.grey[400], fontSize: 10.sp),
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: 17.h),
 
               // --- PIN INPUT AREA (STACK TRICK) ---
               Stack(
@@ -992,13 +997,13 @@ class _PinInputDialogState extends State<_PinInputDialog> {
 
                         return AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
-                          width: 42.w,
-                          height: 50.h,
+                          width: 36.w,
+                          height: 44.h,
                           decoration: BoxDecoration(
                             color: isFilled
                                 ? const Color(0xFFC8FF00) // Warna Box Terisi
                                 : Colors.black, // Warna Box Kosong
-                            borderRadius: BorderRadius.circular(10.r),
+                            borderRadius: BorderRadius.circular(8.r),
                             border: Border.all(
                               // Logic Border: Kalau fokus nyala neon, kalau isi hijau, kalau kosong abu
                               color: isFocused
@@ -1023,8 +1028,8 @@ class _PinInputDialogState extends State<_PinInputDialog> {
                             child: isFilled
                                 ? Container(
                                     // Titik Hitam di tengah
-                                    width: 10.w,
-                                    height: 10.w,
+                                    width: 8.w,
+                                    height: 8.w,
                                     decoration: const BoxDecoration(
                                       color: Colors.black,
                                       shape: BoxShape.circle,
@@ -1055,7 +1060,7 @@ class _PinInputDialogState extends State<_PinInputDialog> {
                 ),
               ],
 
-              SizedBox(height: 24.h),
+              SizedBox(height: 14.h),
 
               // --- LOADING / CANCEL ---
               if (isChecking)
@@ -1070,7 +1075,12 @@ class _PinInputDialogState extends State<_PinInputDialog> {
               else
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  style: TextButton.styleFrom(foregroundColor: Colors.grey),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.grey[400],
+                    textStyle: TextStyle(fontSize: 10.5.sp),
+                    padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 5.h),
+                    minimumSize: Size(0, 30.h),
+                  ),
                   child: const Text("Batalkan"),
                 ),
             ],
@@ -1085,15 +1095,18 @@ class _PinInputDialogState extends State<_PinInputDialog> {
 void _showWithdrawInfo(BuildContext context) {
   showModalBottomSheet(
     context: context,
-    backgroundColor: const Color(0xF0151719), // Permukaan gelap semi-transparan
+    backgroundColor: const Color(0xFF171B1E),
+    elevation: 16,
+    clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(30.r)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      side: BorderSide(color: Colors.white.withValues(alpha: 0.08), width: 0.8),
     ),
     builder: (context) {
       return FadeInUp(
         duration: const Duration(milliseconds: 600), // Durasi animasi
         child: Padding(
-          padding: EdgeInsets.all(24.w),
+          padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 20.h),
           child: Column(
             mainAxisSize: MainAxisSize.min, // Tinggi menyesuaikan isi
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1109,29 +1122,29 @@ void _showWithdrawInfo(BuildContext context) {
                   ),
                 ),
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 16.h),
 
               Row(
                 children: [
                   Icon(
                     SolarIconsOutline.infoCircle,
                     color: const Color(0xFFC8FF00),
-                    size: 23.sp,
+                    size: 20.sp,
                   ),
-                  SizedBox(width: 12.w),
+                  SizedBox(width: 9.w),
                   Text(
                     "Info Penarikan",
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 17.sp,
+                      fontSize: 15.sp,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 14.h),
               Divider(color: Colors.grey[800]),
-              SizedBox(height: 20.h),
+              SizedBox(height: 14.h),
 
               // Poin-poin Informasi
               _buildInfoItem("1", "Minimal penarikan saldo adalah Rp 50.000."),
@@ -1145,7 +1158,7 @@ void _showWithdrawInfo(BuildContext context) {
                 "Jika gagal, saldo akan otomatis dikembalikan.",
               ),
 
-              SizedBox(height: 30.h),
+              SizedBox(height: 18.h),
 
               // Tombol Tutup
               SizedBox(
@@ -1154,7 +1167,7 @@ void _showWithdrawInfo(BuildContext context) {
                   onPressed: () => Navigator.pop(context),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFC8FF00),
-                    padding: EdgeInsets.symmetric(vertical: 15.h),
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12.r),
                     ),
@@ -1164,7 +1177,7 @@ void _showWithdrawInfo(BuildContext context) {
                     style: TextStyle(
                       color: const Color.fromARGB(255, 43, 43, 43),
                       fontWeight: FontWeight.bold,
-                      fontSize: 13.sp,
+                      fontSize: 12.sp,
                     ),
                   ),
                 ),
@@ -1180,12 +1193,12 @@ void _showWithdrawInfo(BuildContext context) {
 // Helper kecil untuk item info
 Widget _buildInfoItem(String number, String text) {
   return Padding(
-    padding: EdgeInsets.only(bottom: 12.h),
+    padding: EdgeInsets.only(bottom: 9.h),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: EdgeInsets.all(6.w),
+          padding: EdgeInsets.all(5.w),
           decoration: BoxDecoration(
             color: const Color(0xFFC8FF00).withOpacity(0.1),
             shape: BoxShape.circle,
@@ -1195,17 +1208,17 @@ Widget _buildInfoItem(String number, String text) {
             style: TextStyle(
               color: const Color(0xFFC8FF00),
               fontWeight: FontWeight.bold,
-              fontSize: 10.sp,
+              fontSize: 9.sp,
             ),
           ),
         ),
-        SizedBox(width: 10.w),
+        SizedBox(width: 9.w),
         Expanded(
           child: Text(
             text,
             style: TextStyle(
               color: Colors.grey[300],
-              fontSize: 12.sp,
+              fontSize: 11.sp,
               height: 1.4,
             ),
           ),
