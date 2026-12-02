@@ -227,77 +227,96 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                 final glowSize = 90.w + (pulse * 6.w);
                 final glowOpacity = 0.14 + (pulse * 0.07);
 
-                return SizedBox(
-                  width: 224.w,
-                  height: 110.w,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Transform.translate(
-                        offset: Offset(-7.w, 0),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                          SizedBox(
-                            width: 98.w,
-                            height: 98.w,
+                return LayoutBuilder(
+                  builder: (context, constraints) {
+                    final compositionWidth = math.min(
+                      180.w,
+                      constraints.maxWidth * 0.82,
+                    );
+
+                    return SizedBox(
+                      width: compositionWidth,
+                      height: 90.w,
+                      child: ClipRect(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.center,
+                          child: SizedBox(
+                            width: 180.w,
+                            height: 90.w,
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
-                                Container(
-                                  width: glowSize,
-                                  height: glowSize,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: RadialGradient(
-                                      colors: [
-                                        _neonGreen.withOpacity(glowOpacity),
-                                        _neonGreen.withOpacity(glowOpacity * 0.42),
-                                        _neonGreen.withOpacity(0),
-                                      ],
-                                      stops: const [0.0, 0.46, 1.0],
-                                    ),
-                                  ),
-                                ),
-                                FadeTransition(
-                                  opacity: _logoOpacity,
-                                  child: Transform.rotate(
-                                    angle: _rotation.value,
-                                    child: Transform.scale(
-                                      scale: _logoScale.value,
-                                      child: SvgPicture.asset(
-                                        'assets/images/clipkeo_splash_mark.svg',
-                                        width: 70.w,
-                                        height: 70.w,
-                                        fit: BoxFit.contain,
-                                        alignment: Alignment.center,
+                                Transform.translate(
+                                  offset: Offset(-5.w, 0),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      SizedBox(
+                                        width: 78.w,
+                                        height: 78.w,
+                                        child: Stack(
+                                          alignment: Alignment.center,
+                                          children: [
+                                            Container(
+                                              width: 72.w + (pulse * 5.w),
+                                              height: 72.w + (pulse * 5.w),
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                gradient: RadialGradient(
+                                                  colors: [
+                                                    _neonGreen.withOpacity(glowOpacity),
+                                                    _neonGreen.withOpacity(glowOpacity * 0.42),
+                                                    _neonGreen.withOpacity(0),
+                                                  ],
+                                                  stops: const [0.0, 0.46, 1.0],
+                                                ),
+                                              ),
+                                            ),
+                                            FadeTransition(
+                                              opacity: _logoOpacity,
+                                              child: Transform.rotate(
+                                                angle: _rotation.value,
+                                                child: Transform.scale(
+                                                  scale: _logoScale.value,
+                                                  child: SvgPicture.asset(
+                                                    'assets/images/clipkeo_splash_mark.svg',
+                                                    width: 56.w,
+                                                    height: 56.w,
+                                                    fit: BoxFit.contain,
+                                                    alignment: Alignment.center,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
+                                      SlideTransition(
+                                        position: _wordmarkSlide,
+                                        child: FadeTransition(
+                                          opacity: _wordmarkOpacity,
+                                          child: SvgPicture.asset(
+                                            'assets/images/clipkeo_wordmark.svg',
+                                            width: 101.w,
+                                            height: 34.w,
+                                            fit: BoxFit.contain,
+                                            alignment: Alignment.centerLeft,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
+                              clipBehavior: Clip.none,
                             ),
                           ),
-                          SlideTransition(
-                            position: _wordmarkSlide,
-                            child: FadeTransition(
-                              opacity: _wordmarkOpacity,
-                              child: SvgPicture.asset(
-                                'assets/images/clipkeo_wordmark.svg',
-                                width: 126.w,
-                                height: 42.w,
-                                fit: BoxFit.contain,
-                                alignment: Alignment.centerLeft,
-                              ),
-                            ),
-                          ),
-                          ],
                         ),
                       ),
-                    ],
-                    clipBehavior: Clip.none,
-                  ),
+                    );
+                  },
                 );
               },
             ),
