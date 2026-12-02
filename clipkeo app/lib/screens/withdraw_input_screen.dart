@@ -278,8 +278,12 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
           builder: (context) => WithdrawSuccessScreen(
             amount: inputAmount,
             finalAmount: finalAmount.toString(),
-            bankName: selectedBank?['bank_name'] ?? "Bank",
+            bankName: selectedBank?['bank_name']?.toString() ?? "Bank",
+            accountName: selectedBank?['account_name']?.toString() ?? "-",
+            accountNumber: selectedBank?['account_number']?.toString() ?? "-",
+            withdrawalId: result.withdrawalId,
             withdrawalStatus: result.withdrawalStatus,
+            requestedAt: DateTime.now(),
           ),
         ),
       );
