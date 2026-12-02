@@ -3,13 +3,13 @@ name: Flutter Android CI
 on:
   push:
     branches:
-      - feat/android-ui-ux-refresh
+      - 'feat/**'
     paths:
       - "clipkeo app/**"
       - ".github/workflows/flutter-android-ci.yml"
   pull_request:
     branches:
-      - fix/security-authentication
+      - main
     paths:
       - "clipkeo app/**"
       - ".github/workflows/flutter-android-ci.yml"
