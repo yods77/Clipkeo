@@ -250,7 +250,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
         child: _pages[_selectedIndex],
       ),
       // --- TOMBOL TENGAH: LOGO CLIPKEO DENGAN ANIMASI ---
-      floatingActionButton: AnimatedBuilder(
+      floatingActionButton: _selectedIndex == 7 ? null : AnimatedBuilder(
         animation: _logoAnimationController,
         builder: (context, child) {
           final pulse = math.sin(_logoAnimationController.value * math.pi);
@@ -299,7 +299,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
 
       // --- NAVBAR BAWAH (SOLAR ICONS) ---
-      bottomNavigationBar: Container(
+      bottomNavigationBar: _selectedIndex == 7 ? null : Container(
         // Give BottomAppBar enough room for its notch and navigation labels.
         height: 84.h,
         decoration: BoxDecoration(
