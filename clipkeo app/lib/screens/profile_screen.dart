@@ -408,36 +408,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 )
               : SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 22.h),
+                  padding: EdgeInsets.only(bottom: 22.h),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Header gradient dibuat full-width, bukan card.
                       _buildProfileHeader(),
-                      SizedBox(height: 12.h),
-                      _buildProfileSummaryCards(),
-                      if (!_isStatsLoading && _creatorStats.isNotEmpty) ...[
-                        SizedBox(height: 12.h),
-                        _buildLevelProgressCard(),
-                      ],
-                      SizedBox(height: 10.h),
-                      _buildSocialAccountsCard(),
-                      SizedBox(height: 10.h),
-                      _buildPersonalInfoCard(),
-                      SizedBox(height: 10.h),
-                      _buildRecentActivitiesCard(),
-                      SizedBox(height: 10.h),
-                      _buildPaymentMethodCard(),
-                      SizedBox(height: 18.h),
-                      _buildLogoutButton(),
-                      SizedBox(height: 16.h),
-                      Center(
-                        child: Text(
-                          'Clipkeo · Creator Profile',
-                          style: TextStyle(
-                            color: Colors.white38,
-                            fontSize: 9.sp,
-                            letterSpacing: 0.3,
-                          ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 14.w),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(height: 12.h),
+                            _buildProfileSummaryCards(),
+                            if (!_isStatsLoading && _creatorStats.isNotEmpty) ...[
+                              SizedBox(height: 12.h),
+                              _buildLevelProgressCard(),
+                            ],
+                            SizedBox(height: 10.h),
+                            _buildSocialAccountsCard(),
+                            SizedBox(height: 10.h),
+                            _buildPersonalInfoCard(),
+                            SizedBox(height: 10.h),
+                            _buildRecentActivitiesCard(),
+                            SizedBox(height: 10.h),
+                            _buildPaymentMethodCard(),
+                            SizedBox(height: 18.h),
+                            _buildLogoutButton(),
+                            SizedBox(height: 16.h),
+                            Center(
+                              child: Text(
+                                'Clipkeo · Creator Profile',
+                                style: TextStyle(
+                                  color: Colors.white38,
+                                  fontSize: 9.sp,
+                                  letterSpacing: 0.3,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -660,95 +669,77 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildProfileHeader() {
-    final radius = BorderRadius.circular(22.r);
-
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: const LinearGradient(
+      decoration: const BoxDecoration(
+        // Gradasi menjadi latar langsung halaman profil, tanpa bentuk card.
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF070809),
+            Color(0xFF0D0D0F),
             Color(0xFF172207),
             Color(0xFF202428),
-            Color(0xFF090A0C),
+            Color(0xFF0D0D0F),
           ],
-          stops: [0.0, 0.38, 0.70, 1.0],
+          stops: [0.0, 0.38, 0.72, 1.0],
         ),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.10),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: neonGreen.withValues(alpha: 0.08),
-            blurRadius: 22,
-            offset: const Offset(0, 7),
+      ),
+      child: Stack(
+        clipBehavior: Clip.hardEdge,
+        children: [
+          // Pantulan putih lembut di belakang logo dan notifikasi.
+          Positioned(
+            top: -78.h,
+            right: -42.w,
+            child: Container(
+              width: 210.w,
+              height: 210.w,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: 0.12),
+                    Colors.white.withValues(alpha: 0.035),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.48, 1.0],
+                ),
+              ),
+            ),
           ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.28),
-            blurRadius: 18,
-            offset: const Offset(0, 9),
+          // Cahaya neon hijau lembut di bagian bawah header.
+          Positioned(
+            left: -82.w,
+            bottom: -112.h,
+            child: Container(
+              width: 230.w,
+              height: 230.w,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    neonGreen.withValues(alpha: 0.17),
+                    neonGreen.withValues(alpha: 0.045),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.52, 1.0],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 15.h),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildProfileTopBar(),
+                SizedBox(height: 13.h),
+                _buildProfileHero(),
+              ],
+            ),
           ),
         ],
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Stack(
-          children: [
-            Positioned(
-              top: -82.h,
-              right: -48.w,
-              child: Container(
-                width: 190.w,
-                height: 190.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      Colors.white.withValues(alpha: 0.13),
-                      Colors.white.withValues(alpha: 0.035),
-                      Colors.transparent,
-                    ],
-                    stops: const [0.0, 0.48, 1.0],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              left: -76.w,
-              bottom: -100.h,
-              child: Container(
-                width: 210.w,
-                height: 210.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      neonGreen.withValues(alpha: 0.16),
-                      neonGreen.withValues(alpha: 0.035),
-                      Colors.transparent,
-                    ],
-                    stops: const [0.0, 0.52, 1.0],
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(13.w, 9.h, 13.w, 15.h),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _buildProfileTopBar(),
-                  SizedBox(height: 13.h),
-                  _buildProfileHero(),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
