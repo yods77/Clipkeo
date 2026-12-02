@@ -902,14 +902,17 @@ class _PinInputDialogState extends State<_PinInputDialog> {
         child: Container(
           padding: EdgeInsets.all(21.w),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1E1E),
-            borderRadius: BorderRadius.circular(20.r),
-            border: Border.all(color: Colors.white.withOpacity(0.1)),
+            color: Colors.white.withValues(alpha: 0.055),
+            borderRadius: BorderRadius.circular(18.r),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.08),
+              width: 0.8,
+            ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFC8FF00).withOpacity(0.1),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
+                color: const Color(0xFFC8FF00).withValues(alpha: 0.06),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
               ),
             ],
           ),
@@ -926,10 +929,10 @@ class _PinInputDialogState extends State<_PinInputDialog> {
                 child: Icon(
                   SolarIconsOutline.lockPassword,
                   color: const Color(0xFFC8FF00),
-                  size: 28.sp,
+                  size: 24.sp,
                 ),
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 14.h),
 
               // --- TITLE ---
               Text(
