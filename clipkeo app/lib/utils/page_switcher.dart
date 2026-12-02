@@ -12,25 +12,45 @@ class PageSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 400), // Kecepatan animasi sesuai request
-      transitionBuilder: (Widget child, Animation<double> animation) {
-        // Gabungan Fade (Memudar) dan Slide (Bergeser)
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.05, 0), // Masuk sedikit dari kanan (5%)
-              end: Offset.zero,
-            ).animate(animation),
+    const pageBackground = Color(0xFF08090B);
+
+    return ColoredBox(
+      color: pageBackground,
+      child: ClipRect(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 400),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          layoutBuilder: (currentChild, previousChildren) {
+            return Stack(
+              alignment: Alignment.topLeft,
+              clipBehavior: Clip.hardEdge,
+              children: <Widget>[
+                ...previousChildren,
+                if (currentChild != null) currentChild,
+              ],
+            );
+          },
+          transitionBuilder: (Widget page, Animation<double> animation) {
+            return ClipRect(
+              child: FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0.035, 0),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: page,
+                ),
+              ),
+            );
+          },
+          child: ColoredBox(
+            key: ValueKey<int>(index),
+            color: pageBackground,
             child: child,
           ),
-        );
-      },
-      // Menggunakan Container dengan ValueKey agar animasi terdeteksi oleh Flutter
-      child: Container(
-        key: ValueKey<int>(index), // 🔥 Kunci pemicu animasi
-        child: child,
+        ),
       ),
     );
   }
