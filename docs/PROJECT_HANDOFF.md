@@ -2172,3 +2172,25 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - On device, verify category filtering and unread counts, per-item read state, mark-all-read persistence, delete confirmation and API response, pull-to-refresh, and layout on narrow screens.
 - No merge to `main`.
 
+## 53. Notification Screen Brand Colors and Compact Layout (2026-12-02)
+
+### Owner feedback
+- Notification page appeared black and orange, inconsistent with Clipkeo's black and neon-green brand.
+- Notification cards and their text should be smaller; the user plans a separate later pass to compact cards and typography throughout the entire app.
+
+### Implementation
+- Updated `clipkeo app/lib/screens/notification_screen.dart` on `feat/notification-screen-redesign`.
+- Replaced all orange accent colors with the existing Clipkeo neon green `#C8FF00`: mark-all-read icon, selected filter, unread badges/dots, category icons, refresh indicator, and action links.
+- Kept a near-black page background and dark charcoal cards with neutral grey borders and supporting text.
+- Compacted notification cards: reduced outer margins, card radius, internal padding, category icon size, and vertical spacing.
+- Reduced notification title to 13.sp, message/action text to 11.5.sp, metadata to 10.sp, and filter labels to 11.5.sp. Header title remains 19.sp for hierarchy.
+- Reduced header action buttons and filter-chip height/padding to better fit the screen.
+- No global typography or card sizing changes were made elsewhere in the app; those remain a separate future task.
+- Code commits: `84b8b8f04ffc8e4cac860888ae683ce6e01cab67` (green palette and compact styles), `4d8e26e34620fefba46afb7ad36c63b5072b2cc1` (typography and spacing refinement).
+
+### Validation and local run
+- Confirm the latest GitHub Actions workflow before treating Flutter analysis, tests, or Android build as passed.
+- In VS Code, pull `feat/notification-screen-redesign`, then run `cd "clipkeo app"`, `flutter pub get`, and `flutter run`.
+- Verify selected filter, unread badge, unread dot, action links, and refresh indicator all use neon green; confirm notification cards are visibly more compact and no text is clipped on the device.
+- No merge to `main`.
+
