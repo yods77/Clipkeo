@@ -1182,6 +1182,9 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                 decoration: InputDecoration(
                   hintText: 'Cari campaign...',
                   hintStyle: TextStyle(color: _mutedText, fontSize: 11.5.sp),
+                  isDense: true,
+                  prefixIconConstraints: BoxConstraints(minWidth: 38.w, minHeight: 38.h),
+                  suffixIconConstraints: BoxConstraints(minWidth: 36.w, minHeight: 36.h),
                   prefixIcon: Icon(
                     Icons.search_rounded,
                     color: _secondaryText,
@@ -1232,15 +1235,15 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12.r),
           child: Container(
-            width: 42.w,
-            height: 42.h,
+            width: 38.w,
+            height: 38.h,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12.r),
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.10),
               ),
             ),
-            child: Icon(icon, color: _primaryText, size: 18.sp),
+            child: Icon(icon, color: _primaryText, size: 17.sp),
           ),
         ),
       ),
@@ -1511,7 +1514,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                 ),
               ],
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 9.h),
             if (_isGridView)
               GridView.builder(
                 shrinkWrap: true,
@@ -1833,7 +1836,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
             if (widget.isHome) ...[
               _buildHomeHeader(),
               _buildHomeSearchControls(),
-              SizedBox(height: 12.h),
+              SizedBox(height: 9.h),
               _buildHomeCategoryFilters(),
             ] else ...[
               Padding(
