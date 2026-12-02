@@ -1931,17 +1931,18 @@ The owner confirmed that the native Android splash screen works, but the logo ap
 After installing the responsive-size update, the owner confirmed the overflow warning was gone, but the rotating logo appeared to be clipped by an invisible black frame.
 
 ### Root cause and implementation
-- The animated logo was inside a `78.w × 78.w` `Stack` with Flutter's default clipping behavior.
-- The logo is `56.w`, scales up to 1.28× (71.68.w), and its rotated square bounds can reach approximately 101.4.w. The 78.w slot therefore clipped the corners during rotation.
-- Increased the logo animation slot to `104.w × 104.w` and set its inner `Stack.clipBehavior = Clip.none`.
-- Increased the overall composition viewport to `208.w × 110.w` so the full rotated bounds fit inside the outer `ClipRect` as well.
-- Kept the logo at `56.w`, wordmark at `101.w × 34.w`, 360-degree rotation, scale pulse, glow, slide/fade animation, responsive `LayoutBuilder` / `FittedBox`, 3.2-second timer, and login/session routing unchanged.
-- The final code is in `clipkeo app/lib/screens/video_splash_screen.dart`.
-- Implementation commit: `a65ca0d665eaa9966a77e9e92debe1ea6972923d`; formatting-only follow-up: `e8eb92567c3fb95f6222b5f92fbf3971d425f8f6`.
+- The animated logo is inside a `78.w × 78.w` `Stack` whose default clipping behavior cut off transformed pixels.
+- The `56.w` logo scales to `71.68.w` at 1.28×. Its rotated square bounds can reach approximately `101.4.w`, so the animation needs unclipped overflow space.
+- Set the inner logo `Stack.clipBehavior = Clip.none` so the transformed logo can extend beyond its 78.w layout slot.
+- Increased the outer visible composition viewport to `208.w × 110.w`, while retaining the inner row layout at `188.w × 110.w`. The row remains centered, preserving the existing logo-to-wordmark spacing and final rendered sizes.
+- The outer viewport now has enough room for the full rotation bounds; the logo remains `56.w` and wordmark remains `101.w × 34.w`.
+- Rotation, scale pulse, green glow, wordmark slide/fade, responsive `LayoutBuilder` / `FittedBox`, 3.2-second timer, and login/session routing remain unchanged.
+- Final source file: `clipkeo app/lib/screens/video_splash_screen.dart`.
+- Fix commits: `a65ca0d665eaa9966a77e9e92debe1ea6972923d` (initial clip fix), `e8eb92567c3fb95f6222b5f92fbf3971d425f8f6` (formatting), and `fc5eda06d90e3312743b4dfb7c5d58d8fa8e611e` (preserve original composition spacing while keeping rotation clear).
 - Branch: `feat/android-ui-ux-refresh`; `main` remains unchanged.
 
 ### Validation notes
-- GitHub confirms the final source and layout constraints on the development branch.
-- CI run `46799508866` was pending at the time of this note.
-- The preceding CI run `46798702493` passed analyzer and Flutter tests but failed at Android APK build because the workflow's current Flutter SDK requires Gradle 9.3.1 while the project wrapper is Gradle 8.14.0. This is a pre-existing build-toolchain mismatch, not a Dart analyzer/test failure.
+- GitHub confirms the latest source is present on the development branch.
+- CI run `46799508866` was still running when this entry was updated; verify the final result before claiming CI success.
+- The preceding run `46798702493` passed analyzer and Flutter tests but failed at Android APK build because the workflow Flutter SDK requires Gradle 9.3.1 while the project wrapper is Gradle 8.14.0. This is a build-toolchain mismatch, not a Dart analyzer/test failure.
 - Physical-device confirmation is still required to verify the logo rotates fully without clipping.
