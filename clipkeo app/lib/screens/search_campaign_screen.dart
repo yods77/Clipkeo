@@ -539,17 +539,17 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
             ),
           ],
         ),
-        SizedBox(height: 7.h),
+        SizedBox(height: 5.h),
         ClipRRect(
           borderRadius: BorderRadius.circular(20.r),
           child: LinearProgressIndicator(
             value: remainingRatio,
-            minHeight: 7.h,
+            minHeight: 6.h,
             backgroundColor: Colors.white.withValues(alpha: 0.22),
             valueColor: const AlwaysStoppedAnimation<Color>(_lime),
           ),
         ),
-        SizedBox(height: 5.h),
+        SizedBox(height: 3.h),
         Text(
           _formatRupiah(remainingBudget),
           style: TextStyle(
@@ -645,31 +645,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                           ),
                         ),
                         const Spacer(),
-                        Container(
-                          width: 48.w,
-                          height: 48.h,
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.42),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: _lime.withValues(alpha: 0.42),
-                            ),
-                          ),
-                          child: IconButton(
-                            onPressed: () => _openCampaign(campaign),
-                            tooltip: 'Lihat detail campaign',
-                            padding: EdgeInsets.zero,
-                            constraints: BoxConstraints.tightFor(
-                              width: 48.w,
-                              height: 48.h,
-                            ),
-                            icon: Icon(
-                              Icons.info_outline_rounded,
-                              color: _lime,
-                              size: 22.sp,
-                            ),
-                          ),
-                        ),
+
                       ],
                     ),
                     const Spacer(),
@@ -759,9 +735,9 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                         ],
                       ],
                     ),
-                    SizedBox(height: 13.h),
+                    SizedBox(height: 9.h),
                     Container(
-                      padding: EdgeInsets.all(12.w),
+                      padding: EdgeInsets.all(9.w),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.38),
                         borderRadius: BorderRadius.circular(13.r),
@@ -781,19 +757,19 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                                   'SKEMA REWARD',
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.70),
-                                    fontSize: 9.sp,
+                                    fontSize: 8.sp,
                                     fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.55,
+                                    letterSpacing: 0.45,
                                   ),
                                 ),
-                                SizedBox(height: 5.h),
+                                SizedBox(height: 4.h),
                                 Text(
                                   reward['value']!,
                                   maxLines: 2,
                                   softWrap: true,
                                   style: TextStyle(
                                     color: _lime,
-                                    fontSize: 15.sp,
+                                    fontSize: 13.sp,
                                     fontWeight: FontWeight.w900,
                                   ),
                                 ),
@@ -804,8 +780,8 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.72),
-                                    fontSize: 9.sp,
-                                    height: 1.2,
+                                    fontSize: 8.sp,
+                                    height: 1.15,
                                   ),
                                 ),
                               ],
@@ -813,8 +789,8 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                           ),
                           Container(
                             width: 1,
-                            height: 52.h,
-                            margin: EdgeInsets.symmetric(horizontal: 11.w),
+                            height: 44.h,
+                            margin: EdgeInsets.symmetric(horizontal: 8.w),
                             color: Colors.white.withValues(alpha: 0.16),
                           ),
                           Expanded(
@@ -826,23 +802,23 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                                   'MIN. VIEWS',
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.70),
-                                    fontSize: 9.sp,
+                                    fontSize: 8.sp,
                                     fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.55,
+                                    letterSpacing: 0.45,
                                   ),
                                 ),
-                                SizedBox(height: 5.h),
+                                SizedBox(height: 4.h),
                                 Text(
                                   minViewsLabel,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 14.sp,
+                                    fontSize: 12.sp,
                                     fontWeight: FontWeight.w900,
                                   ),
                                 ),
-                                SizedBox(height: 3.h),
+                                SizedBox(height: 2.h),
                                 Text(
                                   minViews > 0
                                       ? 'Syarat minimum campaign'
@@ -851,8 +827,8 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.72),
-                                    fontSize: 9.sp,
-                                    height: 1.2,
+                                    fontSize: 8.sp,
+                                    height: 1.15,
                                   ),
                                 ),
                               ],
@@ -861,7 +837,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                         ],
                       ),
                     ),
-                    SizedBox(height: 12.h),
+                    SizedBox(height: 8.h),
                     _buildHeroBudgetProgress(campaign),
                   ],
                 ),
