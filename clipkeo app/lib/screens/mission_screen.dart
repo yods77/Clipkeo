@@ -398,7 +398,7 @@ class _MissionScreenState extends State<MissionScreen>
                 ),
               ),
               Padding(
-                padding: EdgeInsets.all(15.w),
+                padding: EdgeInsets.all(13.w),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -440,7 +440,7 @@ class _MissionScreenState extends State<MissionScreen>
                         _buildStatusBadge(status),
                       ],
                     ),
-                    SizedBox(height: 14.h),
+                    SizedBox(height: 10.h),
                     IntrinsicHeight(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -454,7 +454,7 @@ class _MissionScreenState extends State<MissionScreen>
                               accent: Colors.white70,
                             ),
                           ),
-                          SizedBox(width: 10.w),
+                          SizedBox(width: 8.w),
                           Expanded(
                             child: _buildMetricTile(
                               icon: status == 'approved'
@@ -570,12 +570,12 @@ class _MissionScreenState extends State<MissionScreen>
     required Color accent,
   }) {
     return Container(
-      constraints: BoxConstraints(minHeight: 91.h),
-      padding: EdgeInsets.all(11.w),
+      constraints: BoxConstraints(minHeight: 74.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 7.h),
       decoration: BoxDecoration(
-        color: _surfaceColor,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: _borderColor.withOpacity(0.75)),
+        color: _surfaceColor.withOpacity(0.80),
+        borderRadius: BorderRadius.circular(11.r),
+        border: Border.all(color: _borderColor.withOpacity(0.58)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -583,8 +583,8 @@ class _MissionScreenState extends State<MissionScreen>
         children: [
           Row(
             children: [
-              Icon(icon, color: accent, size: 15.sp),
-              SizedBox(width: 5.w),
+              Icon(icon, color: accent, size: 12.5.sp),
+              SizedBox(width: 4.w),
               Expanded(
                 child: Text(
                   label,
@@ -592,35 +592,35 @@ class _MissionScreenState extends State<MissionScreen>
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: Colors.white54,
-                    fontSize: 9.5.sp,
+                    fontSize: 8.5.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
           ),
-          SizedBox(height: 9.h),
+          SizedBox(height: 6.h),
           Text(
             value,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: accent,
-              fontSize: 14.sp,
-              height: 1.15,
+              fontSize: 11.5.sp,
+              height: 1.1,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.2,
             ),
           ),
-          SizedBox(height: 4.h),
+          SizedBox(height: 3.h),
           Text(
             caption,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: Colors.white38,
-              fontSize: 9.sp,
-              height: 1.25,
+              fontSize: 8.sp,
+              height: 1.15,
             ),
           ),
         ],
