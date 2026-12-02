@@ -560,7 +560,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
                             child: Text(
                               category == 'Kampanye'
                                   ? 'Kampanye baru'
-                                  : 'Dari Tim Clipkeo',
+                                  : category == 'Submission'
+                                      ? 'Aktivitas submission'
+                                      : category == 'Saldo'
+                                          ? 'Aktivitas saldo'
+                                          : 'Informasi',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
