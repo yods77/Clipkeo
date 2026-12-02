@@ -122,6 +122,12 @@ Route::middleware('auth:sanctum')->group(function () {
             ->whereIn('status', ['pending', 'processing', 'completed'])
             ->sum('amount_requested');
 
+        // Saldo yang masih menunggu proses penarikan (pending/processing).
+        $pendingBalance = DB::table('withdrawal_requests')
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['pending', 'processing'])
+            ->sum('amount_requested');
+
         return response()->json([
             'status' => true,
             'data' => [
@@ -132,6 +138,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 'transactions' => $transactions,
                 'total_income' => (int) $totalIncome,
                 'total_withdrawal' => (int) $totalWithdrawal,
+                'pending_balance' => (int) $pendingBalance,
                 'unread_notifications_count' => $user->unreadNotifications()->count(),
                 'payout_methods' => $user->payoutMethods,
                 'service_fee_pct' => 0.10,
