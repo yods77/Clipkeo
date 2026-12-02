@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 import 'screens/video_splash_screen.dart';
-import 'utils/splash_lifecycle_observer.dart';
 import 'package:firebase_core/firebase_core.dart'; // 1. Import ini
 import 'package:firebase_messaging/firebase_messaging.dart'; // 2. Import ini
 import 'package:provider/provider.dart'; // 🔥 Import Provider
@@ -73,15 +72,22 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  static const MethodChannel _androidLifecycleChannel =
+      MethodChannel('com.clipkeo/app_lifecycle');
+
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
-  late final SplashLifecycleObserver _splashLifecycleObserver;
 
   @override
   void initState() {
     super.initState();
-    _splashLifecycleObserver = SplashLifecycleObserver(
-      onResume: _restartSplashScreen,
-    )..start();
+    _androidLifecycleChannel.setMethodCallHandler(_handleAndroidLifecycle);
+  }
+
+  Future<void> _handleAndroidLifecycle(MethodCall call) async {
+    if (call.method == 'activityResumedFromBackground') {
+      debugPrint('[Clipkeo] Android Activity returned from background.');
+      _restartSplashScreen();
+    }
   }
 
   void _restartSplashScreen() {
@@ -89,8 +95,12 @@ class _MyAppState extends State<MyApp> {
       if (!mounted) return;
 
       final navigator = _navigatorKey.currentState;
-      if (navigator == null) return;
+      if (navigator == null) {
+        debugPrint('[Clipkeo] Splash replay skipped: Navigator not ready.');
+        return;
+      }
 
+      debugPrint('[Clipkeo] Recreating VideoSplashScreen.');
       navigator.pushAndRemoveUntil<void>(
         PageRouteBuilder<void>(
           pageBuilder: (context, animation, secondaryAnimation) =>
@@ -105,7 +115,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void dispose() {
-    _splashLifecycleObserver.dispose();
+    _androidLifecycleChannel.setMethodCallHandler(null);
     super.dispose();
   }
 
