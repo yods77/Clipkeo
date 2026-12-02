@@ -1323,3 +1323,9 @@ A Flutter widget test was added at `test/splash_brand_assets_test.dart` to verif
 ## 33. Splash composition sizing refinement — 2026-12-02
 
 The final splash composition uses a `70.w` logo mark, a `126.w × 42.w` wordmark, and a `224.w × 110.w` animation viewport to match the owner-provided square composition reference. The logo's 1.28 maximum scale and 96.w maximum glow fit inside a 98.w animation slot. A small horizontal offset centers the visible artwork bounds. This sizing is recorded in commit `d32065198f7b9735b17e4bf7dd42254de7e4f5e6`; formatting cleanup followed in `81059d61a5d47dca10877a4ccb56f20d18791fdf`. Verify CI on the final commit before marking validation complete.
+
+---
+
+## 34. Video splash size and overflow correction — 2026-12-02
+
+After the owner tested the prior splash APK, their screenshot showed the combined mark and wordmark was still too large and Flutter displayed `RIGHT OVERFLOWED BY 14 PIXELS`. The splash composition was reduced by approximately 20% (logo mark 70.w to 56.w; wordmark 126.w × 42.w to 101.w × 34.w). The viewport was reduced from 224.w to 188.w. Responsive sizing uses `LayoutBuilder` (maximum 82% of available width), `FittedBox(BoxFit.scaleDown)`, and `ClipRect` to constrain the animated composition on narrow screens. Original assets, animation timing, glow, black background, and navigation behavior remain unchanged. Source commit: `21ee9a129b89b1aebf7aaccec5c3feb5280e17e5`. CI and a new physical-device install remain required before acceptance. No merge to `main`.
