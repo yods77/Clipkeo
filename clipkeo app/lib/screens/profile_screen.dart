@@ -384,7 +384,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _buildSectionCard(
                           child: Center(
                             child: Padding(
-                              padding: EdgeInsets.all(16.h),
+                              padding: EdgeInsets.all(13.h),
                               child: CircularProgressIndicator(
                                 color: neonGreen,
                                 strokeWidth: 2,
@@ -398,7 +398,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             'Statistik belum dapat dimuat. Tarik layar ke bawah untuk mencoba lagi.',
                             style: TextStyle(
                               color: Colors.white60,
-                              fontSize: 12.sp,
+                              fontSize: 11.5.sp,
                             ),
                           ),
                         )
@@ -418,7 +418,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _buildPaymentMethodCard(),
                       SizedBox(height: 18.h),
                       _buildLogoutButton(),
-                      SizedBox(height: 20.h),
+                      SizedBox(height: 16.h),
                       Center(
                         child: Text(
                           'Clipkeo · Creator Profile',
