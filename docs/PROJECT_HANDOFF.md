@@ -1803,3 +1803,40 @@ flutter build apk --debug
 4. Uji ulang Pending, Disetujui, Ditolak, pull-to-refresh, dan perpindahan tab.
 5. Pertahankan background fade sebagai desain yang disetujui pemilik; jangan mengubah desain ini tanpa arahan baru.
 6. **Jangan merge ke `main`** sebelum pemilik menyetujui seluruh validasi.
+
+## 35. Android CI dan pemeriksaan lanjutan (2026-12-02)
+
+### Status repository
+- Branch kerja: `feat/android-ui-ux-refresh`.
+- Commit terakhir sebelum CI: `9f89d9fe64f2c8be0b3ee4332efa294d01a6223f` — `fix(android): correct splash vector bounds and XML structure`.
+- Commit CI: `791688133f4704b480c6c6163cb2f1218afb5a6b` — `ci(android): add Flutter analyze test and debug build workflow`.
+- `main` tidak diubah dan tidak ada merge.
+
+### CI yang ditambahkan
+- File: `.github/workflows/flutter-android-ci.yml`.
+- Trigger push hanya pada `feat/android-ui-ux-refresh` untuk perubahan di `clipkeo app/**` atau workflow ini.
+- Trigger pull request hanya untuk PR menuju `fix/security-authentication`, dengan filter path yang sama.
+- Job menggunakan Java 17, Flutter stable, lalu menjalankan `flutter pub get`, `flutter analyze`, `flutter test`, dan `flutter build apk --debug`.
+- Jika seluruh langkah berhasil, APK debug diunggah sebagai artifact selama 7 hari.
+- Permission workflow dibatasi ke `contents: read`; tidak ada secret atau signing release yang digunakan.
+
+### Pemeriksaan statis splash screen
+- Native Android 12+ styles (normal dan night) merujuk `@drawable/ic_splash_logo_system`.
+- Resource splash system memakai canvas persegi 288dp dan grup transform untuk menempatkan logo lebar di dalam safe area.
+- Resource legacy menggunakan vector `ic_splash_logo`; launch background memakai latar hitam.
+- Dua file vector legacy dan system sudah diperiksa secara statis pada branch. Pemeriksaan XML oleh Android Gradle build tetap menjadi verifikasi definitif.
+- Flutter splash menampilkan satu logo SVG, animasi putar/membesar, dan navigasi setelah 3,2 detik. Firebase Messaging listener dan pengambilan sesi login juga terlihat pada source.
+
+### Status validasi
+- Workflow sudah dibuat dan diverifikasi melalui GitHub Contents API.
+- Pemeriksaan workflow runs segera setelah commit belum menampilkan run; belum ada hasil CI yang dapat dinyatakan lulus/gagal.
+- Tidak ada akses ke Windows/Laragon/Flutter SDK dan perangkat Android pemilik dari sesi ini. Karena itu `dart format`, `flutter analyze`, `flutter test`, APK build lokal, dan uji visual OPPO belum dijalankan di sesi ini.
+- Tidak ada perubahan pada wallet, ledger, withdrawal, reward, campaign status, submission, atau backend.
+
+### Next action
+1. Periksa tab Actions untuk workflow **Flutter Android CI** pada branch ini dan tunggu hasil run pertama.
+2. Jika gagal, perbaiki berdasarkan log job; jangan menonaktifkan test atau analyzer untuk sekadar membuat CI hijau.
+3. Jalankan regresi native splash pada Android 12+ dan Android versi lebih lama; periksa logo tidak terpotong pada mode terang/gelap dan transisi ke Flutter splash tidak berkedip.
+4. Jalankan seluruh smoke test marketplace, profile, submission, wallet, notification, dan navigation pada perangkat.
+5. Perbarui handoff dengan SHA dan hasil tes yang benar-benar diamati.
+6. Jangan merge ke `main`; integrasi ke `fix/security-authentication` juga menunggu review dan persetujuan pemilik.
