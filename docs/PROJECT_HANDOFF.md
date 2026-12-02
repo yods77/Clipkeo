@@ -1870,3 +1870,26 @@ The owner confirmed that the native Android splash screen works, but the logo ap
 - Workflow change commit: `dd50fbf8df5ac44274b5fb2f5a64e5e29acaec00`.
 - Follow-up run: `46793786975`, queued at the time of this entry. Do not report success until its final status and job steps are checked.
 - This is a CI policy adjustment only; no application source, business logic, or lint rules were changed.
+
+## 38. Original Clipkeo wordmark animation (2026-12-02)
+
+### Owner-provided brand assets
+- The owner supplied `clipkeo_logo.svg` as the original green logo mark, `Teks.svg` as the white Clipkeo wordmark, and `1.png` as the desired combined visual reference.
+- Added original mark to `clipkeo app/assets/images/clipkeo_splash_mark.svg`.
+- Added the wordmark to `clipkeo app/assets/images/clipkeo_wordmark.svg`. Its SVG viewBox was tightened from the large mostly-empty canvas to `274 380 315 104` so Flutter renders the paths at the intended size without excess transparent padding. The vector paths and white styling were retained.
+- Existing `clipkeo_logo_mark.svg` and other app branding assets were left unchanged.
+
+### Splash implementation
+- Updated `clipkeo app/lib/screens/video_splash_screen.dart`.
+- The original mark is displayed on the left; the white wordmark is displayed on the right, following the supplied `1.png` composition.
+- The mark retains its full 360-degree rotation, scale-up/return animation, and green glow.
+- The wordmark slides in from the right after the mark completes its rotation (from 72% to 100% of the 1.8-second logo animation), with a fade-in.
+- The final composition is centered on the black splash background. The 3.2-second navigation timer and existing login/session routing are unchanged.
+- The logo animation viewport was widened to avoid clipping the enlarged mark/glow during rotation.
+
+### Test and validation
+- Added `clipkeo app/test/splash_brand_assets_test.dart` to load both SVG assets through `flutter_svg` and assert that they render without widget exceptions.
+- Asset paths are covered by the existing `assets/images/` declaration in `pubspec.yaml`; no dependency change was needed.
+- CI run `46797614173` was running on commit `21c32037844d954aec75af943a864c370e8453b8` at handoff time. Verify final job results before claiming analysis, widget test, or APK build passed.
+- Visual confirmation on the owner's OPPO device is still required; no physical-device test was performed in this session.
+- Work remains on `feat/android-ui-ux-refresh`. `main` SHA remains `3d291f00024df157218b03b2983478bd5d61e826`; no merge was performed.
