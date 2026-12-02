@@ -433,12 +433,12 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     );
   }
 
-  Widget _categoryBadge(String? category) {
+  Widget _categoryBadge(String? category, {bool compact = false}) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 5.h),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 7.w : 9.w, vertical: compact ? 4.h : 5.h),
       decoration: BoxDecoration(
         color: _lime.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(7.r),
+        borderRadius: BorderRadius.circular(compact ? 6.r : 7.r),
         border: Border.all(color: _lime.withValues(alpha: 0.18)),
       ),
       child: Text(
@@ -447,14 +447,14 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: _lime,
-          fontSize: 11.sp,
+          fontSize: compact ? 9.5.sp : 11.sp,
           fontWeight: FontWeight.w700,
         ),
       ),
     );
   }
 
-  Widget _budgetProgress(Map<String, dynamic> campaign, {bool compact = false}) {
+  Widget _budgetProgress(Map<String, dynamic> campaign, {bool compact = false, bool dense = false}) {
     final total = _toDouble(campaign['reward_amount']);
     final remaining = _toDouble(campaign['remaining_budget']);
     if (total <= 0) return const SizedBox.shrink();
@@ -470,35 +470,35 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
               'Budget tersisa',
               style: TextStyle(
                 color: _mutedText,
-                fontSize: compact ? 9.sp : 11.sp,
+                fontSize: dense ? 8.5.sp : compact ? 9.sp : 11.sp,
               ),
             ),
             Text(
               (progress * 100).round().toString() + '%',
               style: TextStyle(
                 color: _lime,
-                fontSize: compact ? 9.sp : 11.sp,
+                fontSize: dense ? 8.5.sp : compact ? 9.sp : 11.sp,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ],
         ),
-        SizedBox(height: compact ? 5.h : 7.h),
+        SizedBox(height: compact ? (dense ? 4.h : 5.h) : 7.h),
         ClipRRect(
           borderRadius: BorderRadius.circular(16.r),
           child: LinearProgressIndicator(
             value: progress,
-            minHeight: compact ? 4.h : 6.h,
+            minHeight: compact ? (dense ? 3.5.h : 4.h) : 6.h,
             backgroundColor: Colors.white.withValues(alpha: 0.09),
             valueColor: const AlwaysStoppedAnimation<Color>(_lime),
           ),
         ),
-        SizedBox(height: compact ? 4.h : 6.h),
+        SizedBox(height: compact ? (dense ? 3.h : 4.h) : 6.h),
         Text(
           _formatRupiah(remaining),
           style: TextStyle(
             color: _primaryText,
-            fontSize: compact ? 10.sp : 12.sp,
+            fontSize: dense ? 9.sp : compact ? 10.sp : 12.sp,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -506,7 +506,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     );
   }
 
-  Widget _buildHeroBudgetProgress(Map<String, dynamic> campaign) {
+  Widget _buildHeroBudgetProgress(Map<String, dynamic> campaign, {bool compact = false}) {
     final totalBudget = _toDouble(campaign['reward_amount']);
     final remainingBudget = _toDouble(campaign['remaining_budget']);
 
@@ -523,7 +523,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
               'BUDGET TERSISA',
               style: TextStyle(
                 color: Colors.white.withValues(alpha: 0.78),
-                fontSize: 10.sp,
+                fontSize: compact ? 9.sp : 10.sp,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.55,
               ),
@@ -533,28 +533,28 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
               '${(remainingRatio * 100).round()}%',
               style: TextStyle(
                 color: _lime,
-                fontSize: 11.sp,
+                fontSize: compact ? 10.sp : 11.sp,
                 fontWeight: FontWeight.w800,
               ),
             ),
           ],
         ),
-        SizedBox(height: 5.h),
+        SizedBox(height: compact ? 4.h : 5.h),
         ClipRRect(
           borderRadius: BorderRadius.circular(20.r),
           child: LinearProgressIndicator(
             value: remainingRatio,
-            minHeight: 6.h,
+            minHeight: compact ? 5.h : 6.h,
             backgroundColor: Colors.white.withValues(alpha: 0.22),
             valueColor: const AlwaysStoppedAnimation<Color>(_lime),
           ),
         ),
-        SizedBox(height: 3.h),
+        SizedBox(height: compact ? 2.h : 3.h),
         Text(
           _formatRupiah(remainingBudget),
           style: TextStyle(
             color: Colors.white,
-            fontSize: 12.sp,
+            fontSize: compact ? 10.sp : 12.sp,
             fontWeight: FontWeight.w800,
           ),
         ),
@@ -562,7 +562,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     );
   }
 
-  Widget _buildHeroCard(Map<String, dynamic> campaign) {
+  Widget _buildHeroCard(Map<String, dynamic> campaign, {bool compact = false}) {
     final reward = _rewardSummary(campaign);
     final title = (campaign['title'] ?? 'Campaign tanpa judul').toString();
     final company = (campaign['company_name'] ?? 'Publisher').toString();
@@ -575,10 +575,10 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     final platforms = _platforms(campaign);
 
     return Container(
-      height: 350.h,
+      height: compact ? 320.h : 350.h,
       decoration: BoxDecoration(
         color: _surface,
-        borderRadius: BorderRadius.circular(22.r),
+        borderRadius: BorderRadius.circular(compact ? 20.r : 22.r),
         border: Border.all(color: _lime.withValues(alpha: 0.22)),
         boxShadow: [
           BoxShadow(
@@ -613,7 +613,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                 ),
               ),
               Padding(
-                padding: EdgeInsets.all(16.w),
+                padding: EdgeInsets.all(compact ? 13.w : 16.w),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -621,8 +621,8 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                       children: [
                         Container(
                           padding: EdgeInsets.symmetric(
-                            horizontal: 10.w,
-                            vertical: 7.h,
+                            horizontal: compact ? 8.w : 10.w,
+                            vertical: compact ? 5.h : 7.h,
                           ),
                           decoration: BoxDecoration(
                             color: _lime,
@@ -638,7 +638,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                             'CAMPAIGN TERBARU',
                             style: TextStyle(
                               color: _background,
-                              fontSize: 10.sp,
+                              fontSize: compact ? 9.sp : 10.sp,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0.45,
                             ),
@@ -651,7 +651,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                     const Spacer(),
                     if (platforms.isNotEmpty) ...[
                       _platformChips(campaign, compact: true),
-                      SizedBox(height: 9.h),
+                      SizedBox(height: compact ? 7.h : 9.h),
                     ],
                     Text(
                       title,
@@ -659,7 +659,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 22.sp,
+                        fontSize: compact ? 19.sp : 22.sp,
                         height: 1.12,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.35,
@@ -672,13 +672,13 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                         ],
                       ),
                     ),
-                    SizedBox(height: 7.h),
+                    SizedBox(height: compact ? 5.h : 7.h),
                     Row(
                       children: [
                         Icon(
                           Icons.business_outlined,
                           color: Colors.white.withValues(alpha: 0.72),
-                          size: 14.sp,
+                          size: compact ? 12.sp : 14.sp,
                         ),
                         SizedBox(width: 5.w),
                         Expanded(
@@ -688,18 +688,18 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.84),
-                              fontSize: 11.sp,
+                              fontSize: compact ? 10.sp : 11.sp,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
                         if (deadline.isNotEmpty && deadline != '-') ...[
-                          SizedBox(width: 8.w),
+                          SizedBox(width: compact ? 6.w : 8.w),
                           Container(
-                            constraints: BoxConstraints(maxWidth: 112.w),
+                            constraints: BoxConstraints(maxWidth: compact ? 100.w : 112.w),
                             padding: EdgeInsets.symmetric(
-                              horizontal: 8.w,
-                              vertical: 5.h,
+                              horizontal: compact ? 7.w : 8.w,
+                              vertical: compact ? 4.h : 5.h,
                             ),
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.34),
@@ -714,7 +714,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                                 Icon(
                                   Icons.schedule_rounded,
                                   color: Colors.white.withValues(alpha: 0.72),
-                                  size: 11.sp,
+                                  size: compact ? 10.sp : 11.sp,
                                 ),
                                 SizedBox(width: 4.w),
                                 Flexible(
@@ -724,7 +724,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 9.sp,
+                                      fontSize: compact ? 8.sp : 9.sp,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -735,12 +735,12 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                         ],
                       ],
                     ),
-                    SizedBox(height: 9.h),
+                    SizedBox(height: compact ? 7.h : 9.h),
                     Container(
-                      padding: EdgeInsets.all(9.w),
+                      padding: EdgeInsets.all(compact ? 7.w : 9.w),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.38),
-                        borderRadius: BorderRadius.circular(13.r),
+                        borderRadius: BorderRadius.circular(compact ? 11.r : 13.r),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.14),
                         ),
@@ -757,19 +757,19 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                                   'SKEMA REWARD',
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.70),
-                                    fontSize: 8.sp,
+                                    fontSize: compact ? 7.5.sp : 8.sp,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 0.45,
                                   ),
                                 ),
-                                SizedBox(height: 4.h),
+                                SizedBox(height: compact ? 3.h : 4.h),
                                 Text(
                                   reward['value']!,
                                   maxLines: 2,
                                   softWrap: true,
                                   style: TextStyle(
                                     color: _lime,
-                                    fontSize: 13.sp,
+                                    fontSize: compact ? 11.5.sp : 13.sp,
                                     fontWeight: FontWeight.w900,
                                   ),
                                 ),
@@ -780,7 +780,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.72),
-                                    fontSize: 8.sp,
+                                    fontSize: compact ? 7.5.sp : 8.sp,
                                     height: 1.15,
                                   ),
                                 ),
@@ -789,8 +789,8 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                           ),
                           Container(
                             width: 1,
-                            height: 44.h,
-                            margin: EdgeInsets.symmetric(horizontal: 8.w),
+                            height: compact ? 38.h : 44.h,
+                            margin: EdgeInsets.symmetric(horizontal: compact ? 6.w : 8.w),
                             color: Colors.white.withValues(alpha: 0.16),
                           ),
                           Expanded(
@@ -814,7 +814,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 12.sp,
+                                    fontSize: compact ? 10.5.sp : 12.sp,
                                     fontWeight: FontWeight.w900,
                                   ),
                                 ),
@@ -837,8 +837,8 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                         ],
                       ),
                     ),
-                    SizedBox(height: 8.h),
-                    _buildHeroBudgetProgress(campaign),
+                    SizedBox(height: compact ? 6.h : 8.h),
+                    _buildHeroBudgetProgress(campaign, compact: compact),
                   ],
                 ),
               ),
@@ -849,14 +849,14 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     );
   }
 
-  Widget _buildGridCard(Map<String, dynamic> campaign) {
+  Widget _buildGridCard(Map<String, dynamic> campaign, {bool compact = false}) {
     final reward = _rewardSummary(campaign);
     final title = (campaign['title'] ?? 'Campaign tanpa judul').toString();
     final company = (campaign['company_name'] ?? 'Publisher').toString();
 
     return Material(
       color: _surface,
-      borderRadius: BorderRadius.circular(15.r),
+      borderRadius: BorderRadius.circular(compact ? 13.r : 15.r),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _openCampaign(campaign),
@@ -869,23 +869,23 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                height: 105.h,
+                height: compact ? 88.h : 105.h,
                 width: double.infinity,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     _campaignImage(campaign),
                     Positioned(
-                      top: 9.h,
-                      left: 9.w,
-                      child: _categoryBadge(campaign['category']?.toString()),
+                      top: compact ? 7.h : 9.h,
+                      left: compact ? 7.w : 9.w,
+                      child: _categoryBadge(campaign['category']?.toString(), compact: compact),
                     ),
                   ],
                 ),
               ),
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(11.w, 10.h, 11.w, 11.h),
+                  padding: compact ? EdgeInsets.fromLTRB(9.w, 8.h, 9.w, 9.h) : EdgeInsets.fromLTRB(11.w, 10.h, 11.w, 11.h),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -895,19 +895,19 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: _primaryText,
-                          fontSize: 13.sp,
+                          fontSize: compact ? 11.5.sp : 13.sp,
                           height: 1.2,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      SizedBox(height: 4.h),
+                      SizedBox(height: compact ? 3.h : 4.h),
                       Text(
                         company,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: _mutedText, fontSize: 10.sp),
+                        style: TextStyle(color: _mutedText, fontSize: compact ? 9.sp : 10.sp),
                       ),
-                      SizedBox(height: 7.h),
+                      SizedBox(height: compact ? 5.h : 7.h),
                       _platformChips(campaign, compact: true),
                       const Spacer(),
                       Text(
@@ -916,7 +916,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: _lime,
-                          fontSize: 13.sp,
+                          fontSize: compact ? 11.5.sp : 13.sp,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -925,11 +925,11 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                         reward['detail']!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: _secondaryText, fontSize: 9.sp),
+                        style: TextStyle(color: _secondaryText, fontSize: compact ? 8.sp : 9.sp),
                       ),
-                      SizedBox(height: 8.h),
-                      _budgetProgress(campaign, compact: true),
-                      SizedBox(height: 8.h),
+                      SizedBox(height: compact ? 6.h : 8.h),
+                      _budgetProgress(campaign, compact: true, dense: compact),
+                      SizedBox(height: compact ? 6.h : 8.h),
                       Row(
                         children: [
                           Expanded(
@@ -937,7 +937,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                               'Lihat Detail',
                               style: TextStyle(
                                 color: _primaryText,
-                                fontSize: 11.sp,
+                                fontSize: compact ? 10.sp : 11.sp,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -945,7 +945,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                           Icon(
                             Icons.arrow_forward_rounded,
                             color: _lime,
-                            size: 15.sp,
+                            size: compact ? 14.sp : 15.sp,
                           ),
                         ],
                       ),
@@ -1097,7 +1097,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
 
   Widget _buildHomeHeader() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(18.w, 14.h, 16.w, 14.h),
+      padding: EdgeInsets.fromLTRB(14.w, 10.h, 12.w, 8.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -1107,11 +1107,11 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ClipkeoBrandLockup(
-                  markWidth: 33.w,
-                  markHeight: 20.h,
-                  wordmarkWidth: 60.w,
-                  wordmarkHeight: 20.h,
-                  gap: 4.w,
+                  markWidth: 29.w,
+                  markHeight: 18.h,
+                  wordmarkWidth: 54.w,
+                  wordmarkHeight: 18.h,
+                  gap: 3.w,
                 ),
                 SizedBox(height: 4.h),
                 Text(
@@ -1120,7 +1120,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: _secondaryText,
-                    fontSize: 10.5.sp,
+                    fontSize: 9.5.sp,
                   ),
                 ),
               ],
@@ -1129,20 +1129,26 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
           IconButton(
             tooltip: 'Muat ulang campaign',
             onPressed: _refreshCampaigns,
+            padding: EdgeInsets.all(5.w),
+            constraints: BoxConstraints.tightFor(width: 36.w, height: 36.h),
+            visualDensity: VisualDensity.compact,
             icon: Icon(
               Icons.refresh_rounded,
               color: _secondaryText,
-              size: 21.sp,
+              size: 18.sp,
             ),
           ),
           if (widget.onShowNotification != null)
             IconButton(
               tooltip: 'Notifikasi',
               onPressed: widget.onShowNotification,
+              padding: EdgeInsets.all(5.w),
+              constraints: BoxConstraints.tightFor(width: 36.w, height: 36.h),
+              visualDensity: VisualDensity.compact,
               icon: Icon(
                 Icons.notifications_none_rounded,
                 color: _secondaryText,
-                size: 21.sp,
+                size: 18.sp,
               ),
             ),
         ],
@@ -1152,15 +1158,15 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
 
   Widget _buildHomeSearchControls() {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      padding: EdgeInsets.symmetric(horizontal: 14.w),
       child: Row(
         children: [
           Expanded(
             child: Container(
-              height: 49.h,
+              height: 42.h,
               decoration: BoxDecoration(
                 color: _surfaceElevated,
-                borderRadius: BorderRadius.circular(14.r),
+                borderRadius: BorderRadius.circular(12.r),
                 border: Border.all(
                   color: Colors.white.withValues(alpha: 0.10),
                 ),
@@ -1168,7 +1174,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
               child: TextField(
                 controller: _searchController,
                 onChanged: _onSearchChanged,
-                style: TextStyle(color: _primaryText, fontSize: 13.sp),
+                style: TextStyle(color: _primaryText, fontSize: 11.5.sp),
                 cursorColor: _lime,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
@@ -1177,7 +1183,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                   prefixIcon: Icon(
                     Icons.search_rounded,
                     color: _secondaryText,
-                    size: 21.sp,
+                    size: 18.sp,
                   ),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
@@ -1194,12 +1200,12 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                         )
                       : null,
                   border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(vertical: 14.h),
+                  contentPadding: EdgeInsets.symmetric(vertical: 10.h),
                 ),
               ),
             ),
           ),
-          SizedBox(width: 9.w),
+          SizedBox(width: 7.w),
           _homeActionButton(
             icon: Icons.swap_vert_rounded,
             tooltip: 'Urutkan campaign',
@@ -1219,20 +1225,20 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
       message: tooltip,
       child: Material(
         color: _surfaceElevated,
-        borderRadius: BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(12.r),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(14.r),
           child: Container(
-            width: 49.w,
-            height: 49.h,
+            width: 42.w,
+            height: 42.h,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14.r),
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.10),
               ),
             ),
-            child: Icon(icon, color: _primaryText, size: 21.sp),
+            child: Icon(icon, color: _primaryText, size: 18.sp),
           ),
         ),
       ),
@@ -1242,7 +1248,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
   Widget _buildHomeCategoryFilters() {
     if (_isLoadingCategories) {
       return SizedBox(
-        height: 44.h,
+        height: 38.h,
         child: const Center(
           child: SizedBox(
             width: 18,
@@ -1260,9 +1266,9 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
           Expanded(
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.only(left: 16.w, right: 8.w),
+              padding: EdgeInsets.only(left: 14.w, right: 6.w),
               itemCount: _categories.length,
-              separatorBuilder: (_, __) => SizedBox(width: 8.w),
+              separatorBuilder: (_, __) => SizedBox(width: 6.w),
               itemBuilder: (context, index) {
                 final category = _categories[index];
                 final selected = category == _selectedCategory;
@@ -1279,23 +1285,23 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                         : Colors.white.withValues(alpha: 0.10),
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
+                    borderRadius: BorderRadius.circular(10.r),
                   ),
                   labelStyle: TextStyle(
                     color: selected ? _background : _secondaryText,
-                    fontSize: 12.sp,
+                    fontSize: 10.5.sp,
                     fontWeight: FontWeight.w700,
                   ),
                   padding: EdgeInsets.symmetric(
-                    horizontal: 9.w,
-                    vertical: 5.h,
+                    horizontal: 7.w,
+                    vertical: 3.h,
                   ),
                 );
               },
             ),
           ),
           Padding(
-            padding: EdgeInsets.only(right: 16.w),
+            padding: EdgeInsets.only(right: 14.w),
             child: _homeActionButton(
               icon: Icons.tune_rounded,
               tooltip: 'Filter platform',
@@ -1314,12 +1320,12 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
 
     return Material(
       color: _surface,
-      borderRadius: BorderRadius.circular(14.r),
+      borderRadius: BorderRadius.circular(10.r),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _openCampaign(campaign),
         child: Container(
-          padding: EdgeInsets.all(9.w),
+          padding: EdgeInsets.all(8.w),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14.r),
             border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
@@ -1329,17 +1335,17 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(12.r),
                 child: SizedBox(
-                  width: 104.w,
-                  height: 122.h,
+                  width: 88.w,
+                  height: 100.h,
                   child: _campaignImage(campaign),
                 ),
               ),
-              SizedBox(width: 11.w),
+              SizedBox(width: 8.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _categoryBadge(campaign['category']?.toString()),
+                    _categoryBadge(campaign['category']?.toString(), compact: true),
                     SizedBox(height: 7.h),
                     Text(
                       title,
@@ -1347,7 +1353,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: _primaryText,
-                        fontSize: 13.sp,
+                        fontSize: 11.5.sp,
                         fontWeight: FontWeight.w800,
                         height: 1.2,
                       ),
@@ -1357,7 +1363,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                       company,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: _mutedText, fontSize: 10.sp),
+                      style: TextStyle(color: _mutedText, fontSize: 9.sp),
                     ),
                     SizedBox(height: 7.h),
                     Text(
@@ -1366,7 +1372,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: _lime,
-                        fontSize: 13.sp,
+                        fontSize: 11.5.sp,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -1389,18 +1395,18 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
 
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(23.w),
+        padding: EdgeInsets.all(18.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.filter_alt_off_rounded, color: _mutedText, size: 46.sp),
-            SizedBox(height: 14.h),
+            Icon(Icons.filter_alt_off_rounded, color: _mutedText, size: 38.sp),
+            SizedBox(height: 10.h),
             Text(
               hasFilter ? 'Campaign tidak ditemukan' : 'Belum ada campaign aktif',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: _primaryText,
-                fontSize: 17.sp,
+                fontSize: 15.sp,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -1410,7 +1416,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                   ? 'Coba ubah kata kunci atau filter campaign.'
                   : 'Campaign baru akan muncul di sini saat tersedia.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: _secondaryText, fontSize: 13.sp),
+              style: TextStyle(color: _secondaryText, fontSize: 11.5.sp),
             ),
             if (hasFilter) ...[
               SizedBox(height: 14.h),
@@ -1432,8 +1438,8 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
   }
 
   Widget _buildHomeCampaignResults() {
-    if (_isLoading && _campaigns.isEmpty) return _buildLoadingState();
-    if (_hasError && _campaigns.isEmpty) return _buildErrorState();
+    if (_isLoading && _campaigns.isEmpty) return _buildLoadingState(compact: true);
+    if (_hasError && _campaigns.isEmpty) return _buildErrorState(compact: true);
 
     final items = _visibleCampaigns;
     if (items.isEmpty) return _buildHomeEmptyState();
@@ -1450,11 +1456,11 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
       child: ListView(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16.w, 13.h, 16.w, 28.h),
+        padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 22.h),
         children: [
-          _buildHeroCard(featuredCampaign),
+          _buildHeroCard(featuredCampaign, compact: true),
           if (otherCampaigns.isNotEmpty) ...[
-            SizedBox(height: 22.h),
+            SizedBox(height: 18.h),
             Row(
               children: [
                 Expanded(
@@ -1465,20 +1471,20 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                         'Jelajahi Campaign',
                         style: TextStyle(
                           color: _primaryText,
-                          fontSize: 18.sp,
+                          fontSize: 15.5.sp,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       SizedBox(height: 3.h),
                       Text(
                         '${items.length} campaign tersedia',
-                        style: TextStyle(color: _mutedText, fontSize: 11.sp),
+                        style: TextStyle(color: _mutedText, fontSize: 9.5.sp),
                       ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: EdgeInsets.all(3.w),
+                  padding: EdgeInsets.all(2.w),
                   decoration: BoxDecoration(
                     color: _surfaceElevated,
                     borderRadius: BorderRadius.circular(10.r),
@@ -1511,17 +1517,17 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                 itemCount: otherCampaigns.length,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: isNarrow ? 1 : 2,
-                  crossAxisSpacing: 12.w,
-                  mainAxisSpacing: 12.h,
-                  mainAxisExtent: isNarrow ? 285.h : 315.h,
+                  crossAxisSpacing: 9.w,
+                  mainAxisSpacing: 9.h,
+                  mainAxisExtent: isNarrow ? 250.h : 280.h,
                 ),
                 itemBuilder: (context, index) =>
-                    _buildGridCard(otherCampaigns[index]),
+                    _buildGridCard(otherCampaigns[index], compact: true),
               )
             else
               ...otherCampaigns.map(
                 (campaign) => Padding(
-                  padding: EdgeInsets.only(bottom: 10.h),
+                  padding: EdgeInsets.only(bottom: 8.h),
                   child: _buildListCard(campaign),
                 ),
               ),
@@ -1545,10 +1551,10 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8.r),
+      borderRadius: BorderRadius.circular(7.r),
       child: Container(
-        width: 34.w,
-        height: 32.h,
+        width: 30.w,
+        height: 28.h,
         decoration: BoxDecoration(
           color: selected ? _lime : Colors.transparent,
           borderRadius: BorderRadius.circular(8.r),
@@ -1556,7 +1562,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
         child: Icon(
           icon,
           color: selected ? _background : _secondaryText,
-          size: 18.sp,
+          size: 16.sp,
         ),
       ),
     );
@@ -1636,7 +1642,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     );
   }
 
-  Widget _buildLoadingState() {
+  Widget _buildLoadingState({bool compact = false}) {
     return Shimmer.fromColors(
       baseColor: _surface,
       highlightColor: const Color(0xFF30333A),
@@ -1645,7 +1651,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
         padding: EdgeInsets.all(16.w),
         children: [
           Container(
-            height: 310.h,
+            height: compact ? 270.h : 310.h,
             decoration: BoxDecoration(
               color: _surface,
               borderRadius: BorderRadius.circular(18.r),
@@ -1656,7 +1662,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
             children: [
               Expanded(
                 child: Container(
-                  height: 230.h,
+                  height: compact ? 200.h : 230.h,
                   decoration: BoxDecoration(
                     color: _surface,
                     borderRadius: BorderRadius.circular(15.r),
@@ -1666,7 +1672,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
               SizedBox(width: 12.w),
               Expanded(
                 child: Container(
-                  height: 230.h,
+                  height: compact ? 200.h : 230.h,
                   decoration: BoxDecoration(
                     color: _surface,
                     borderRadius: BorderRadius.circular(15.r),
@@ -1680,21 +1686,21 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     );
   }
 
-  Widget _buildErrorState() {
+  Widget _buildErrorState({bool compact = false}) {
     return Center(
       child: Padding(
         padding: EdgeInsets.all(23.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.wifi_off_rounded, color: _mutedText, size: 44.sp),
+            Icon(Icons.wifi_off_rounded, color: _mutedText, size: compact ? 38.sp : 44.sp),
             SizedBox(height: 14.h),
             Text(
               'Campaign belum dapat dimuat',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: _primaryText,
-                fontSize: 17.sp,
+                fontSize: compact ? 15.sp : 17.sp,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -1702,7 +1708,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
             Text(
               _errorMessage,
               textAlign: TextAlign.center,
-              style: TextStyle(color: _secondaryText, fontSize: 13.sp),
+              style: TextStyle(color: _secondaryText, fontSize: compact ? 11.5.sp : 13.sp),
             ),
             SizedBox(height: 18.h),
             ElevatedButton(
@@ -1710,6 +1716,8 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: _lime,
                 foregroundColor: _background,
+                padding: EdgeInsets.symmetric(horizontal: compact ? 14.w : 18.w, vertical: compact ? 8.h : 10.h),
+                textStyle: TextStyle(fontSize: compact ? 11.sp : 13.sp),
               ),
               child: const Text('Coba Lagi'),
             ),
