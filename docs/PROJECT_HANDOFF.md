@@ -2147,3 +2147,27 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Verify the budget amount is fully visible and there is no RenderFlex overflow on the same Android device.
 - No merge to `main`.
 
+## 52. Notification Screen Redesign (2026-12-02)
+
+### Owner request
+- Rework the Flutter notification page to match the supplied dark notification-inbox reference.
+- Include a custom header with back, mark-all-read, and delete-all actions.
+- Add horizontally scrollable filters: Semua, Submission, Saldo, Kampanye, and Info, with unread badges by category.
+- Render each notification as a dark rounded card with category icon, category/time metadata, unread indicator, title, message, divider, and a category action row.
+
+### Implementation
+- Created task-specific branch `feat/notification-screen-redesign` from `feat/home-campaign-hero-card`; the preceding Home campaign work is retained in this branch.
+- Rebuilt `clipkeo app/lib/screens/notification_screen.dart` with a dark palette, orange accents, category filters, derived unread counts, skeleton loading, empty states, pull-to-refresh, per-item read state, mark-all-read API call, and confirmation before deleting all notifications.
+- Category classification is derived from the existing notification `type` values: submission types, deposit/withdrawal/wallet types, campaign/bounty/mission types, and a fallback Info category.
+- Existing GET `/notifications`, POST `/notifications/{id}/read`, and POST `/notifications/read-all` endpoints are retained.
+- Added authenticated DELETE `/notifications` in `clipkeo web/routes/api.php`. It deletes only the currently authenticated user's notification records through that user's notifications relation and returns the deleted count.
+- The API does not currently provide a sender/source field or a deep-link payload suitable for opening every notification target from Flutter. The UI therefore uses category-based metadata and the card action filters to the matching category rather than inventing a sender or destination.
+- Code commits: `965f6066418f88513cb073b75b9c72460eedc013` (Flutter screen), `b92cfa4f19a3635011fbb1671f923dd7b177ab39` (API clear-all route), `bef410adcca8c9aa06af61bbdb62e17ca2739da3` (category metadata labels).
+
+### Validation and local run
+- Verify Flutter analyze, Flutter tests, and Android debug build in GitHub Actions before considering CI complete.
+- The delete-all API route has not yet been exercised against a live authenticated account; verify it using a test account before deleting real notifications.
+- In VS Code, fetch and switch to `feat/notification-screen-redesign`, then run `cd "clipkeo app"`, `flutter pub get`, and `flutter run`.
+- On device, verify category filtering and unread counts, per-item read state, mark-all-read persistence, delete confirmation and API response, pull-to-refresh, and layout on narrow screens.
+- No merge to `main`.
+
