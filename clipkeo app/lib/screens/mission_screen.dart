@@ -221,7 +221,7 @@ class _MissionScreenState extends State<MissionScreen>
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 20.sp,
-                      fontWeight: FontWeight.w200,
+                      fontWeight: FontWeight.w100,
                       letterSpacing: -0.45,
                     ),
                   ),
