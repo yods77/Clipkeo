@@ -575,7 +575,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     final platforms = _platforms(campaign);
 
     return Container(
-      height: 390.h,
+      height: 350.h,
       decoration: BoxDecoration(
         color: _surface,
         borderRadius: BorderRadius.circular(22.r),
@@ -645,11 +645,28 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                           ),
                         ),
                         const Spacer(),
-                        Flexible(
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            child: _categoryBadge(
-                              campaign['category']?.toString(),
+                        Container(
+                          width: 48.w,
+                          height: 48.h,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.42),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: _lime.withValues(alpha: 0.42),
+                            ),
+                          ),
+                          child: IconButton(
+                            onPressed: () => _openCampaign(campaign),
+                            tooltip: 'Lihat detail campaign',
+                            padding: EdgeInsets.zero,
+                            constraints: BoxConstraints.tightFor(
+                              width: 48.w,
+                              height: 48.h,
+                            ),
+                            icon: Icon(
+                              Icons.info_outline_rounded,
+                              color: _lime,
+                              size: 22.sp,
                             ),
                           ),
                         ),
@@ -756,6 +773,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Expanded(
+                            flex: 3,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -771,8 +789,8 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                                 SizedBox(height: 5.h),
                                 Text(
                                   reward['value']!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 2,
+                                  softWrap: true,
                                   style: TextStyle(
                                     color: _lime,
                                     fontSize: 15.sp,
@@ -800,6 +818,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                             color: Colors.white.withValues(alpha: 0.16),
                           ),
                           Expanded(
+                            flex: 2,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -844,36 +863,6 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                     ),
                     SizedBox(height: 12.h),
                     _buildHeroBudgetProgress(campaign),
-                    SizedBox(height: 13.h),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 44.h,
-                      child: ElevatedButton(
-                        onPressed: () => _openCampaign(campaign),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _lime,
-                          foregroundColor: _background,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'Lihat Detail',
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                            SizedBox(width: 7.w),
-                            Icon(Icons.arrow_forward_rounded, size: 16.sp),
-                          ],
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -1487,26 +1476,6 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(16.w, 13.h, 16.w, 28.h),
         children: [
-          Row(
-            children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 7.h),
-                decoration: BoxDecoration(
-                  color: _lime,
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Text(
-                  'CAMPAIGN PILIHAN',
-                  style: TextStyle(
-                    color: _background,
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 9.h),
           _buildHeroCard(featuredCampaign),
           if (otherCampaigns.isNotEmpty) ...[
             SizedBox(height: 22.h),
