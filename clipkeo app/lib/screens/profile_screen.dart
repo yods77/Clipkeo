@@ -555,11 +555,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         ClipkeoBrandLockup(
-          markWidth: 46.w,
-          markHeight: 28.h,
-          wordmarkWidth: 83.w,
-          wordmarkHeight: 28.h,
-          gap: 6.w,
+          markWidth: 33.w,
+          markHeight: 20.h,
+          wordmarkWidth: 60.w,
+          wordmarkHeight: 20.h,
+          gap: 4.w,
         ),
         const Spacer(),
         if (widget.onShowNotification != null)
