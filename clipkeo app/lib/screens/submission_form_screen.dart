@@ -376,7 +376,7 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
             children: [
               // CUSTOM APP BAR
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 15.h),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
                 child: Row(
                   children: [
                     GestureDetector(
@@ -388,14 +388,15 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                         }
                       },
                       child: Container(
-                        padding: EdgeInsets.all(8.w),
+                        padding: EdgeInsets.all(6.w),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.1),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           SolarIconsOutline.arrowLeft,
                           color: Colors.white,
+                          size: 18.sp,
                         ),
                       ),
                     ),
@@ -407,13 +408,13 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                               : "Upload Bukti Tayang",
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 17.sp,
+                            fontSize: 14.5.sp,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                     ),
-                    SizedBox(width: 40.w), // Dummy spacer biar title center
+                    SizedBox(width: 36.w), // Dummy spacer biar title center
                   ],
                 ),
               ),
@@ -423,7 +424,7 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                 value: _currentStep == 1 ? 0.5 : 1.0,
                 backgroundColor: Colors.grey[800],
                 color: _neonGreen,
-                minHeight: 4.h,
+                minHeight: 3.h,
               ),
 
               Expanded(
@@ -444,7 +445,7 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
         ruleOwnVideo && ruleNoAi && ruleOrganic && ruleTargetMet && rulePenalty;
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(20.w),
+      padding: EdgeInsets.all(14.w),
       physics: const BouncingScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -452,17 +453,17 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
           Text(
             "Konfirmasi Sebelum Submit",
             style: TextStyle(
-              fontSize: 18.sp,
+              fontSize: 15.5.sp,
               fontWeight: FontWeight.bold,
               color: Colors.white,
             ),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 5.h),
           Text(
             "Mohon centang semua poin untuk melanjutkan.",
-            style: TextStyle(color: Colors.grey[400]),
+            style: TextStyle(color: Colors.grey[400], fontSize: 11.5.sp),
           ),
-          SizedBox(height: 20.h),
+          SizedBox(height: 14.h),
 
           _buildCheckbox(
             "Link video adalah milik sendiri.",
@@ -491,7 +492,7 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
             isRed: true,
           ),
 
-          SizedBox(height: 40.h),
+          SizedBox(height: 22.h),
 
           SizedBox(
             width: double.infinity,
@@ -501,9 +502,9 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                   : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: allChecked ? _neonGreen : Colors.grey[800],
-                padding: EdgeInsets.symmetric(vertical: 16.h),
+                padding: EdgeInsets.symmetric(vertical: 11.h),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(22.r),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
               ),
               child: Text(
@@ -511,6 +512,7 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                 style: TextStyle(
                   color: allChecked ? Colors.black : Colors.grey[500],
                   fontWeight: FontWeight.bold,
+                  fontSize: 11.5.sp,
                 ),
               ),
             ),
@@ -530,12 +532,12 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
         Text(
           "PLATFORM CAMPAIGN",
           style: TextStyle(
-            fontSize: 11.sp,
+            fontSize: 9.5.sp,
             fontWeight: FontWeight.bold,
             color: Colors.grey[500],
           ),
         ),
-        SizedBox(height: 8.h),
+        SizedBox(height: 6.h),
 
         // List Chips Platform
         Wrap(
@@ -545,12 +547,12 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
               .map(
                 (p) => Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 8.h,
+                    horizontal: 9.w,
+                    vertical: 5.h,
                   ),
                   decoration: BoxDecoration(
                     color: _darkInputBg, // Menggunakan warna input gelap
-                    borderRadius: BorderRadius.circular(8.r),
+                    borderRadius: BorderRadius.circular(7.r),
                     border: Border.all(color: Colors.white.withOpacity(0.1)),
                   ),
                   child: Row(
@@ -561,14 +563,14 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
-                          fontSize: 12.sp,
+                          fontSize: 10.sp,
                         ),
                       ),
-                      SizedBox(width: 6.w),
+                      SizedBox(width: 4.w),
                       Icon(
                         SolarIconsBold.checkCircle,
                         color: _neonGreen,
-                        size: 14.sp,
+                        size: 12.sp,
                       ),
                     ],
                   ),
@@ -577,15 +579,15 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
               .toList(),
         ),
 
-        SizedBox(height: 16.h),
+        SizedBox(height: 12.h),
 
         // Warning Box Akun Sosmed
         Container(
           width: double.infinity,
-          padding: EdgeInsets.all(12.w),
+          padding: EdgeInsets.all(10.w),
           decoration: BoxDecoration(
             color: const Color(0xFF2C2410), // Aksen Gelap Kekuningan
-            borderRadius: BorderRadius.circular(10.r),
+            borderRadius: BorderRadius.circular(8.r),
             border: Border.all(color: Colors.orange.withOpacity(0.3)),
           ),
           child: Row(
@@ -593,9 +595,9 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
               Icon(
                 SolarIconsOutline.dangerTriangle,
                 color: Colors.orange,
-                size: 20.sp,
+                size: 16.sp,
               ),
-              SizedBox(width: 10.w),
+              SizedBox(width: 7.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -605,16 +607,16 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                       style: TextStyle(
                         color: Colors.orange[200],
                         fontWeight: FontWeight.bold,
-                        fontSize: 13.sp,
+                        fontSize: 10.5.sp,
                       ),
                     ),
-                    SizedBox(height: 2.h),
+                    SizedBox(height: 1.h),
                     Text(
                       "Cek Profil Saya →",
                       style: TextStyle(
                         color: Colors.orange[300],
                         decoration: TextDecoration.underline,
-                        fontSize: 12.sp,
+                        fontSize: 9.5.sp,
                       ),
                     ),
                   ],
@@ -623,7 +625,7 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
             ],
           ),
         ),
-        SizedBox(height: 24.h),
+        SizedBox(height: 16.h),
       ],
     );
   }
@@ -631,7 +633,7 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
   // --- VIEW 2: UPLOAD FORM (DARK MODE) ---
   Widget _buildUploadView() {
     return SingleChildScrollView(
-      padding: EdgeInsets.all(20.w),
+      padding: EdgeInsets.all(14.w),
       physics: const BouncingScrollPhysics(),
       child: Form(
         key: _formKey,
@@ -684,7 +686,7 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: _darkInputBg,
-                    borderRadius: BorderRadius.circular(14.r),
+                    borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(color: Colors.white.withOpacity(0.1)),
                   ),
                   child: Column(
@@ -692,19 +694,19 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                     children: [
                       // HEADER KECIL
                       Padding(
-                        padding: EdgeInsets.fromLTRB(15.w, 15.h, 15.w, 8.h),
+                        padding: EdgeInsets.fromLTRB(10.w, 10.h, 10.w, 6.h),
                         child: Row(
                           children: [
                             Icon(
                               SolarIconsBold.documentText,
-                              size: 14.sp,
+                              size: 12.sp,
                               color: Colors.grey[500],
                             ),
-                            SizedBox(width: 8.w),
+                            SizedBox(width: 6.w),
                             Text(
                               "COPY MENTION & HASHTAG (WAJIB)",
                               style: TextStyle(
-                                fontSize: 11.sp,
+                                fontSize: 9.5.sp,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.grey[500],
                               ),
@@ -717,14 +719,14 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
 
                       // ISI TEKS GABUNGAN
                       Padding(
-                        padding: EdgeInsets.all(15.w),
+                        padding: EdgeInsets.all(11.w),
                         child: Text(
                           fullContent,
                           style: TextStyle(
-                            fontSize: 14.sp,
+                            fontSize: 11.5.sp,
                             fontWeight: FontWeight.w500,
                             color: Colors.grey[300],
-                            height: 1.5,
+                            height: 1.4,
                             fontFamily:
                                 'Monospace', // Font ala koding biar jelas
                           ),
@@ -748,11 +750,11 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                         },
                         child: Container(
                           width: double.infinity,
-                          padding: EdgeInsets.symmetric(vertical: 12.h),
+                          padding: EdgeInsets.symmetric(vertical: 9.h),
                           decoration: BoxDecoration(
                             color: const Color(0xFFC8FF00).withOpacity(0.1),
                             borderRadius: BorderRadius.vertical(
-                              bottom: Radius.circular(16.r),
+                              bottom: Radius.circular(12.r),
                             ),
                             border: Border(
                               top: BorderSide(
@@ -765,16 +767,16 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                             children: [
                               Icon(
                                 SolarIconsBold.copy,
-                                size: 16.sp,
+                                size: 14.sp,
                                 color: const Color(0xFFC8FF00),
                               ),
-                              SizedBox(width: 8.w),
+                              SizedBox(width: 6.w),
                               Text(
                                 "COPY SEMUA UNTUK CAPTION",
                                 style: TextStyle(
                                   color: const Color(0xFFC8FF00),
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 12.sp,
+                                  fontSize: 10.5.sp,
                                 ),
                               ),
                             ],
@@ -786,7 +788,7 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                 );
               },
             ),
-            SizedBox(height: 24.h),
+            SizedBox(height: 11.h),
 
             _buildAccountDropdown(),
 
@@ -794,31 +796,31 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
             _buildLabel("Video URL (TikTok/Reels/Shorts)"),
             TextFormField(
               controller: _linkController,
-              style: TextStyle(color: Colors.white),
+              style: TextStyle(color: Colors.white, fontSize: 11.5.sp),
               decoration: _inputDecoration("https://..."),
               validator: (val) => val!.isEmpty ? "Link wajib diisi" : null,
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 11.h),
 
             _buildLabel("Caption Video Anda"),
             TextFormField(
               controller: _captionController,
               maxLines: 2,
-              style: TextStyle(color: Colors.white),
+              style: TextStyle(color: Colors.white, fontSize: 11.5.sp),
               decoration: _inputDecoration("Paste caption..."),
               validator: (val) => val!.isEmpty ? "Caption wajib diisi" : null,
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 11.h),
 
             _buildLabel("Jumlah Views Saat Ini"),
             TextFormField(
               controller: _viewsController,
               keyboardType: TextInputType.number,
-              style: TextStyle(color: Colors.white),
+              style: TextStyle(color: Colors.white, fontSize: 11.5.sp),
               decoration: _inputDecoration("0"),
               validator: (val) => val!.isEmpty ? "Views wajib diisi" : null,
             ),
-            SizedBox(height: 24.h),
+            SizedBox(height: 11.h),
 
             // 🔥 LINK TUTORIAL
       GestureDetector(
@@ -829,16 +831,16 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
           );
         },
         child: Container(
-          padding: EdgeInsets.symmetric(vertical: 10.h),
+          padding: EdgeInsets.symmetric(vertical: 7.h),
           child: Row(
             children: [
-              Icon(SolarIconsOutline.playCircle, color: const Color(0xFFC8FF00), size: 22.sp),
-              SizedBox(width: 10.w),
+              Icon(SolarIconsOutline.playCircle, color: const Color(0xFFC8FF00), size: 17.sp),
+              SizedBox(width: 7.w),
               Text(
                 "Bingung cara screen record? Lihat Tutorial Disini",
                 style: TextStyle(
                   color: const Color(0xFFC8FF00),
-                  fontSize: 11.sp,
+                  fontSize: 9.5.sp,
                   fontWeight: FontWeight.bold,
                   decoration: TextDecoration.underline,
                 ),
@@ -848,7 +850,7 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
         ),
       ),
       
-      SizedBox(height: 15.h),
+      SizedBox(height: 7.h),
 
             // VIDEO UPLOAD BOX (DARK)
             _buildLabel("Upload Screen Record Analytics (Max 20MB)"),
@@ -856,15 +858,15 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
               onTap: _pickVideo,
               child: Container(
                 width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 18.w),
+                padding: EdgeInsets.symmetric(vertical: 15.h, horizontal: 13.w),
                 decoration: BoxDecoration(
                   color: _darkInputBg,
-                  borderRadius: BorderRadius.circular(14.r),
+                  borderRadius: BorderRadius.circular(12.r),
                   border: Border.all(
                     color: _videoFile != null
                         ? _neonGreen
                         : Colors.white.withOpacity(0.1),
-                    width: 1.5,
+                    width: 1.2,
                   ),
                 ),
                 child: Column(
@@ -873,10 +875,10 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                       _videoFile == null
                           ? SolarIconsOutline.clapperboardOpenPlay
                           : SolarIconsBold.fileCheck,
-                      size: 40.sp,
+                      size: 28.sp,
                       color: _videoFile == null ? Colors.grey : _neonGreen,
                     ),
-                    SizedBox(height: 10.h),
+                    SizedBox(height: 7.h),
                     Text(
                       _videoName ?? "Klik untuk Pilih Video (MP4/MOV)",
                       textAlign: TextAlign.center,
@@ -887,16 +889,17 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                         fontWeight: _videoFile == null
                             ? FontWeight.normal
                             : FontWeight.bold,
+                        fontSize: 11.5.sp,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            SizedBox(height: 30.h),
+            SizedBox(height: 18.h),
 
             _buildBeforeSubmittingInfo(),
-            SizedBox(height: 30.h),
+            SizedBox(height: 18.h),
 
             // SUBMIT BUTTON
             SizedBox(
@@ -906,15 +909,15 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _neonGreen,
                   foregroundColor: Colors.black,
-                  padding: EdgeInsets.symmetric(vertical: 16.h),
+                  padding: EdgeInsets.symmetric(vertical: 11.h),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(22.r),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
                 child: isSubmitting
                     ? SizedBox(
-                        width: 20,
-                        height: 20,
+                        width: 16,
+                        height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: Colors.black,
@@ -924,7 +927,7 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                         "KIRIM SUBMISSION",
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
-                          fontSize: 17.sp,
+                          fontSize: 12.sp,
                         ),
                       ),
               ),
@@ -943,7 +946,7 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
     bool isRed = false,
   }) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.only(bottom: 8.h),
       child: Theme(
         data: ThemeData(
           unselectedWidgetColor: Colors.grey[600],
@@ -954,12 +957,14 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
           title: Text(
             text,
             style: TextStyle(
-              fontSize: 14.sp,
+              fontSize: 11.5.sp,
               color: isRed ? Colors.redAccent : Colors.white,
               fontWeight: isRed ? FontWeight.bold : FontWeight.normal,
             ),
           ),
           contentPadding: EdgeInsets.zero,
+          dense: true,
+          visualDensity: VisualDensity.compact,
           controlAffinity: ListTileControlAffinity.leading,
           activeColor: _neonGreen,
           checkColor: Colors.black,
@@ -971,11 +976,11 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
 
   Widget _buildLabel(String text) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 8.h),
+      padding: EdgeInsets.only(bottom: 6.h),
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 13.sp,
+          fontSize: 10.5.sp,
           fontWeight: FontWeight.bold,
           color: Colors.grey[400],
         ),
@@ -991,13 +996,13 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
         Text(
           "BEFORE SUBMITTING:",
           style: TextStyle(
-            fontSize: 12.sp,
+            fontSize: 10.sp,
             fontWeight: FontWeight.w900,
             color: Colors.grey[600],
-            letterSpacing: 1.5, // Biar terlihat tegas
+            letterSpacing: 1.0, // Biar terlihat tegas
           ),
         ),
-        SizedBox(height: 12.h),
+        SizedBox(height: 8.h),
 
         _buildInfoCheckItem("Pastikan Video sudah mencapai minimal views"),
         _buildInfoCheckItem(
@@ -1011,18 +1016,18 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
 
   Widget _buildInfoCheckItem(String text) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.only(bottom: 7.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(SolarIconsBold.checkCircle, color: _neonGreen, size: 16.sp),
-          SizedBox(width: 10.w),
+          Icon(SolarIconsBold.checkCircle, color: _neonGreen, size: 13.sp),
+          SizedBox(width: 7.w),
           Expanded(
             child: Text(
               text,
               style: TextStyle(
                 color: Colors.grey[400],
-                fontSize: 13.sp,
+                fontSize: 10.5.sp,
                 height: 1.3,
               ),
             ),
@@ -1037,19 +1042,19 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
       hintText: hint,
       filled: true,
       fillColor: _darkInputBg,
-      hintStyle: TextStyle(color: Colors.grey[600]),
-      contentPadding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 15.h),
+      hintStyle: TextStyle(color: Colors.grey[600], fontSize: 10.5.sp),
+      contentPadding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 10.h),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(10.r),
         borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(10.r),
         borderSide: BorderSide(color: Colors.white.withOpacity(0.05)),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14.r),
-        borderSide: BorderSide(color: _neonGreen, width: 1.5),
+        borderRadius: BorderRadius.circular(10.r),
+        borderSide: BorderSide(color: _neonGreen, width: 1.2),
       ),
     );
   }
@@ -1062,15 +1067,15 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
 
         if (_isLoadingAccounts)
           const Padding(
-            padding: EdgeInsets.all(10),
+            padding: EdgeInsets.all(8),
             child: LinearProgressIndicator(color: Color(0xFFC8FF00)),
           )
         else if (_mySocialAccounts.isEmpty)
           Container(
-            padding: EdgeInsets.all(12.w),
+            padding: EdgeInsets.all(10.w),
             decoration: BoxDecoration(
               color: Colors.red.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12.r),
+              borderRadius: BorderRadius.circular(10.r),
               border: Border.all(color: Colors.red.withOpacity(0.5)),
             ),
             child: Row(
@@ -1078,13 +1083,13 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                 Icon(
                   SolarIconsBold.dangerTriangle,
                   color: Colors.red,
-                  size: 20.sp,
+                  size: 16.sp,
                 ),
-                SizedBox(width: 10.w),
+                SizedBox(width: 7.w),
                 Expanded(
                   child: Text(
                     "Anda belum menghubungkan akun sosmed. Silakan ke menu Profil dulu.",
-                    style: TextStyle(color: Colors.red[200], fontSize: 13.sp),
+                    style: TextStyle(color: Colors.red[200], fontSize: 10.5.sp),
                   ),
                 ),
               ],
@@ -1092,10 +1097,10 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
           )
         else
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 15.w),
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
             decoration: BoxDecoration(
               color: _darkInputBg,
-              borderRadius: BorderRadius.circular(14.r),
+              borderRadius: BorderRadius.circular(10.r),
               border: Border.all(
                 color: _selectedAccountId != null
                     ? _neonGreen
@@ -1110,6 +1115,7 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                   style: TextStyle(color: Colors.grey[600]),
                 ),
                 dropdownColor: const Color(0xFF1E1E1E),
+                isDense: true,
                 icon: const Icon(
                   SolarIconsOutline.altArrowDown,
                   color: Colors.white,
@@ -1121,12 +1127,12 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
                     child: Row(
                       children: [
                         _getSocialIcon(item['provider_name']?.toString() ?? ''),
-                        SizedBox(width: 10.w),
+                        SizedBox(width: 7.w),
                         Text(
                           "${item['username']} (${item['provider_name']})",
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 15.sp,
+                            fontSize: 11.5.sp,
                           ),
                         ),
                       ],
@@ -1152,25 +1158,25 @@ class _SubmissionFormScreenState extends State<SubmissionFormScreen> {
       return const FaIcon(
         FontAwesomeIcons.tiktok,
         color: Colors.white,
-        size: 18,
+        size: 16,
       );
     } else if (p.contains('instagram')) {
       return const FaIcon(
         FontAwesomeIcons.instagram,
         color: Color(0xFFE1306C),
-        size: 18,
+        size: 16,
       ); // Pink IG
     } else if (p.contains('youtube')) {
       return const FaIcon(
         FontAwesomeIcons.youtube,
         color: Color(0xFFFF0000),
-        size: 18,
+        size: 16,
       ); // Merah YT
     } else if (p.contains('facebook')) {
       return const FaIcon(
         FontAwesomeIcons.facebook,
         color: Color(0xFF1877F2),
-        size: 18,
+        size: 16,
       ); // Biru FB
     }
 
