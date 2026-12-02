@@ -1279,3 +1279,17 @@ A read-only GitHub Actions workflow was added on `feat/android-ui-ux-refresh` at
 - The first run had not appeared in the Actions API at the time of this handoff; no CI pass is claimed.
 - Physical Android splash, marketplace, submission, wallet, and navigation regression remains a separate manual acceptance step.
 - Work remains on `feat/android-ui-ux-refresh`; no merge to `main` or backend integration branch was performed.
+
+---
+
+## 30. Native splash logo size refinement — 2026-12-02
+
+Owner requested a smaller native Android splash logo after confirming that the splash screen worked but the logo was visually too large.
+
+- Changed only `clipkeo app/android/app/src/main/res/drawable/ic_splash_logo_system.xml`.
+- System splash logo scale reduced from 0.68 to 0.55 (approximately 19% smaller).
+- Translation adjusted to keep the artwork visually centered in the 288dp square Android 12+ splash icon canvas.
+- Black background, logo artwork/colors, Flutter animated splash, and legacy Android launch drawable remain unchanged.
+- Commit: `9062b3a9096bb4d508b1ae32d139aa1a7155c1e2`.
+- CI run `46793480852` was still in progress at the time of this entry. Do not report it as passed until a completed result is checked.
+- Physical-device confirmation is still required. No merge to `main`.
