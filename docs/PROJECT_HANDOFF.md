@@ -2012,3 +2012,22 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - CI run 46812213339 was queued at the time of this note; verify final status before claiming build success.
 - On the OPPO device, verify (1) Home then reopen, (2) press Android Back from the app then reopen from launcher, and (3) swipe the app away from Recent Apps then reopen.
 - If (2) or (3) still fails, collect the [Clipkeo], [ClipkeoSplash], and ClipkeoLifecycle logs from the flutter run terminal or adb logcat. The logs show whether a new Dart engine starts, whether Android sends onNewIntent, and whether VideoSplashScreen.initState() runs.
+
+## 45. Use the original splash logo and wordmark in Home and Profile headers (2026-12-02)
+
+### Owner request
+- Replace the plain text CLIPKEO header typography and the old raster logo in the Home and Profile pages with the exact logo mark and wordmark used on the video splash screen.
+- Keep the header branding balanced: neither oversized nor too small.
+
+### Implementation
+- Added shared widget clipkeo app/lib/widgets/clipkeo_brand_lockup.dart (ClipkeoBrandLockup) so both pages render the same source SVG assets and proportions.
+- The widget uses assets/images/clipkeo_splash_mark.svg and assets/images/clipkeo_wordmark.svg, matching the VideoSplashScreen artwork exactly.
+- Updated the Home header in clipkeo app/lib/screens/search_campaign_screen.dart (the actual header used by DashboardScreen) to use the shared lockup; retained the existing campaign tagline, refresh action, and notification action.
+- Updated _buildProfileTopBar() in clipkeo app/lib/screens/profile_screen.dart to use the same lockup; retained the notification action and unread badge.
+- Header dimensions are responsive: mark box 46.w × 28.h, wordmark 83.w × 28.h, gap 6.w. Both pages use the same dimensions.
+- Commits: shared widget 306d31a2c1e3c0807f2ea802cf1569503cc4243c; Home 570a71ef7f4e2139a713f10482b48c0fbc4ec972; Profile 48a207731d2eadb1a42aea21ee9e211c3e779119.
+- Branch: feat/android-ui-ux-refresh; no merge to main.
+
+### Validation
+- Verify CI for the latest commits before claiming analyzer/test/build success.
+- Physical-device visual check is still needed for header proportions and spacing on both Home and Profile screens.
