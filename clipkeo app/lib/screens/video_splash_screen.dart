@@ -224,15 +224,14 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
               ]),
               builder: (context, _) {
                 final pulse = _glowController.value;
-                final glowSize = 90.w + (pulse * 6.w);
                 final glowOpacity = 0.14 + (pulse * 0.07);
 
                 return LayoutBuilder(
                   builder: (context, constraints) {
                     final compositionWidth = math.min(
-                      180.w,
+                      188.w,
                       constraints.maxWidth * 0.82,
-                    );
+                    ).toDouble();
 
                     return SizedBox(
                       width: compositionWidth,
@@ -242,13 +241,13 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.center,
                           child: SizedBox(
-                            width: 180.w,
+                            width: 188.w,
                             height: 90.w,
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
                                 Transform.translate(
-                                  offset: Offset(-5.w, 0),
+                                  offset: Offset(-4.w, 0),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     crossAxisAlignment: CrossAxisAlignment.center,
