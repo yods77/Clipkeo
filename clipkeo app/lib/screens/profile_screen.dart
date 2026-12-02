@@ -11,6 +11,7 @@ import 'package:animate_do/animate_do.dart';
 import 'package:intl/intl.dart';
 import 'login_screen.dart';
 import '../config.dart';
+import '../widgets/clipkeo_brand_lockup.dart';
 
 class ProfileScreen extends StatefulWidget {
   final VoidCallback? onShowNotification;
@@ -551,24 +552,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildProfileTopBar() {
     final unreadCount = _asInt(_creatorStats['unread_notifications_count']);
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Image.asset(
-          'assets/images/clipkeo_logo_mark.webp',
-          width: 42.w,
-          height: 32.h,
-          fit: BoxFit.contain,
-          semanticLabel: 'Logo Clipkeo',
-          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-        ),
-        SizedBox(width: 10.w),
-        Text(
-          'CLIPKEO',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 18.sp,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.2,
-          ),
+        ClipkeoBrandLockup(
+          markWidth: 46.w,
+          markHeight: 28.h,
+          wordmarkWidth: 83.w,
+          wordmarkHeight: 28.h,
+          gap: 6.w,
         ),
         const Spacer(),
         if (widget.onShowNotification != null)
@@ -588,7 +579,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     top: -5,
                     right: -7,
                     child: Container(
-                      constraints: BoxConstraints(minWidth: 16.w, minHeight: 16.w),
+                      constraints: BoxConstraints(
+                        minWidth: 16.w,
+                        minHeight: 16.w,
+                      ),
                       padding: EdgeInsets.symmetric(horizontal: 4.w),
                       decoration: const BoxDecoration(
                         color: Color(0xFFE84C4F),
