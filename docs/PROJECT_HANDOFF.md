@@ -1968,3 +1968,25 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - A new CI run for the lifecycle change and test should be checked before claiming test/build success.
 - Earlier CI runs passed Flutter analysis and tests but failed at APK assembly because the GitHub runner's current stable Flutter requires Gradle 9.3.1 while the repository wrapper is 8.14.0. Local APK builds on the owner's setup had succeeded.
 - Owner should test both returning from background and a force-stopped/cold launch on the OPPO device.
+
+
+## 43. Broaden splash replay lifecycle detection and isolate tests (2026-12-02)
+
+### Owner device feedback
+- Owner tested the previous lifecycle replay build using both Home/background-resume and closing from Recent Apps, then reopening.
+- The logo rotation and wordmark slide still did not replay. The prior implementation only recorded `AppLifecycleState.paused`, so it depended too narrowly on one lifecycle event.
+
+### Updated implementation
+- Added `clipkeo app/lib/utils/splash_lifecycle_observer.dart`.
+- Observer now records `hidden`, `paused`, and `detached` after the app has reached `resumed`; the next `resumed` invokes the splash replay callback.
+- Initial cold-start transition is ignored by initializing the observer's active-state flag from `WidgetsBinding.instance.lifecycleState`.
+- Temporary `inactive` alone is intentionally ignored to avoid restarting the splash when the user briefly opens system UI such as the notification shade.
+- `MyApp` in `lib/main.dart` now delegates lifecycle tracking to this helper and retains the zero-duration route replacement with a fresh `VideoSplashScreen`.
+- Reworked `test/splash_lifecycle_test.dart` to import only the small lifecycle helper, rather than `main.dart` and the full UI dependency tree. It covers paused/resumed, hidden/resumed, and inactive/resumed.
+- Commits: helper `4d28196a8780a0a8788626f0df40fc5affdfc6ae`; app integration `e73261413bb277f41e5026d0cb71066b2c45fe82`; isolated tests `ae192b08101ec0d9bd08012853ea5ba7f771ea8f`.
+- Branch: `feat/android-ui-ux-refresh`; `main` unchanged.
+
+### Validation
+- Previous CI run `46800790612` passed Dart analysis but failed compiling the lifecycle test because importing `main.dart` transitively compiled third-party `solar_icons` and `font_awesome_flutter` packages that extend Flutter's now-final `IconData`. The new test avoids those imports.
+- CI run `46810166042` for the isolated test and broadened observer is in progress at the time of this note. Verify its final status before reporting success.
+- Device confirmation is still required for both background/resume and Recent Apps reopen on the owner's OPPO phone.
