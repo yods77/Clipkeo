@@ -2245,3 +2245,36 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - On device, verify the hero profile row fits with long names, stats fit in two columns, section cards and social rows do not overflow, expanded personal details remain readable, and payment/logout controls retain their tap targets.
 - No merge to `main`.
 
+## 56. Wallet and Submission Compact UI Pass (2026-12-02)
+
+### Owner request
+- Apply the compact card and typography scale approved on Home to the Wallet page, then to the Submission flow.
+- Keep the existing dark/black surfaces and neon-green accent.
+- Preserve all wallet, withdrawal, submission, upload, validation, and API behavior.
+
+### Wallet implementation
+- Updated `clipkeo app/lib/screens/wallet_screen.dart` on `feat/notification-screen-redesign`.
+- Matched page insets to the compact Home rhythm: `14.w` horizontal, `10.h` top, `22.h` bottom.
+- Reduced Wallet page heading to `19.sp`; notification control to `36.w × 36.w`, icon to `18.sp`, and unread badge to `14.w`.
+- Reduced balance card padding to `13.w`, radius to `16.r`, brand lockup to `29.w × 18.h` / `54.w × 18.h`, available balance to `24.sp`, and summary values to `12.5.sp`.
+- Reduced withdrawal button height to `44.h`, radius to `12.r`, and label to `11.5.sp`.
+- Reduced withdrawal history heading to `15.5.sp`, empty-state icon to `26.sp`, transaction icon box to `34.w`, transaction title to `10.5.sp`, date to `9.sp`, status to `8.5.sp`, and amount to `9.5.sp`.
+- Preserved balance fetching, profile fetching, refresh, notification navigation, minimum-withdrawal logic, transaction filtering, and withdrawal action callback.
+- Code commit: `94f82e970d5c0f549601252eb6c9497d6cc050ea`.
+
+### Submission implementation
+- Updated `clipkeo app/lib/screens/submission_form_screen.dart` on `feat/notification-screen-redesign`.
+- Reduced app bar padding/title, step indicator height, rules step padding and text, checkbox density, and continue button.
+- Reduced platform chips and social-account warning panel.
+- Reduced upload step padding, caption/hashtag card, copy action, form field text/padding, tutorial link, video upload area, pre-submit checklist, and submit button.
+- Reduced account dropdown padding, provider icon sizes, option text, and enabled dense rendering.
+- Preserved step navigation, rule-checkbox gating, account loading and selection, validation, video picker and size guard, caption formatting/copy, tutorial navigation, multipart submission request, response handling, and success/failure dialogs.
+- Code commit: `089b5a27df140272359d47d5e73649be71f01961`.
+
+### Validation and local run
+- GitHub Actions for the Wallet and Submission commits have been triggered; verify Flutter analysis, tests, and Android debug build before treating CI as passed.
+- In VS Code, pull `feat/notification-screen-redesign`, then run `cd "clipkeo app"`, `flutter pub get`, and `flutter run`.
+- Verify Wallet balance and summary fit on narrow screens, transaction amounts do not collide with transaction details, and withdrawal remains enabled only at the minimum balance.
+- Verify Submission rules fit without clipped checkboxes, all input fields remain usable, account dropdown opens, video picker works, and submit validation/flow still behaves as before.
+- No merge to `main`.
+
