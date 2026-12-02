@@ -11,6 +11,7 @@ void main() {
     observer.start();
     addTearDown(observer.dispose);
 
+    observer.didChangeAppLifecycleState(AppLifecycleState.resumed);
     observer.didChangeAppLifecycleState(AppLifecycleState.paused);
     observer.didChangeAppLifecycleState(AppLifecycleState.resumed);
 
@@ -23,6 +24,7 @@ void main() {
     observer.start();
     addTearDown(observer.dispose);
 
+    observer.didChangeAppLifecycleState(AppLifecycleState.resumed);
     observer.didChangeAppLifecycleState(AppLifecycleState.hidden);
     observer.didChangeAppLifecycleState(AppLifecycleState.resumed);
 
@@ -35,6 +37,7 @@ void main() {
     observer.start();
     addTearDown(observer.dispose);
 
+    observer.didChangeAppLifecycleState(AppLifecycleState.resumed);
     observer.didChangeAppLifecycleState(AppLifecycleState.inactive);
     observer.didChangeAppLifecycleState(AppLifecycleState.resumed);
 
