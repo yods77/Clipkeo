@@ -21,11 +21,11 @@ class NotificationScreen extends StatefulWidget {
 }
 
 class _NotificationScreenState extends State<NotificationScreen> {
-  static const Color _background = Color(0xFF0D0C0B);
-  static const Color _card = Color(0xFF181716);
-  static const Color _border = Color(0xFF302D2A);
-  static const Color _muted = Color(0xFFAAA6A2);
-  static const Color _orange = Color(0xFFFF642D);
+  static const Color _background = Color(0xFF0B0B0B);
+  static const Color _card = Color(0xFF171717);
+  static const Color _border = Color(0xFF2D2D2D);
+  static const Color _muted = Color(0xFF9E9E9E);
+  static const Color _accent = Color(0xFFC8FF00);
 
   static const List<String> _filters = [
     'Semua',
@@ -220,7 +220,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         ),
         content: const Text(
           'Semua notifikasi di akun ini akan dihapus dan tidak dapat dipulihkan.',
-          style: TextStyle(color: _muted, height: 1.45),
+          style: TextStyle(color: _muted, height: 1.4),
         ),
         actions: [
           TextButton(
@@ -231,7 +231,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text(
               'Hapus',
-              style: TextStyle(color: _orange, fontWeight: FontWeight.w800),
+              style: TextStyle(color: _accent, fontWeight: FontWeight.w800),
             ),
           ),
         ],
@@ -339,13 +339,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
         child: Column(
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+              padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
               child: Row(
                 children: [
                   _headerButton(
                     icon: Icons.arrow_back_ios_new_rounded,
                     onTap: widget.onBack,
-                    iconSize: 20.sp,
+                    iconSize: 18.sp,
                   ),
                   SizedBox(width: 14.w),
                   Expanded(
@@ -353,7 +353,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       'Notifikasi',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 21.sp,
+                        fontSize: 19.sp,
                         fontWeight: FontWeight.w900,
                         letterSpacing: -0.35,
                       ),
@@ -362,28 +362,28 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   _headerButton(
                     icon: Icons.done_all_rounded,
                     onTap: _markAllAsRead,
-                    iconSize: 24.sp,
-                    iconColor: _orange,
+                    iconSize: 20.sp,
+                    iconColor: _accent,
                     tooltip: 'Tandai semua sudah dibaca',
                   ),
                   SizedBox(width: 10.w),
                   _headerButton(
                     icon: Icons.delete_outline_rounded,
                     onTap: _confirmDeleteAll,
-                    iconSize: 23.sp,
+                    iconSize: 19.sp,
                     tooltip: 'Hapus semua notifikasi',
                   ),
                 ],
               ),
             ),
-            SizedBox(height: 20.h),
+            SizedBox(height: 14.h),
             SizedBox(
               height: 48.h,
               child: ListView.separated(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                padding: EdgeInsets.symmetric(horizontal: 12.w),
                 scrollDirection: Axis.horizontal,
                 itemCount: _filters.length,
-                separatorBuilder: (_, __) => SizedBox(width: 9.w),
+                separatorBuilder: (_, __) => SizedBox(width: 7.w),
                 itemBuilder: (context, index) {
                   final filter = _filters[index];
                   return _buildFilterChip(filter);
@@ -408,16 +408,16 @@ class _NotificationScreenState extends State<NotificationScreen> {
     return Tooltip(
       message: tooltip ?? '',
       child: Material(
-        color: const Color(0xFF151413),
-        borderRadius: BorderRadius.circular(19.r),
+        color: const Color(0xFF141414),
+        borderRadius: BorderRadius.circular(16.r),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(19.r),
+          borderRadius: BorderRadius.circular(16.r),
           child: Container(
-            width: 54.w,
-            height: 54.w,
+            width: 46.w,
+            height: 46.w,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(19.r),
+              borderRadius: BorderRadius.circular(16.r),
               border: Border.all(color: _border),
             ),
             child: Icon(icon, color: iconColor, size: iconSize),
@@ -432,17 +432,17 @@ class _NotificationScreenState extends State<NotificationScreen> {
     final unread = _unreadCount(filter);
 
     return Material(
-      color: selected ? const Color(0xFFF5F3F1) : const Color(0xFF151413),
-      borderRadius: BorderRadius.circular(15.r),
+      color: selected ? _accent : const Color(0xFF141414),
+      borderRadius: BorderRadius.circular(10.r),
       child: InkWell(
         onTap: () => setState(() => _selectedFilter = filter),
-        borderRadius: BorderRadius.circular(15.r),
+        borderRadius: BorderRadius.circular(10.r),
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          padding: EdgeInsets.symmetric(horizontal: 12.w),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15.r),
+            borderRadius: BorderRadius.circular(10.r),
             border: Border.all(
-              color: selected ? const Color(0xFFF5F3F1) : _border,
+              color: selected ? _accent : _border,
             ),
           ),
           child: Row(
@@ -452,25 +452,25 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 filter,
                 style: TextStyle(
                   color: selected ? _background : Colors.white,
-                  fontSize: 13.sp,
+                  fontSize: 9.sp,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               if (filter != 'Semua' && unread > 0) ...[
-                SizedBox(width: 8.w),
+                SizedBox(width: 6.w),
                 Container(
-                  constraints: BoxConstraints(minWidth: 20.w, minHeight: 20.w),
-                  padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 2.h),
+                  constraints: BoxConstraints(minWidth: 18.w, minHeight: 18.w),
+                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 1.h),
                   decoration: BoxDecoration(
-                    color: _orange,
-                    borderRadius: BorderRadius.circular(7.r),
+                    color: _accent,
+                    borderRadius: BorderRadius.circular(6.r),
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     unread > 99 ? '99+' : unread.toString(),
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 10.sp,
+                      fontSize: 9.sp,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -486,7 +486,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
   Widget _buildBody() {
     if (_notifications == null) {
       return ListView.builder(
-        padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
+        padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 18.h),
         itemCount: 5,
         itemBuilder: (_, __) => _buildSkeletonItem(),
       );
@@ -509,11 +509,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
     return RefreshIndicator(
       onRefresh: _fetchNotifications,
-      color: _orange,
+      color: _accent,
       backgroundColor: _card,
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(20.w, 10.h, 20.w, 24.h),
+        padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 18.h),
         itemCount: visible.length,
         itemBuilder: (context, index) {
           final notification = Map<String, dynamic>.from(visible[index] as Map);
@@ -536,42 +536,42 @@ class _NotificationScreenState extends State<NotificationScreen> {
     final createdAt = (notification['created_at'] ?? '').toString();
 
     return Container(
-      margin: EdgeInsets.only(bottom: 14.h),
+      margin: EdgeInsets.only(bottom: 10.h),
       decoration: BoxDecoration(
         color: _card,
-        borderRadius: BorderRadius.circular(23.r),
+        borderRadius: BorderRadius.circular(18.r),
         border: Border.all(
-          color: isRead ? _border : const Color(0xFF3A302B),
+          color: isRead ? _border : const Color(0xFF394500),
           width: 1,
         ),
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(23.r),
+        borderRadius: BorderRadius.circular(18.r),
         child: InkWell(
           onTap: id.isEmpty ? null : () => _markAsRead(id),
-          borderRadius: BorderRadius.circular(23.r),
+          borderRadius: BorderRadius.circular(18.r),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(17.w, 17.h, 17.w, 15.h),
+            padding: EdgeInsets.fromLTRB(13.w, 12.h, 13.w, 11.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     Container(
-                      width: 38.w,
-                      height: 38.w,
+                      width: 32.w,
+                      height: 32.w,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF302017),
-                        borderRadius: BorderRadius.circular(12.r),
+                        color: const Color(0xFF202A00),
+                        borderRadius: BorderRadius.circular(10.r),
                       ),
                       child: Icon(
                         _iconFor(category),
-                        color: _orange,
-                        size: 20.sp,
+                        color: _accent,
+                        size: 17.sp,
                       ),
                     ),
-                    SizedBox(width: 11.w),
+                    SizedBox(width: 6.w),
                     Expanded(
                       child: Row(
                         children: [
@@ -582,7 +582,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: _muted,
-                                fontSize: 11.5.sp,
+                                fontSize: 9.sp,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -605,7 +605,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: _muted,
-                                fontSize: 11.5.sp,
+                                fontSize: 9.sp,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -614,41 +614,41 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       ),
                     ),
                     if (!isRead) ...[
-                      SizedBox(width: 8.w),
+                      SizedBox(width: 6.w),
                       Container(
-                        width: 9.w,
-                        height: 9.w,
+                        width: 7.w,
+                        height: 7.w,
                         decoration: const BoxDecoration(
-                          color: _orange,
+                          color: _accent,
                           shape: BoxShape.circle,
                         ),
                       ),
                     ],
                   ],
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 8.h),
                 Text(
                   title,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 15.sp,
+                    fontSize: 9.sp,
                     fontWeight: FontWeight.w900,
                     height: 1.25,
                   ),
                 ),
-                SizedBox(height: 6.h),
+                SizedBox(height: 4.h),
                 Text(
                   message,
                   style: TextStyle(
                     color: const Color(0xFFD0CCCA),
-                    fontSize: 13.sp,
-                    height: 1.42,
+                    fontSize: 9.sp,
+                    height: 1.38,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
-                SizedBox(height: 15.h),
+                SizedBox(height: 10.h),
                 Divider(height: 1, thickness: 1, color: const Color(0xFF302D2A)),
-                SizedBox(height: 11.h),
+                SizedBox(height: 7.h),
                 InkWell(
                   onTap: () {
                     if (id.isNotEmpty) _markAsRead(id);
@@ -663,16 +663,16 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           child: Text(
                             _actionLabel(category),
                             style: TextStyle(
-                              color: const Color(0xFFFF9A70),
-                              fontSize: 13.sp,
+                              color: _accent,
+                              fontSize: 9.sp,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
                         Icon(
                           Icons.chevron_right_rounded,
-                          color: const Color(0xFFFF9A70),
-                          size: 22.sp,
+                          color: _accent,
+                          size: 18.sp,
                         ),
                       ],
                     ),
@@ -699,24 +699,24 @@ class _NotificationScreenState extends State<NotificationScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 76.w,
-                height: 76.w,
+                width: 64.w,
+                height: 64.w,
                 decoration: const BoxDecoration(
                   color: Color(0xFF211B17),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.notifications_none_rounded,
-                  color: _orange,
-                  size: 36.sp,
+                  color: _accent,
+                  size: 30.sp,
                 ),
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 10.h),
               Text(
                 title,
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 16.sp,
+                  fontSize: 14.sp,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -726,8 +726,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: _muted,
-                  fontSize: 13.sp,
-                  height: 1.45,
+                  fontSize: 9.sp,
+                  height: 1.4,
                 ),
               ),
             ],
@@ -741,11 +741,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
     return Pulse(
       infinite: true,
       child: Container(
-        margin: EdgeInsets.only(bottom: 14.h),
-        padding: EdgeInsets.all(18.w),
+        margin: EdgeInsets.only(bottom: 10.h),
+        padding: EdgeInsets.all(13.w),
         decoration: BoxDecoration(
           color: _card,
-          borderRadius: BorderRadius.circular(23.r),
+          borderRadius: BorderRadius.circular(18.r),
           border: Border.all(color: _border),
         ),
         child: Column(
@@ -754,11 +754,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
             Row(
               children: [
                 Container(
-                  width: 38.w,
-                  height: 38.w,
+                  width: 32.w,
+                  height: 32.w,
                   decoration: BoxDecoration(
                     color: const Color(0xFF302D2A),
-                    borderRadius: BorderRadius.circular(12.r),
+                    borderRadius: BorderRadius.circular(10.r),
                   ),
                 ),
                 SizedBox(width: 12.w),
@@ -772,10 +772,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 ),
               ],
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 10.h),
             Container(
               width: 190.w,
-              height: 15.h,
+              height: 13.h,
               decoration: BoxDecoration(
                 color: const Color(0xFF302D2A),
                 borderRadius: BorderRadius.circular(8.r),
@@ -784,7 +784,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             SizedBox(height: 10.h),
             Container(
               width: double.infinity,
-              height: 12.h,
+              height: 10.h,
               decoration: BoxDecoration(
                 color: const Color(0xFF302D2A),
                 borderRadius: BorderRadius.circular(8.r),
@@ -793,7 +793,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             SizedBox(height: 8.h),
             Container(
               width: 220.w,
-              height: 12.h,
+              height: 10.h,
               decoration: BoxDecoration(
                 color: const Color(0xFF302D2A),
                 borderRadius: BorderRadius.circular(8.r),
@@ -808,7 +808,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             SizedBox(height: 14.h),
             Container(
               width: 100.w,
-              height: 12.h,
+              height: 10.h,
               decoration: BoxDecoration(
                 color: const Color(0xFF302D2A),
                 borderRadius: BorderRadius.circular(8.r),
