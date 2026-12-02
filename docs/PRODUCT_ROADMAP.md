@@ -1317,3 +1317,9 @@ The wordmark SVG's viewBox was cropped to its actual artwork bounds (`274 380 31
 The video splash now shows the original mark on the left and the white wordmark on the right. The mark retains its 360-degree rotation, scale pulse, and green glow. After the rotation completes, the wordmark slides in from the right and fades in. The composition stays centered on black; the existing 3.2-second routing timer and login/session routing are unchanged.
 
 A Flutter widget test was added at `test/splash_brand_assets_test.dart` to verify both SVG assets load without rendering exceptions. CI run `46797614173` was still running at the time of this entry. Physical-device visual confirmation remains outstanding. No merge to `main`.
+
+---
+
+## 33. Splash composition sizing refinement — 2026-12-02
+
+The final splash composition uses a `70.w` logo mark, a `126.w × 42.w` wordmark, and a `224.w × 110.w` animation viewport to match the owner-provided square composition reference. The logo's 1.28 maximum scale and 96.w maximum glow fit inside a 98.w animation slot. A small horizontal offset centers the visible artwork bounds. This sizing is recorded in commit `d32065198f7b9735b17e4bf7dd42254de7e4f5e6`; formatting cleanup followed in `81059d61a5d47dca10877a4ccb56f20d18791fdf`. Verify CI on the final commit before marking validation complete.
