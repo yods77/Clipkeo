@@ -1329,3 +1329,9 @@ The final splash composition uses a `70.w` logo mark, a `126.w × 42.w` wordmark
 ## 34. Video splash size and overflow correction — 2026-12-02
 
 After the owner tested the prior splash APK, their screenshot showed the combined mark and wordmark was still too large and Flutter displayed `RIGHT OVERFLOWED BY 14 PIXELS`. The splash composition was reduced by approximately 20% (logo mark 70.w to 56.w; wordmark 126.w × 42.w to 101.w × 34.w). The viewport was reduced from 224.w to 188.w. Responsive sizing uses `LayoutBuilder` (maximum 82% of available width), `FittedBox(BoxFit.scaleDown)`, and `ClipRect` to constrain the animated composition on narrow screens. Original assets, animation timing, glow, black background, and navigation behavior remain unchanged. Source commit: `21ee9a129b89b1aebf7aaccec5c3feb5280e17e5`. CI and a new physical-device install remain required before acceptance. No merge to `main`.
+
+---
+
+## 35. Splash logo rotation clipping correction — 2026-12-02
+
+Owner reported that the reduced splash composition no longer overflowed, but the logo looked clipped by an invisible frame while rotating. Root cause: the 56.w logo scaled to 1.28× and rotated can occupy about 101.4.w diagonally, exceeding its 78.w inner Stack. The animation slot is now 104.w × 104.w with `clipBehavior: Clip.none`, and the outer composition is 208.w × 110.w so the full rotation fits within its ClipRect. The logo and wordmark rendered sizes (56.w and 101.w × 34.w) and animation timing remain unchanged. Source file: `clipkeo app/lib/screens/video_splash_screen.dart`; implementation commit `a65ca0d665eaa9966a77e9e92debe1ea6972923d`, formatting follow-up `e8eb92567c3fb95f6222b5f92fbf3971d425f8f6`. CI run `46799508866` was pending. Previous run passed analyze/tests but Android APK build failed because CI Flutter requires Gradle 9.3.1 while the wrapper is 8.14.0. Physical-device confirmation remains required. No merge to `main`.
