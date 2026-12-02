@@ -2049,3 +2049,22 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 ### Validation
 - Confirm the next CI run completes analyzer, tests, and Android debug APK build.
 - Visually verify Home, Profile, and Wallet balance card on the owner's OPPO device. Confirm the centered navigation logo remains unchanged.
+
+## 47. Reduce Home and Profile header brand size to match reference (2026-12-02)
+
+### Owner clarification
+- Use the supplied Trybuzzer screenshot as the size reference: compact horizontal brand lockup, with the mark on the left and wordmark on the right.
+- The target is specifically the upper-left content header on Home and Profile. Do not change the Wallet balance card, centered floating navigation logo, or bottom navigation.
+
+### Implementation
+- Updated `SearchCampaignScreen._buildHomeHeader()` and `ProfileScreen._buildProfileTopBar()` to use the same smaller responsive `ClipkeoBrandLockup` dimensions: mark 33.w × 20.h, wordmark 60.w × 20.h, gap 4.w.
+- Previous dimensions were mark 46.w × 28.h, wordmark 83.w × 28.h, gap 6.w; new lockup is about 28% narrower and 29% shorter at the layout-box level.
+- The original SVG assets remain unchanged: `clipkeo_splash_mark.svg` and `clipkeo_wordmark.svg`.
+- Home tagline, notification controls, Profile layout, Wallet, and all navigation elements are unchanged.
+- Home commit: ec7e7e1709740217a02494bfa9093baf0bf59c2b.
+- Profile commit: b1d52f64cb28e07e81d30677666c467785bba02b.
+- Branch: `feat/android-ui-ux-refresh`; no merge to main.
+
+### Validation
+- Run Flutter analyzer/tests and check the Android build in CI.
+- Verify on device that Home and Profile header logos are compact and visually aligned with the supplied reference.
