@@ -399,7 +399,11 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     );
   }
 
-  Widget _platformChips(Map<String, dynamic> campaign, {bool compact = false}) {
+  Widget _platformChips(
+    Map<String, dynamic> campaign, {
+    bool compact = false,
+    bool dense = false,
+  }) {
     final platforms = _platforms(campaign);
     if (platforms.isEmpty) return const SizedBox.shrink();
 
@@ -424,7 +428,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
             label,
             style: TextStyle(
               color: _secondaryText,
-              fontSize: compact ? 9.sp : 10.sp,
+              fontSize: dense ? 8.5.sp : compact ? 9.sp : 10.sp,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -650,7 +654,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                     ),
                     const Spacer(),
                     if (platforms.isNotEmpty) ...[
-                      _platformChips(campaign, compact: true),
+                      _platformChips(campaign, compact: true, dense: true),
                       SizedBox(height: compact ? 7.h : 9.h),
                     ],
                     Text(
@@ -910,7 +914,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                         style: TextStyle(color: _mutedText, fontSize: compact ? 9.sp : 10.sp),
                       ),
                       SizedBox(height: compact ? 5.h : 7.h),
-                      _platformChips(campaign, compact: true),
+                      _platformChips(campaign, compact: true, dense: true),
                       const Spacer(),
                       Text(
                         reward['value']!,
@@ -1382,7 +1386,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                       ),
                     ),
                     SizedBox(height: 5.h),
-                    _platformChips(campaign, compact: true),
+                    _platformChips(campaign, compact: true, dense: true),
                   ],
                 ),
               ),
@@ -1524,7 +1528,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                   crossAxisCount: isNarrow ? 1 : 2,
                   crossAxisSpacing: 9.w,
                   mainAxisSpacing: 9.h,
-                  mainAxisExtent: isNarrow ? 250.h : 280.h,
+                  mainAxisExtent: isNarrow ? 255.h : 285.h,
                 ),
                 itemBuilder: (context, index) =>
                     _buildGridCard(otherCampaigns[index], compact: true),
