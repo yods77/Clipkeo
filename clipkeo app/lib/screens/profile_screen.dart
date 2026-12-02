@@ -110,6 +110,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String role = "Clipper";
 
   Map<String, dynamic> _creatorStats = {};
+  Map<String, dynamic> _walletStats = {};
+  bool _isWalletStatsLoading = true;
   List<dynamic> _recentActivities = [];
   bool _isStatsLoading = true;
   bool _isActivitiesLoading = true;
@@ -122,6 +124,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     fetchProfileData();
     _fetchCreatorStats();
+    _fetchWalletSummary();
     _fetchRecentActivities();
   }
 
@@ -409,9 +412,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildProfileTopBar(),
-                      SizedBox(height: 18.h),
-                      _buildProfileHero(),
+                      _buildProfileHeader(),
+                      SizedBox(height: 12.h),
+                      _buildProfileSummaryCards(),
                       if (!_isStatsLoading && _creatorStats.isNotEmpty) ...[
                         SizedBox(height: 12.h),
                         _buildLevelProgressCard(),
@@ -486,6 +489,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _fetchWalletSummary() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token');
+
+      if (token == null || token.isEmpty) {
+        if (mounted) setState(() => _isWalletStatsLoading = false);
+        return;
+      }
+
+      final response = await http.get(
+        Uri.parse('${AppConfig.baseUrl}/wallet/dashboard'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json',
+        },
+      );
+
+      if (response.statusCode != 200) {
+        if (mounted) setState(() => _isWalletStatsLoading = false);
+        return;
+      }
+
+      final decoded = jsonDecode(response.body);
+      final rawData = decoded is Map ? decoded['data'] : null;
+
+      if (!mounted) return;
+      setState(() {
+        _walletStats = rawData is Map
+            ? Map<String, dynamic>.from(rawData)
+            : {};
+        _isWalletStatsLoading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _isWalletStatsLoading = false);
+    }
+  }
+
   Future<void> _fetchRecentActivities() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -526,6 +567,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await Future.wait([
       fetchProfileData(),
       _fetchCreatorStats(),
+      _fetchWalletSummary(),
       _fetchRecentActivities(),
     ]);
   }
@@ -614,6 +656,100 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildProfileHeader() {
+    final radius = BorderRadius.circular(22.r);
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF070809),
+            Color(0xFF172207),
+            Color(0xFF202428),
+            Color(0xFF090A0C),
+          ],
+          stops: [0.0, 0.38, 0.70, 1.0],
+        ),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.10),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: neonGreen.withValues(alpha: 0.08),
+            blurRadius: 22,
+            offset: const Offset(0, 7),
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.28),
+            blurRadius: 18,
+            offset: const Offset(0, 9),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          children: [
+            Positioned(
+              top: -82.h,
+              right: -48.w,
+              child: Container(
+                width: 190.w,
+                height: 190.w,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      Colors.white.withValues(alpha: 0.13),
+                      Colors.white.withValues(alpha: 0.035),
+                      Colors.transparent,
+                    ],
+                    stops: const [0.0, 0.48, 1.0],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: -76.w,
+              bottom: -100.h,
+              child: Container(
+                width: 210.w,
+                height: 210.w,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      neonGreen.withValues(alpha: 0.16),
+                      neonGreen.withValues(alpha: 0.035),
+                      Colors.transparent,
+                    ],
+                    stops: const [0.0, 0.52, 1.0],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(13.w, 9.h, 13.w, 15.h),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildProfileTopBar(),
+                  SizedBox(height: 13.h),
+                  _buildProfileHero(),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -786,6 +922,137 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildProfileSummaryCards() {
+    final balance = _walletStats.containsKey('balance')
+        ? _formatProfileMoney(_walletStats['balance'])
+        : (_isWalletStatsLoading ? 'Memuat...' : '—');
+    final totalIncome = _walletStats.containsKey('total_income')
+        ? _formatProfileMoney(_walletStats['total_income'])
+        : (_isWalletStatsLoading ? 'Memuat...' : '—');
+    final submissions = _creatorStats.containsKey('total_submission')
+        ? NumberFormat('#,##0', 'id_ID').format(
+            _asInt(_creatorStats['total_submission']),
+          )
+        : (_isStatsLoading ? 'Memuat...' : '—');
+    final pendingBalance = _walletStats.containsKey('pending_balance')
+        ? _formatProfileMoney(_walletStats['pending_balance'])
+        : (_isWalletStatsLoading ? 'Memuat...' : '—');
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _buildProfileSummaryCard(
+                label: 'Saldo Tersedia',
+                value: balance,
+                icon: Icons.account_balance_wallet_rounded,
+              ),
+            ),
+            SizedBox(width: 9.w),
+            Expanded(
+              child: _buildProfileSummaryCard(
+                label: 'Total Penghasilan',
+                value: totalIncome,
+                icon: Icons.trending_up_rounded,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 9.h),
+        Row(
+          children: [
+            Expanded(
+              child: _buildProfileSummaryCard(
+                label: 'Submission',
+                value: submissions,
+                icon: Icons.video_library_rounded,
+              ),
+            ),
+            SizedBox(width: 9.w),
+            Expanded(
+              child: _buildProfileSummaryCard(
+                label: 'Saldo Pending',
+                value: pendingBalance,
+                icon: Icons.hourglass_top_rounded,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildProfileSummaryCard({
+    required String label,
+    required String value,
+    required IconData icon,
+  }) {
+    return Container(
+      width: double.infinity,
+      constraints: BoxConstraints(minHeight: 82.h),
+      padding: EdgeInsets.fromLTRB(11.w, 11.h, 10.w, 10.h),
+      decoration: BoxDecoration(
+        color: const Color(0xFF17191B),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.075),
+        ),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF1B1F1C),
+            Color(0xFF151719),
+            Color(0xFF111315),
+          ],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: neonGreen, size: 15.sp),
+              SizedBox(width: 6.w),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white60,
+                    fontSize: 9.5.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 10.h),
+          SizedBox(
+            width: double.infinity,
+            child: FittedBox(
+              alignment: Alignment.centerLeft,
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                maxLines: 1,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
