@@ -1197,7 +1197,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                           icon: Icon(
                             Icons.close_rounded,
                             color: _secondaryText,
-                            size: 18.sp,
+                            size: 16.sp,
                           ),
                         )
                       : null,
@@ -1235,7 +1235,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
             width: 42.w,
             height: 42.h,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14.r),
+              borderRadius: BorderRadius.circular(12.r),
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.10),
               ),
@@ -1335,7 +1335,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
           child: Row(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(12.r),
+                borderRadius: BorderRadius.circular(10.r),
                 child: SizedBox(
                   width: 88.w,
                   height: 100.h,
