@@ -1353,3 +1353,9 @@ Owner confirmed the prior replay logic did not restore the logo rotation or word
 ## 38. Handle launcher relaunch intent after Back/force-close — 2026-12-02
 
 Owner clarified Home then reopen now correctly replays the animation. The remaining issue is after exiting with Android Back or force-closing and then launching again. VideoSplashScreen is still the root home and starts its controller in initState(), so a true cold engine launch should animate automatically. The manifest uses singleTop; if Android reuses the existing Activity on launcher tap, it may deliver onNewIntent() instead of recreating the Flutter route. MainActivity now handles launcher ACTION_MAIN + CATEGORY_LAUNCHER intents and notifies Dart through com.clipkeo/app_lifecycle (activityRelaunchedFromLauncher). Existing onStop()/onResume() handling is retained for the confirmed Home case and its stopped flag is cleared on launcher intent to avoid duplicate replay. Added native, Dart-main, and splash-init/completion logs to diagnose whether relaunch is a cold engine start or reused Activity. Commits: 552120f, 8467762, 79982f8. CI run 46812213339 was queued at update time; device verification required for Home, Back, and Recent Apps cases. No merge to main.
+
+---
+
+## 39. Reuse the splash brand lockup in Home and Profile — 2026-12-02
+
+Added shared ClipkeoBrandLockup widget using the exact clipkeo_splash_mark.svg and clipkeo_wordmark.svg assets used by VideoSplashScreen. Home header in search_campaign_screen.dart (DashboardScreen's actual header) and Profile _buildProfileTopBar() now use the same responsive dimensions (mark 46.w × 28.h, wordmark 83.w × 28.h, gap 6.w). The Home campaign tagline and existing refresh/notification actions remain; Profile notification icon and unread badge remain. No navigation, API, or profile-data behavior changed. Commits: 306d31a, 570a71e, 48a2077. Verify CI and visual layout on the owner's OPPO device. No merge to main.
