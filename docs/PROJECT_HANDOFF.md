@@ -1990,3 +1990,25 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Previous CI run `46800790612` passed Dart analysis but failed compiling the lifecycle test because importing `main.dart` transitively compiled third-party `solar_icons` and `font_awesome_flutter` packages that extend Flutter's now-final `IconData`. The new test avoids those imports.
 - CI run `46810166042` for the isolated test and broadened observer is in progress at the time of this note. Verify its final status before reporting success.
 - Device confirmation is still required for both background/resume and Recent Apps reopen on the owner's OPPO phone.
+
+## 44. Distinguish Home resume from Back/force-close relaunch (2026-12-02)
+
+### Corrected owner feedback
+- Owner clarified that returning to Home and reopening Clipkeo now correctly replays the splash animation.
+- The remaining failure is specifically after force-closing/exiting the app or pressing the Android navigation Back button, then opening Clipkeo again.
+- This supersedes the broader earlier report in section 43 that both Home and Recent Apps reopen failed. Home/background resume is now confirmed working.
+
+### Investigation and implementation
+- VideoSplashScreen remains the MaterialApp home and its initState starts _logoController.forward() plus the wordmark interval. A genuine cold Flutter engine launch should therefore play the animation without any resume callback.
+- The manifest uses android:launchMode="singleTop". If Android reuses an existing top MainActivity for a launcher tap, it can deliver onNewIntent() rather than creating a new Activity/Flutter route. The previous native bridge only handled onStop() to onResume(), not this launcher-intent path.
+- Added a launcher-intent handler in MainActivity.onNewIntent() for ACTION_MAIN + CATEGORY_LAUNCHER; it notifies Dart through the existing com.clipkeo/app_lifecycle MethodChannel using activityRelaunchedFromLauncher.
+- Existing onStop() to onResume() handling remains for the confirmed Home/background-resume case. wasStopped is cleared on launcher intent to avoid double replay.
+- Added diagnostic logs in native MainActivity (onCreate, onStop, onResume, onNewIntent, onDestroy), Dart main(), and VideoSplashScreen.initState()/animation completion. These distinguish a true cold start from an Activity reused via launcher intent.
+- Main Dart commit 552120f976a79ff6e3c2fc6f893342d7a7a06de8; native Activity commit 8467762c0480d4f9ecba34576ad90aa69cb48d7b; splash diagnostic commit 79982f88b7645ccf83c761fa932eb403ebb594f6.
+- Removed the superseded standalone Flutter lifecycle helper/test in the immediately preceding refactor; the native bridge is the active path.
+- Branch: feat/android-ui-ux-refresh. No merge to main.
+
+### Validation still required
+- CI run 46812213339 was queued at the time of this note; verify final status before claiming build success.
+- On the OPPO device, verify (1) Home then reopen, (2) press Android Back from the app then reopen from launcher, and (3) swipe the app away from Recent Apps then reopen.
+- If (2) or (3) still fails, collect the [Clipkeo], [ClipkeoSplash], and ClipkeoLifecycle logs from the flutter run terminal or adb logcat. The logs show whether a new Dart engine starts, whether Android sends onNewIntent, and whether VideoSplashScreen.initState() runs.
