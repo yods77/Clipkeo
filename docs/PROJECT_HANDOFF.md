@@ -2219,3 +2219,29 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - On device, verify the featured card fits without overflow, grid and list cards remain readable, search field icons fit inside the compact field, and category chips/action buttons do not overflow.
 - No merge to `main`.
 
+## 55. Profile Screen Compact UI Pass (2026-12-02)
+
+### Owner request
+- Apply the same compact card and typography scale approved on Home to the Profile page.
+- Keep the existing Clipkeo dark/charcoal surfaces and neon-green accents.
+- Keep Profile interactions and data flows unchanged.
+
+### Implementation
+- Updated `clipkeo app/lib/screens/profile_screen.dart` on `feat/notification-screen-redesign`.
+- Matched page insets and section spacing to the Home compact rhythm: horizontal padding `14.w`, top padding `10.h`, section gaps `10.h`, and bottom padding `22.h`.
+- Reduced the profile header brand lockup and notification control to the same compact scale as Home.
+- Reduced profile hero padding/radius, avatar diameter from `64.r` to `56.r`, name text to `19.sp`, username to `10.5.sp`, role badge to `9.sp`, and edit-photo control.
+- Reduced creator-stat card radius to `13.r`, stat padding, icons to `16.sp`, values to `14.5.sp`, labels to `9.sp`, and divider height.
+- Reduced level progress card padding/radius, heading to `13.5.sp`, XP labels to `11.5.sp`, helper text to `9.5.sp`, and progress bar to `6.h`.
+- Standardized reusable profile section cards to `13.w` padding and `13.r` radius.
+- Reduced social account rows/icons/text, edit buttons, personal-info expansion title/subtitle/status, detail rows, recent activity rows/status chips, payment menu, logout button, loading/error text, and footer spacing.
+- Preserved avatar upload, profile editing, social account editing, bank/payment editing, refresh, notification navigation, logout, and all API/data behavior.
+- Edit-profile, social, and bank bottom-sheet form layouts were intentionally left unchanged; this pass is limited to the visible Profile page.
+- Code commits: `420c59e408db0f01d92c36cb6556198dfd7f3631` (Profile compact cards and typography), `290f81c7361a21995d1def32687a28ff71142b4b` (loading and helper spacing refinement).
+
+### Validation and local run
+- Latest GitHub Actions run for this Profile pass is in progress; verify Flutter analyze, tests, and Android debug build before treating CI as passed.
+- In VS Code, pull `feat/notification-screen-redesign`, then run `cd "clipkeo app"`, `flutter pub get`, and `flutter run`.
+- On device, verify the hero profile row fits with long names, stats fit in two columns, section cards and social rows do not overflow, expanded personal details remain readable, and payment/logout controls retain their tap targets.
+- No merge to `main`.
+
