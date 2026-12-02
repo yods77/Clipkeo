@@ -43,6 +43,12 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
     _initializeAnimations();
     _listenForForegroundMessages();
 
+    debugPrint('[ClipkeoSplash] VideoSplashScreen initState: starting logo rotation and wordmark slide.');
+    _logoController.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        debugPrint('[ClipkeoSplash] Logo rotation and wordmark slide completed.');
+      }
+    });
     _logoController.forward();
     _glowController.repeat(reverse: true);
 
