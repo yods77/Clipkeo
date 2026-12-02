@@ -237,8 +237,8 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                         offset: Offset(-7.w, 0),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
                           SizedBox(
                             width: 98.w,
                             height: 98.w,
