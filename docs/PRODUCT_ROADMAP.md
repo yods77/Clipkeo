@@ -1265,3 +1265,17 @@ Each card presents:
 - Approval/submission date and verification reference.
 
 The Flutter screen consumes fields already returned by the existing `/my-submissions` endpoint. No backend/API, database, submission upload, reward calculation, or status workflow changes were intended. The new layout still requires local formatter/analyzer/build and on-device review before being considered validated.
+
+---
+
+## 29. Android CI baseline — 2026-12-02
+
+A read-only GitHub Actions workflow was added on `feat/android-ui-ux-refresh` at commit `791688133f4704b480c6c6163cb2f1218afb5a6b`.
+
+- Workflow: `.github/workflows/flutter-android-ci.yml`.
+- Validates Flutter dependency resolution, static analysis, Flutter tests, and Android debug APK build.
+- Uploads the debug APK as a short-lived artifact after successful validation.
+- Workflow uses read-only repository contents permission and does not sign or publish a release build.
+- The first run had not appeared in the Actions API at the time of this handoff; no CI pass is claimed.
+- Physical Android splash, marketplace, submission, wallet, and navigation regression remains a separate manual acceptance step.
+- Work remains on `feat/android-ui-ux-refresh`; no merge to `main` or backend integration branch was performed.
