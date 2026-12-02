@@ -228,8 +228,8 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                 final glowOpacity = 0.14 + (pulse * 0.07);
 
                 return SizedBox(
-                  width: 252.w,
-                  height: 100.w,
+                  width: 266.w,
+                  height: 120.w,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -238,8 +238,8 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           SizedBox(
-                            width: 84.w,
-                            height: 84.w,
+                            width: 108.w,
+                            height: 108.w,
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
@@ -277,7 +277,6 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                               ],
                             ),
                           ),
-                          SizedBox(width: 10.w),
                           SlideTransition(
                             position: _wordmarkSlide,
                             child: FadeTransition(
