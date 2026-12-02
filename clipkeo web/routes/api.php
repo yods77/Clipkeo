@@ -92,6 +92,16 @@ Route::middleware('auth:sanctum')->group(function () {
         return response()->json(['status' => 'success']);
     });
 
+    // 4. HAPUS SEMUA NOTIFIKASI MILIK USER YANG SEDANG LOGIN
+    Route::delete('/notifications', function (Request $request) {
+        $deleted = $request->user()->notifications()->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'deleted' => $deleted,
+        ]);
+    });
+
     Route::get('/wallet/dashboard', function (Request $request) {
         $user = $request->user()->load('payoutMethods');
         $transactions = $user->transactions()
