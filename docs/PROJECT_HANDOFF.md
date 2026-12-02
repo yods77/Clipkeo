@@ -1924,3 +1924,24 @@ The owner confirmed that the native Android splash screen works, but the logo ap
 - GitHub Contents API confirms the updated source is present on the development branch.
 - A new CI run for the final source commit must be checked before claiming analyzer, tests, or APK build passed.
 - Owner must install the newly built APK and confirm the 14-pixel overflow warning is gone and the composition is now appropriately sized on the OPPO device.
+
+## 41. Splash logo rotation clipping correction (2026-12-02)
+
+### Owner feedback
+After installing the responsive-size update, the owner confirmed the overflow warning was gone, but the rotating logo appeared to be clipped by an invisible black frame.
+
+### Root cause and implementation
+- The animated logo was inside a `78.w × 78.w` `Stack` with Flutter's default clipping behavior.
+- The logo is `56.w`, scales up to 1.28× (71.68.w), and its rotated square bounds can reach approximately 101.4.w. The 78.w slot therefore clipped the corners during rotation.
+- Increased the logo animation slot to `104.w × 104.w` and set its inner `Stack.clipBehavior = Clip.none`.
+- Increased the overall composition viewport to `208.w × 110.w` so the full rotated bounds fit inside the outer `ClipRect` as well.
+- Kept the logo at `56.w`, wordmark at `101.w × 34.w`, 360-degree rotation, scale pulse, glow, slide/fade animation, responsive `LayoutBuilder` / `FittedBox`, 3.2-second timer, and login/session routing unchanged.
+- The final code is in `clipkeo app/lib/screens/video_splash_screen.dart`.
+- Implementation commit: `a65ca0d665eaa9966a77e9e92debe1ea6972923d`; formatting-only follow-up: `e8eb92567c3fb95f6222b5f92fbf3971d425f8f6`.
+- Branch: `feat/android-ui-ux-refresh`; `main` remains unchanged.
+
+### Validation notes
+- GitHub confirms the final source and layout constraints on the development branch.
+- CI run `46799508866` was pending at the time of this note.
+- The preceding CI run `46798702493` passed analyzer and Flutter tests but failed at Android APK build because the workflow's current Flutter SDK requires Gradle 9.3.1 while the project wrapper is Gradle 8.14.0. This is a pre-existing build-toolchain mismatch, not a Dart analyzer/test failure.
+- Physical-device confirmation is still required to verify the logo rotates fully without clipping.
