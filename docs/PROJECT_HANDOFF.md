@@ -2068,3 +2068,24 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 ### Validation
 - Run Flutter analyzer/tests and check the Android build in CI.
 - Verify on device that Home and Profile header logos are compact and visually aligned with the supplied reference.
+
+## 48. Home Campaign Hero — Full-Image Background (2026-12-02)
+
+### Owner request
+- Update the Home page's **Campaign Pilihan** hero card to use the campaign artwork as the background for the complete card, with a dark overlay and stronger readable content hierarchy.
+- Apply the change directly in GitHub while keeping all work off `main`.
+
+### Implementation
+- Updated `clipkeo app/lib/screens/search_campaign_screen.dart`, specifically `SearchCampaignScreen._buildHeroCard()`.
+- The campaign image now fills the complete hero card rather than occupying only the upper image panel. A top-to-bottom dark gradient improves text contrast.
+- The hero keeps the existing category, platform, publisher, and deadline information and brings the reward summary, minimum views, remaining-budget progress, and **Lihat Detail** action into the same card.
+- Added `_buildHeroBudgetProgress()` for the hero presentation. It uses the existing `reward_amount` and `remaining_budget` fields; it does not change reward or budget calculations.
+- Kept the Home section heading **Campaign Pilihan**. The card badge remains **Campaign Terbaru** because the existing API returns campaigns newest-first and does not expose a verified featured/editorial flag.
+- No API, database, authentication, submission, reward, wallet, withdrawal, or navigation behavior was intentionally changed.
+- Code commit: `a15246791185db648150afb4b4d55985e63910f5`.
+- Branch: `feat/android-ui-ux-refresh`. `main` was not changed or merged.
+
+### Validation
+- Flutter Android CI run `46821193013` was triggered by the code commit and was still in progress when this handoff note was written. Check its final result before reporting analyzer, tests, or APK build as passed.
+- Physical-device visual review remains required for background crop, contrast, small-screen layout, long campaign titles, missing images, reward/minimum-view text, budget progress, and the detail action.
+
