@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 
+import '../widgets/clipkeo_brand_lockup.dart';
 import 'main_screen.dart';
 
 class WithdrawSuccessScreen extends StatefulWidget {
@@ -203,23 +204,19 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
           const Positioned.fill(
             child: ColoredBox(color: _background),
           ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 500.h,
-            child: const DecoratedBox(
-              decoration: BoxDecoration(
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color(0xFF0D0D0F),
+                    Color(0xFF0B0D0A),
                     Color(0xFF172207),
-                    Color(0xFF202428),
-                    Color(0xFF0D0D0F),
+                    Color(0xFF151B1E),
+                    Color(0xFF090A0C),
                   ],
-                  stops: [0.0, 0.38, 0.72, 1.0],
+                  stops: [0.0, 0.34, 0.68, 1.0],
                 ),
               ),
             ),
@@ -262,83 +259,56 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
               ),
             ),
           ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 420.h,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      _background.withValues(alpha: 0.58),
-                      _background,
-                    ],
-                    stops: const [0.0, 0.58, 1.0],
-                  ),
-                ),
-              ),
-            ),
-          ),
+
           SafeArea(
             child: Column(
               children: [
                 _buildTopBar(),
                 Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(18.w, 5.h, 18.w, 16.h),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 3.h),
                     child: Column(
                       children: [
                         _buildAnimatedStatusIcon(),
-                        SizedBox(height: 15.h),
+                        SizedBox(height: 7.h),
                         Text(
                           _statusTitle,
                           textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 20.sp,
+                            fontSize: 17.sp,
                             fontWeight: FontWeight.w700,
-                            height: 1.25,
+                            height: 1.2,
                           ),
                         ),
-                        SizedBox(height: 7.h),
+                        SizedBox(height: 2.h),
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 8.w),
                           child: Text(
                             _statusDescription,
                             textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: Colors.white70,
-                              fontSize: 11.sp,
-                              height: 1.55,
+                              fontSize: 9.5.sp,
+                              height: 1.2,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
                         ),
-                        SizedBox(height: 17.h),
+                        SizedBox(height: 8.h),
                         _buildStatusCard(),
-                        SizedBox(height: 11.h),
-                        _buildTransactionCard(),
-                        SizedBox(height: 12.h),
-                        Text(
-                          'Simpan kode penarikan ini sebagai referensi jika Anda menghubungi tim bantuan Clipkeo.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white38,
-                            fontSize: 9.5.sp,
-                            height: 1.45,
-                          ),
-                        ),
+                        SizedBox(height: 8.h),
+                        Expanded(child: _buildTransactionCard()),
+                        SizedBox(height: 6.h),
+                        _buildBottomActions(),
                       ],
                     ),
                   ),
                 ),
-                _buildBottomActions(),
               ],
             ),
           ),
@@ -349,37 +319,15 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
 
   Widget _buildTopBar() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 7.h),
+      padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 8.h),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: 7.w,
-            height: 7.w,
-            decoration: const BoxDecoration(
-              color: _neon,
-              shape: BoxShape.circle,
-            ),
-          ),
-          SizedBox(width: 8.w),
-          Text(
-            'CLIPKEO',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 11.sp,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 2.8,
-            ),
-          ),
-          SizedBox(width: 8.w),
-          Text(
-            '•  RINCIAN PENARIKAN',
-            style: TextStyle(
-              color: Colors.white54,
-              fontSize: 9.sp,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.8,
-            ),
+          ClipkeoBrandLockup(
+            markWidth: 29.w,
+            markHeight: 18.h,
+            wordmarkWidth: 54.w,
+            wordmarkHeight: 18.h,
+            gap: 3.w,
           ),
         ],
       ),
@@ -392,14 +340,14 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
       child: ScaleTransition(
         scale: _entryScale,
         child: SizedBox(
-          width: 104.w,
-          height: 104.w,
+          width: 76.w,
+          height: 76.w,
           child: Stack(
             alignment: Alignment.center,
             children: [
               Container(
-                width: 104.w,
-                height: 104.w,
+                width: 56.w,
+                height: 56.w,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: _statusColor.withValues(alpha: 0.10),
@@ -433,7 +381,7 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
                 child: Icon(
                   _statusIcon,
                   color: _isRejected ? Colors.white : Colors.black,
-                  size: 34.sp,
+                  size: 26.sp,
                 ),
               ),
             ],
@@ -446,7 +394,7 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
   Widget _buildStatusCard() {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 8.h),
       decoration: BoxDecoration(
         color: _surface,
         borderRadius: BorderRadius.circular(15.r),
@@ -458,8 +406,8 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
       child: Row(
         children: [
           Container(
-            width: 36.w,
-            height: 36.w,
+            width: 30.w,
+            height: 30.w,
             decoration: BoxDecoration(
               color: _statusColor.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(11.r),
@@ -479,7 +427,7 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
                   'STATUS TRANSAKSI',
                   style: TextStyle(
                     color: Colors.white54,
-                    fontSize: 8.5.sp,
+                    fontSize: 7.5.sp,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.7,
                   ),
@@ -489,7 +437,7 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
                   _statusLabel,
                   style: TextStyle(
                     color: _statusColor,
-                    fontSize: 10.5.sp,
+                    fontSize: 9.5.sp,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.35,
                   ),
@@ -500,7 +448,7 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
           Icon(
             Icons.verified_user_outlined,
             color: Colors.white38,
-            size: 17.sp,
+            size: 15.sp,
           ),
         ],
       ),
@@ -512,10 +460,10 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(15.w),
+      padding: EdgeInsets.all(11.w),
       decoration: BoxDecoration(
         color: _surface,
-        borderRadius: BorderRadius.circular(17.r),
+        borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.08),
           width: 0.8,
@@ -535,43 +483,43 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
             _isCompleted ? 'DANA DITERIMA' : 'RINGKASAN PENARIKAN',
             style: TextStyle(
               color: Colors.white54,
-              fontSize: 8.5.sp,
+              fontSize: 7.5.sp,
               fontWeight: FontWeight.w700,
               letterSpacing: 1,
             ),
           ),
-          SizedBox(height: 5.h),
+          SizedBox(height: 3.h),
           Text(
             _formatCurrency(widget.finalAmount),
             style: TextStyle(
               color: _neon,
-              fontSize: 21.sp,
+              fontSize: 17.sp,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.5,
             ),
           ),
-          SizedBox(height: 3.h),
+          SizedBox(height: 1.h),
           Text(
             'Dana bersih setelah biaya admin',
             style: TextStyle(
               color: Colors.white54,
-              fontSize: 9.5.sp,
+              fontSize: 8.5.sp,
               fontWeight: FontWeight.w400,
             ),
           ),
-          SizedBox(height: 13.h),
+          SizedBox(height: 8.h),
           Divider(height: 1, color: Colors.white.withValues(alpha: 0.075)),
-          SizedBox(height: 13.h),
+          SizedBox(height: 8.h),
           Text(
             'DETAIL PENERIMA',
             style: TextStyle(
               color: _neon,
-              fontSize: 8.5.sp,
+              fontSize: 7.5.sp,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.9,
             ),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 7.h),
           _detailRow('Nama Penerima', widget.accountName),
           _detailRow('Bank Tujuan', widget.bankName),
           _detailRow(
@@ -593,9 +541,9 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
               tooltip: _showAccountNumber ? 'Sembunyikan' : 'Lihat nomor rekening',
             ),
           ),
-          SizedBox(height: 5.h),
+          SizedBox(height: 2.h),
           Divider(height: 1, color: Colors.white.withValues(alpha: 0.075)),
-          SizedBox(height: 11.h),
+          SizedBox(height: 7.h),
           _detailRow('Nominal Penarikan', _formatCurrency(widget.amount)),
           _detailRow('Biaya Admin', _adminFeeText),
           _detailRow(
@@ -628,17 +576,17 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
     Widget? trailing,
   }) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.only(bottom: 6.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SizedBox(
-            width: 105.w,
+            width: 98.w,
             child: Text(
               label,
               style: TextStyle(
                 color: Colors.white54,
-                fontSize: 9.5.sp,
+                fontSize: 8.5.sp,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -652,7 +600,7 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: valueColor,
-                fontSize: 10.5.sp,
+                fontSize: 9.5.sp,
                 fontWeight: FontWeight.w600,
                 height: 1.35,
               ),
@@ -668,23 +616,21 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
   }
 
   Widget _buildBottomActions() {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 12.h),
-        child: Column(
+    return Padding(
+      padding: EdgeInsets.fromLTRB(0, 3.h, 0, 1.h),
+      child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
               width: double.infinity,
-              height: 46.h,
+              height: 40.h,
               child: ElevatedButton.icon(
                 onPressed: _goToHome,
-                icon: Icon(Icons.home_outlined, size: 17.sp),
+                icon: Icon(Icons.home_outlined, size: 15.sp),
                 label: Text(
                   'Kembali ke Beranda',
                   style: TextStyle(
-                    fontSize: 12.sp,
+                    fontSize: 10.5.sp,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -693,24 +639,24 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
                   foregroundColor: Colors.black,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(13.r),
+                    borderRadius: BorderRadius.circular(11.r),
                   ),
                 ),
               ),
             ),
             if (_withdrawalCode != null)
               SizedBox(
-                height: 34.h,
+                height: 27.h,
                 child: TextButton.icon(
                   onPressed: () => _copyText(
                     _withdrawalCode!,
                     'Kode penarikan berhasil disalin',
                   ),
-                  icon: Icon(Icons.copy_rounded, size: 13.sp),
+                  icon: Icon(Icons.copy_rounded, size: 11.sp),
                   label: Text(
                     'Salin Kode Penarikan',
                     style: TextStyle(
-                      fontSize: 10.sp,
+                      fontSize: 9.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
