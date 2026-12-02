@@ -1303,3 +1303,17 @@ The first two Flutter Android CI attempts stopped at `flutter analyze` because t
 - Workflow change commit: `dd50fbf8df5ac44274b5fb2f5a64e5e29acaec00`.
 - Follow-up run `46793786975` was queued at documentation time; verify the result before marking CI green.
 - No application code or lint configuration changed as part of this adjustment.
+
+---
+
+## 32. Original Clipkeo wordmark animation — 2026-12-02
+
+The owner supplied the original green mark SVG, white wordmark SVG, and a PNG composition reference. Both SVGs are now separate Flutter assets:
+- `assets/images/clipkeo_splash_mark.svg`
+- `assets/images/clipkeo_wordmark.svg`
+
+The wordmark SVG's viewBox was cropped to its actual artwork bounds (`274 380 315 104`) while preserving the vector paths and white fill. Existing logo assets were not overwritten.
+
+The video splash now shows the original mark on the left and the white wordmark on the right. The mark retains its 360-degree rotation, scale pulse, and green glow. After the rotation completes, the wordmark slides in from the right and fades in. The composition stays centered on black; the existing 3.2-second routing timer and login/session routing are unchanged.
+
+A Flutter widget test was added at `test/splash_brand_assets_test.dart` to verify both SVG assets load without rendering exceptions. CI run `46797614173` was still running at the time of this entry. Physical-device visual confirmation remains outstanding. No merge to `main`.
