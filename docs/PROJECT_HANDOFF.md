@@ -2090,3 +2090,11 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Updated `.github/workflows/flutter-android-ci.yml` to pin Flutter 3.38.7 to match the project's recorded toolchain. A fresh CI run is expected from this workflow update; verify its final status before reporting APK build success.
 - Physical-device visual review remains required for background crop, contrast, small-screen layout, long campaign titles, missing images, reward/minimum-view text, budget progress, and the detail action.
 
+## 49. Dedicated branch for Home Campaign Hero Card (2026-12-02)
+
+- Created task-specific branch: `feat/home-campaign-hero-card`.
+- Branch base: `feat/android-ui-ux-refresh` at commit `07dd09c295e15a2fd5867571bccf503789500394`, so the campaign hero implementation and the preceding Android UI handoff are included.
+- The Home Campaign Pilihan hero update remains in `clipkeo app/lib/screens/search_campaign_screen.dart`; see section 48 for implementation details.
+- Updated Flutter Android CI triggers to run on pushes to any `feat/**` branch and on pull requests targeting `main`. The workflow still pins Flutter 3.38.7, matching `clipkeo app/.metadata`.
+- Developer workflow: fetch and switch to `feat/home-campaign-hero-card` locally in VS Code, then run the Flutter app from the `clipkeo app` directory.
+- No merge to `main` was performed. `main` remains unchanged.
