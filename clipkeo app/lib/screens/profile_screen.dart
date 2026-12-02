@@ -372,14 +372,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 )
               : SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(18.w, 14.h, 18.w, 28.h),
+                  padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 22.h),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildProfileTopBar(),
-                      SizedBox(height: 22.h),
+                      SizedBox(height: 18.h),
                       _buildProfileHero(),
-                      SizedBox(height: 14.h),
+                      SizedBox(height: 10.h),
                       if (_isStatsLoading)
                         _buildSectionCard(
                           child: Center(
@@ -405,18 +405,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       else
                         _buildCreatorStatsCard(),
                       if (!_isStatsLoading && _creatorStats.isNotEmpty) ...[
-                        SizedBox(height: 14.h),
+                        SizedBox(height: 10.h),
                         _buildLevelProgressCard(),
                       ],
-                      SizedBox(height: 14.h),
+                      SizedBox(height: 10.h),
                       _buildSocialAccountsCard(),
-                      SizedBox(height: 14.h),
+                      SizedBox(height: 10.h),
                       _buildPersonalInfoCard(),
-                      SizedBox(height: 14.h),
+                      SizedBox(height: 10.h),
                       _buildRecentActivitiesCard(),
-                      SizedBox(height: 14.h),
+                      SizedBox(height: 10.h),
                       _buildPaymentMethodCard(),
-                      SizedBox(height: 22.h),
+                      SizedBox(height: 18.h),
                       _buildLogoutButton(),
                       SizedBox(height: 20.h),
                       Center(
@@ -424,8 +424,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           'Clipkeo · Creator Profile',
                           style: TextStyle(
                             color: Colors.white38,
-                            fontSize: 10.sp,
-                            letterSpacing: 0.4,
+                            fontSize: 9.sp,
+                            letterSpacing: 0.3,
                           ),
                         ),
                       ),
@@ -555,16 +555,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         ClipkeoBrandLockup(
-          markWidth: 33.w,
-          markHeight: 20.h,
-          wordmarkWidth: 60.w,
-          wordmarkHeight: 20.h,
-          gap: 4.w,
+          markWidth: 29.w,
+          markHeight: 18.h,
+          wordmarkWidth: 54.w,
+          wordmarkHeight: 18.h,
+          gap: 3.w,
         ),
         const Spacer(),
         if (widget.onShowNotification != null)
           IconButton(
             tooltip: 'Notifikasi',
+            padding: EdgeInsets.all(5.w),
+            constraints: BoxConstraints.tightFor(width: 36.w, height: 36.h),
+            visualDensity: VisualDensity.compact,
             onPressed: widget.onShowNotification,
             icon: Stack(
               clipBehavior: Clip.none,
@@ -572,7 +575,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Icon(
                   Icons.notifications_none_rounded,
                   color: Colors.white,
-                  size: 24.sp,
+                  size: 18.sp,
                 ),
                 if (unreadCount > 0)
                   Positioned(
@@ -580,8 +583,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     right: -7,
                     child: Container(
                       constraints: BoxConstraints(
-                        minWidth: 16.w,
-                        minHeight: 16.w,
+                        minWidth: 14.w,
+                        minHeight: 14.w,
                       ),
                       padding: EdgeInsets.symmetric(horizontal: 4.w),
                       decoration: const BoxDecoration(
@@ -593,7 +596,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         unreadCount > 99 ? '99+' : unreadCount.toString(),
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 9.sp,
+                          fontSize: 8.sp,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -613,9 +616,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(16.w, 18.h, 16.w, 18.h),
+      padding: EdgeInsets.fromLTRB(13.w, 13.h, 11.w, 13.h),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18.r),
+        borderRadius: BorderRadius.circular(16.r),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -636,7 +639,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     border: Border.all(color: neonGreen, width: 2),
                   ),
                   child: CircleAvatar(
-                    radius: 32.r,
+                    radius: 28.r,
                     backgroundColor: const Color(0xFF383838),
                     backgroundImage: _imageFile != null
                         ? FileImage(_imageFile!)
@@ -651,7 +654,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 : 'C',
                             style: TextStyle(
                               color: neonGreen,
-                              fontSize: 26.sp,
+                              fontSize: 22.sp,
                               fontWeight: FontWeight.w900,
                             ),
                           )
@@ -662,8 +665,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   right: 0,
                   bottom: 0,
                   child: Container(
-                    width: 23.w,
-                    height: 23.w,
+                    width: 20.w,
+                    height: 20.w,
                     decoration: BoxDecoration(
                       color: neonGreen,
                       shape: BoxShape.circle,
@@ -674,7 +677,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     child: Icon(
                       Icons.camera_alt_rounded,
-                      size: 12.sp,
+                      size: 10.sp,
                       color: const Color(0xFF101010),
                     ),
                   ),
@@ -682,7 +685,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
             ),
           ),
-          SizedBox(width: 14.w),
+          SizedBox(width: 10.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -691,38 +694,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'PROFIL CLIPPER',
                   style: TextStyle(
                     color: Colors.white54,
-                    fontSize: 10.sp,
+                    fontSize: 9.sp,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 1.4,
+                    letterSpacing: 1.1,
                   ),
                 ),
-                SizedBox(height: 5.h),
+                SizedBox(height: 4.h),
                 Text(
                   displayName.isEmpty ? 'Clipper' : displayName,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 21.sp,
+                    fontSize: 19.sp,
                     fontWeight: FontWeight.w900,
                     height: 1.1,
                   ),
                 ),
-                SizedBox(height: 5.h),
+                SizedBox(height: 4.h),
                 Text(
                   username,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: Colors.white70,
-                    fontSize: 12.sp,
+                    fontSize: 10.5.sp,
                   ),
                 ),
-                SizedBox(height: 9.h),
+                SizedBox(height: 6.h),
                 Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 5.h,
+                    horizontal: 8.w,
+                    vertical: 4.h,
                   ),
                   decoration: BoxDecoration(
                     color: neonGreen.withValues(alpha: 0.10),
@@ -735,7 +738,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     role.toUpperCase(),
                     style: TextStyle(
                       color: neonGreen,
-                      fontSize: 10.sp,
+                      fontSize: 9.sp,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 0.8,
                     ),
@@ -746,8 +749,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           IconButton(
             tooltip: 'Ubah foto profil',
+            padding: EdgeInsets.all(4.w),
+            constraints: BoxConstraints.tightFor(width: 32.w, height: 32.h),
+            visualDensity: VisualDensity.compact,
             onPressed: _pickImage,
-            icon: Icon(Icons.edit_outlined, color: Colors.white70, size: 19.sp),
+            icon: Icon(Icons.edit_outlined, color: Colors.white70, size: 16.sp),
           ),
         ],
       ),
@@ -762,28 +768,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }) {
     return Expanded(
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
+        padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 10.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: neonGreen, size: 19.sp),
-            SizedBox(height: 10.h),
+            Icon(icon, color: neonGreen, size: 16.sp),
+            SizedBox(height: 7.h),
             Text(
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: valueColor ?? Colors.white,
-                fontSize: 18.sp,
+                fontSize: 14.5.sp,
                 fontWeight: FontWeight.w900,
               ),
             ),
-            SizedBox(height: 3.h),
+            SizedBox(height: 2.h),
             Text(
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: Colors.white60, fontSize: 10.sp),
+              style: TextStyle(color: Colors.white60, fontSize: 9.sp),
             ),
           ],
         ),
@@ -805,7 +811,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       decoration: BoxDecoration(
         color: const Color(0xFF171717),
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(13.r),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
@@ -818,7 +824,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.account_balance_wallet_outlined,
                 valueColor: neonGreen,
               ),
-              Container(width: 1, height: 66.h, color: Colors.white12),
+              Container(width: 1, height: 54.h, color: Colors.white12),
               _buildProfileStat(
                 value: submissions,
                 label: 'Total submission',
@@ -835,7 +841,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 icon: Icons.stars_outlined,
                 valueColor: neonGreen,
               ),
-              Container(width: 1, height: 66.h, color: Colors.white12),
+              Container(width: 1, height: 54.h, color: Colors.white12),
               _buildProfileStat(
                 value: level,
                 label: 'Level clipper',
@@ -859,10 +865,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         .toString();
 
     return Container(
-      padding: EdgeInsets.all(15.w),
+      padding: EdgeInsets.all(13.w),
       decoration: BoxDecoration(
         color: const Color(0xFF171717),
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(13.r),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: Column(
@@ -870,14 +876,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.military_tech_outlined, color: neonGreen, size: 21.sp),
-              SizedBox(width: 8.w),
+              Icon(Icons.military_tech_outlined, color: neonGreen, size: 18.sp),
+              SizedBox(width: 6.w),
               Expanded(
                 child: Text(
                   'Level & Pencapaian',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 15.sp,
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -886,13 +892,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 currentLevel,
                 style: TextStyle(
                   color: neonGreen,
-                  fontSize: 12.sp,
+                  fontSize: 10.5.sp,
                   fontWeight: FontWeight.w800,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 14.h),
+          SizedBox(height: 10.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -900,32 +906,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 '$currentXp XP',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 13.sp,
+                  fontSize: 11.5.sp,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               Text(
                 targetXp > 0 ? '$targetXp XP' : 'Level maksimum',
-                style: TextStyle(color: Colors.white54, fontSize: 11.sp),
+                style: TextStyle(color: Colors.white54, fontSize: 9.5.sp),
               ),
             ],
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 6.h),
           ClipRRect(
-            borderRadius: BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(13.r),
             child: LinearProgressIndicator(
               value: progress,
-              minHeight: 8.h,
+              minHeight: 6.h,
               backgroundColor: Colors.white12,
               valueColor: AlwaysStoppedAnimation<Color>(neonGreen),
             ),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 6.h),
           Text(
             targetXp > 0
                 ? 'Berikutnya: $nextLevel'
                 : 'Kamu sudah mencapai level tertinggi.',
-            style: TextStyle(color: Colors.white60, fontSize: 11.sp),
+            style: TextStyle(color: Colors.white60, fontSize: 9.5.sp),
           ),
         ],
       ),
@@ -935,10 +941,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildSectionCard({required Widget child}) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(15.w),
+      padding: EdgeInsets.all(13.w),
       decoration: BoxDecoration(
         color: const Color(0xFF171717),
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(13.r),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: child,
@@ -952,26 +958,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }) {
     final hasUsername = username.trim().isNotEmpty;
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 10.h),
+      padding: EdgeInsets.symmetric(vertical: 7.h),
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(9.r),
+            borderRadius: BorderRadius.circular(8.r),
             child: Image.asset(
               iconPath,
-              width: 34.w,
-              height: 34.w,
+              width: 30.w,
+              height: 30.w,
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) => Container(
-                width: 34.w,
-                height: 34.w,
+                width: 30.w,
+                height: 30.w,
                 color: const Color(0xFF303030),
                 alignment: Alignment.center,
-                child: Icon(Icons.link, color: neonGreen, size: 18.sp),
+                child: Icon(Icons.link, color: neonGreen, size: 16.sp),
               ),
             ),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: 9.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -980,16 +986,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   platform,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 13.sp,
+                    fontSize: 11.5.sp,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                SizedBox(height: 3.h),
+                SizedBox(height: 2.h),
                 Text(
                   hasUsername ? username : 'Belum ditambahkan',
                   style: TextStyle(
                     color: hasUsername ? Colors.white70 : Colors.white38,
-                    fontSize: 11.sp,
+                    fontSize: 9.5.sp,
                   ),
                 ),
               ],
@@ -999,7 +1005,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             hasUsername ? 'Tersimpan' : '+ Tambah',
             style: TextStyle(
               color: hasUsername ? neonGreen : Colors.white60,
-              fontSize: 11.sp,
+              fontSize: 9.5.sp,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -1020,7 +1026,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   'Akun Sosial Media',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 16.sp,
+                    fontSize: 15.5.sp,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -1031,27 +1037,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   foregroundColor: Colors.white,
                   side: const BorderSide(color: Colors.white24),
                   padding: EdgeInsets.symmetric(
-                    horizontal: 13.w,
-                    vertical: 8.h,
+                    horizontal: 10.w,
+                    vertical: 6.h,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
-                child: const Text('Ubah'),
+                child: Text('Ubah', style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w700)),
               ),
             ],
           ),
-          SizedBox(height: 5.h),
+          SizedBox(height: 4.h),
           Text(
             'Username yang disimpan di Clipkeo untuk kebutuhan submission.',
             style: TextStyle(
               color: Colors.white60,
-              fontSize: 11.sp,
-              height: 1.4,
+              fontSize: 9.5.sp,
+              height: 1.35,
             ),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 6.h),
           _buildSocialAccountRow(
             platform: 'TikTok',
             username: _tiktokController.text,
@@ -1069,13 +1075,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             username: _youtubeController.text,
             iconPath: 'assets/icons/youtube.png',
           ),
-          SizedBox(height: 5.h),
+          SizedBox(height: 4.h),
           Text(
             'Status tersimpan bukan tanda verifikasi OAuth dari platform sosial media.',
             style: TextStyle(
               color: Colors.white38,
-              fontSize: 10.sp,
-              height: 1.35,
+              fontSize: 9.sp,
+              height: 1.3,
             ),
           ),
         ],
@@ -1106,22 +1112,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
             'Informasi Personal',
             style: TextStyle(
               color: Colors.white,
-              fontSize: 15.sp,
+              fontSize: 13.5.sp,
               fontWeight: FontWeight.w900,
             ),
           ),
           subtitle: Padding(
-            padding: EdgeInsets.only(top: 4.h),
+            padding: EdgeInsets.only(top: 3.h),
             child: Text(
               isComplete ? 'Informasi utama sudah lengkap' : 'Lengkapi data akun kamu',
-              style: TextStyle(color: Colors.white60, fontSize: 11.sp),
+              style: TextStyle(color: Colors.white60, fontSize: 9.5.sp),
             ),
           ),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
+                padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 4.h),
                 decoration: BoxDecoration(
                   color: (isComplete ? neonGreen : Colors.orange)
                       .withValues(alpha: 0.12),
@@ -1131,17 +1137,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   isComplete ? 'Lengkap' : 'Perlu dilengkapi',
                   style: TextStyle(
                     color: isComplete ? neonGreen : Colors.orangeAccent,
-                    fontSize: 9.sp,
+                    fontSize: 8.5.sp,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-              SizedBox(width: 7.w),
-              Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white60),
+              SizedBox(width: 5.w),
+              Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white60, size: 18.sp),
             ],
           ),
           children: [
-            Divider(color: Colors.white.withValues(alpha: 0.08), height: 18.h),
+            Divider(color: Colors.white.withValues(alpha: 0.08), height: 14.h),
             _buildInfoLine('Nama lengkap', displayName),
             _buildInfoLine('Email', displayEmail),
             _buildInfoLine(
@@ -1152,9 +1158,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               alignment: Alignment.centerRight,
               child: TextButton.icon(
                 onPressed: () => _showEditBasicInfo(context),
-                icon: Icon(Icons.edit_outlined, size: 15.sp),
+                icon: Icon(Icons.edit_outlined, size: 14.sp),
                 label: const Text('Ubah informasi'),
-                style: TextButton.styleFrom(foregroundColor: neonGreen),
+                style: TextButton.styleFrom(
+                  foregroundColor: neonGreen,
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                  textStyle: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w700),
+                ),
               ),
             ),
           ],
@@ -1165,15 +1175,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildInfoLine(String label, String value) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 7.h),
+      padding: EdgeInsets.symmetric(vertical: 5.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 112.w,
+            width: 104.w,
             child: Text(
               label,
-              style: TextStyle(color: Colors.white54, fontSize: 11.sp),
+              style: TextStyle(color: Colors.white54, fontSize: 9.5.sp),
             ),
           ),
           Expanded(
@@ -1181,7 +1191,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               value.isEmpty ? '-' : value,
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 11.sp,
+                fontSize: 10.5.sp,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1200,15 +1210,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             'Aktivitas Terakhir',
             style: TextStyle(
               color: Colors.white,
-              fontSize: 16.sp,
+              fontSize: 15.5.sp,
               fontWeight: FontWeight.w900,
             ),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 8.h),
           if (_isActivitiesLoading)
             Center(
               child: Padding(
-                padding: EdgeInsets.all(12.h),
+                padding: EdgeInsets.all(10.h),
                 child: CircularProgressIndicator(
                   color: neonGreen,
                   strokeWidth: 2,
@@ -1217,10 +1227,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             )
           else if (_recentActivities.isEmpty)
             Padding(
-              padding: EdgeInsets.symmetric(vertical: 14.h),
+              padding: EdgeInsets.symmetric(vertical: 10.h),
               child: Text(
                 'Belum ada aktivitas submission.',
-                style: TextStyle(color: Colors.white54, fontSize: 12.sp),
+                style: TextStyle(color: Colors.white54, fontSize: 10.5.sp),
               ),
             )
           else
@@ -1246,23 +1256,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       : Colors.orangeAccent;
 
               return Padding(
-                padding: EdgeInsets.symmetric(vertical: 8.h),
+                padding: EdgeInsets.symmetric(vertical: 6.h),
                 child: Row(
                   children: [
                     Container(
-                      width: 38.w,
-                      height: 38.w,
+                      width: 34.w,
+                      height: 34.w,
                       decoration: BoxDecoration(
                         color: const Color(0xFF292929),
-                        borderRadius: BorderRadius.circular(10.r),
+                        borderRadius: BorderRadius.circular(9.r),
                       ),
                       child: Icon(
                         Icons.movie_creation_outlined,
                         color: neonGreen,
-                        size: 19.sp,
+                        size: 16.sp,
                       ),
                     ),
-                    SizedBox(width: 10.w),
+                    SizedBox(width: 8.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1273,23 +1283,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 11.sp,
+                              fontSize: 10.5.sp,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          SizedBox(height: 3.h),
+                          SizedBox(height: 2.h),
                           Text(
                             (item['created_at'] ?? '').toString(),
-                            style: TextStyle(color: Colors.white54, fontSize: 10.sp),
+                            style: TextStyle(color: Colors.white54, fontSize: 9.sp),
                           ),
                         ],
                       ),
                     ),
-                    SizedBox(width: 7.w),
+                    SizedBox(width: 5.w),
                     Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 5.h,
+                        horizontal: 7.w,
+                        vertical: 4.h,
                       ),
                       decoration: BoxDecoration(
                         color: statusColor.withValues(alpha: 0.12),
@@ -1299,7 +1309,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         statusLabel,
                         style: TextStyle(
                           color: statusColor,
-                          fontSize: 9.sp,
+                          fontSize: 8.5.sp,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -1334,14 +1344,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildLogoutButton() {
     return OutlinedButton.icon(
       onPressed: () => _doLogout(context),
-      icon: Icon(Icons.logout_rounded, size: 18.sp),
+      icon: Icon(Icons.logout_rounded, size: 16.sp),
       label: const Text('Keluar dari Akun'),
       style: OutlinedButton.styleFrom(
         foregroundColor: Colors.redAccent,
         side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.45)),
-        minimumSize: Size(double.infinity, 50.h),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+        textStyle: TextStyle(fontSize: 11.5.sp, fontWeight: FontWeight.w700),
+        minimumSize: Size(double.infinity, 44.h),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14.r),
+          borderRadius: BorderRadius.circular(12.r),
         ),
       ),
     );
@@ -1394,12 +1406,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       color: const Color(0x00000000),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(14.r),
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 12.h),
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
           decoration: BoxDecoration(
             color: boxColor,
-            borderRadius: BorderRadius.circular(20.r),
+            borderRadius: BorderRadius.circular(14.r),
             border: Border.all(
               color: borderColor,
               width: 1,
@@ -1418,7 +1430,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               // --- ICON BOX (KIRI) ---
               Container(
-                padding: EdgeInsets.all(12.w),
+                padding: EdgeInsets.all(9.w),
                 decoration: BoxDecoration(
                   color: isDanger
                       ? Colors.red
@@ -1432,10 +1444,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     width: 1,
                   ),
                 ),
-                child: Icon(icon, color: iconColor, size: 22.sp),
+                child: Icon(icon, color: iconColor, size: 18.sp),
               ),
 
-              SizedBox(width: 16.w),
+              SizedBox(width: 10.w),
 
               // --- TEXT (TENGAH) ---
               Expanded(
@@ -1445,16 +1457,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 15.sp,
+                        fontSize: 13.sp,
                         fontWeight: FontWeight.bold,
                         color: titleColor, // Putih
                       ),
                     ),
-                    SizedBox(height: 4.h),
+                    SizedBox(height: 3.h),
                     Text(
                       subtitle,
                       style: TextStyle(
-                        fontSize: 12.sp,
+                        fontSize: 10.sp,
                         color: subtitleColor, // Abu-abu
                         fontWeight: FontWeight.w500,
                       ),
@@ -1467,7 +1479,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               // Panah kecil biar user tau ini bisa diklik
               Icon(
                 Icons.arrow_forward_ios_rounded,
-                size: 16.sp,
+                size: 13.sp,
                 color: isDanger
                     ? Colors.red.withOpacity(0.4)
                     : const Color.fromARGB(255, 255, 255, 255),
