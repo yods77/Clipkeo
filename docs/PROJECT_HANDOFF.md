@@ -1840,3 +1840,24 @@ flutter build apk --debug
 4. Jalankan seluruh smoke test marketplace, profile, submission, wallet, notification, dan navigation pada perangkat.
 5. Perbarui handoff dengan SHA dan hasil tes yang benar-benar diamati.
 6. Jangan merge ke `main`; integrasi ke `fix/security-authentication` juga menunggu review dan persetujuan pemilik.
+
+## 36. Native Android splash logo sizing adjustment (2026-12-02)
+
+### Owner request
+The owner confirmed that the native Android splash screen works, but the logo appeared too large on the OPPO device screenshot. Requested a small reduction only; retain black background, logo artwork/colors, centering, and the Flutter splash transition.
+
+### Implementation
+- Branch: `feat/android-ui-ux-refresh`.
+- File changed: `clipkeo app/android/app/src/main/res/drawable/ic_splash_logo_system.xml`.
+- Previous group transform: `scaleX/scaleY=0.68`, `translateX=430`, `translateY=750`.
+- New group transform: `scaleX/scaleY=0.55`, `translateX=585`, `translateY=846`.
+- This reduces the logo's rendered dimensions by approximately 19% while adjusting translation to keep its visual center aligned on the 288dp square canvas.
+- The change is limited to the Android 12+ system splash icon resource. Flutter animated splash and older Android launch background assets were not changed.
+- Commit: `9062b3a9096bb4d508b1ae32d139aa1a7155c1e2`.
+
+### Validation status
+- GitHub Contents API confirms the updated vector resource is present on `feat/android-ui-ux-refresh`.
+- CI run `46793480852` was in progress at handoff update time; no pass/fail is claimed yet.
+- Earlier CI run `46786799577` failed at `flutter analyze`. Its log reported 237 info-level findings and zero warning/error-level findings. Tests and APK build were skipped. This is a pre-existing repository-wide analyzer backlog, not evidence of an XML/vector build failure.
+- No local Android Gradle build or physical-device screenshot has been performed in this session. Owner must pull the branch and visually confirm the new size on device.
+- `main` remains unchanged. No merge was performed.
