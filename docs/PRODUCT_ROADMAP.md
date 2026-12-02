@@ -1359,3 +1359,9 @@ Owner clarified Home then reopen now correctly replays the animation. The remain
 ## 39. Reuse the splash brand lockup in Home and Profile — 2026-12-02
 
 Added shared ClipkeoBrandLockup widget using the exact clipkeo_splash_mark.svg and clipkeo_wordmark.svg assets used by VideoSplashScreen. Home header in search_campaign_screen.dart (DashboardScreen's actual header) and Profile _buildProfileTopBar() now use the same responsive dimensions (mark 46.w × 28.h, wordmark 83.w × 28.h, gap 6.w). The Home campaign tagline and existing refresh/notification actions remain; Profile notification icon and unread badge remain. No navigation, API, or profile-data behavior changed. Commits: 306d31a, 570a71e, 48a2077. Verify CI and visual layout on the owner's OPPO device. No merge to main.
+
+---
+
+## 40. Apply splash branding to the Wallet balance card — 2026-12-02
+
+Owner clarified that only the Home upper-left content header, Profile upper-left content header, and logo inside the Wallet balance card should use the splash logo and wordmark. The floating center logo button and bottom navigation must remain unchanged. Updated WalletScreen._buildBalanceCard() to use the shared ClipkeoBrandLockup (mark 42.w × 26.h, wordmark 78.w × 26.h, gap 5.w), and switched its faint background watermark to clipkeo_splash_mark.svg. No wallet logic or navigation changed. Commit 2bae182. No merge to main.
