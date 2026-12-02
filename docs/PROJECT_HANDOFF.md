@@ -2278,3 +2278,24 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Verify Submission rules fit without clipped checkboxes, all input fields remain usable, account dropdown opens, video picker works, and submit validation/flow still behaves as before.
 - No merge to `main`.
 
+## 57. Mission Submission Metrics Compact Pass (2026-12-02)
+
+### Owner request
+- Further reduce the "Views dilaporkan" and "Status reward" metric tiles on the Submission/Misi list cards.
+- Reduce the tile text and create a little more visible campaign-background space without making text unreadable.
+
+### Implementation
+- Updated `clipkeo app/lib/screens/mission_screen.dart` on `feat/notification-screen-redesign`.
+- Reduced mission card content padding from `15.w` to `13.w`.
+- Reduced the metric row top spacing from `14.h` to `10.h` and the gap between metric tiles from `10.w` to `8.w`.
+- Reduced metric tile minimum height from `91.h` to `74.h`, inner padding to horizontal `8.w` / vertical `7.h`, and corner radius to `11.r`.
+- Made metric tile surfaces slightly translucent (`_surfaceColor.withOpacity(0.80)`) and softened their border opacity so more campaign artwork can show through.
+- Reduced metric icons to `12.5.sp`, labels to `8.5.sp`, values to `11.5.sp`, and captions to `8.sp`; tightened vertical spacing.
+- Preserved campaign image loading, status colors, reward and payout labels, reported-view values, rejection reason, verification code, date display, and mission data flow.
+
+### Validation and local run
+- GitHub Actions run for this commit: https://github.com/yods77/Clipkeo/actions/runs/46844300650 . Check final result before treating CI as passed.
+- In VS Code, pull `feat/notification-screen-redesign`, then run `cd "clipkeo app"`, `flutter pub get`, and `flutter run`.
+- Verify long reward values do not overflow, both metric labels remain readable, and the campaign background is visible behind/around the metric tiles.
+- No merge to `main`.
+
