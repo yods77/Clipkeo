@@ -204,15 +204,30 @@ class _MissionScreenState extends State<MissionScreen>
         children: [
           SizedBox(width: 36.w),
           Expanded(
-            child: Text(
-              'Submission Saya',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.35,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Submission ',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.35,
+                    ),
+                  ),
+                  TextSpan(
+                    text: 'Saya',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w300,
+                      letterSpacing: -0.45,
+                    ),
+                  ),
+                ],
               ),
+              textAlign: TextAlign.center,
             ),
           ),
           SizedBox(width: 36.w),
