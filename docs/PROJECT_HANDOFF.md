@@ -2158,11 +2158,12 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 ### Implementation
 - Created task-specific branch `feat/notification-screen-redesign` from `feat/home-campaign-hero-card`; the preceding Home campaign work is retained in this branch.
 - Rebuilt `clipkeo app/lib/screens/notification_screen.dart` with a dark palette, orange accents, category filters, derived unread counts, skeleton loading, empty states, pull-to-refresh, per-item read state, mark-all-read API call, and confirmation before deleting all notifications.
+- Updated `clipkeo app/lib/screens/main_screen.dart` to hide the app bottom navigation bar and center search FAB while notification page index 7 is active, matching the reference screen's full-height inbox layout.
 - Category classification is derived from the existing notification `type` values: submission types, deposit/withdrawal/wallet types, campaign/bounty/mission types, and a fallback Info category.
 - Existing GET `/notifications`, POST `/notifications/{id}/read`, and POST `/notifications/read-all` endpoints are retained.
 - Added authenticated DELETE `/notifications` in `clipkeo web/routes/api.php`. It deletes only the currently authenticated user's notification records through that user's notifications relation and returns the deleted count.
 - The API does not currently provide a sender/source field or a deep-link payload suitable for opening every notification target from Flutter. The UI therefore uses category-based metadata and the card action filters to the matching category rather than inventing a sender or destination.
-- Code commits: `965f6066418f88513cb073b75b9c72460eedc013` (Flutter screen), `b92cfa4f19a3635011fbb1671f923dd7b177ab39` (API clear-all route), `bef410adcca8c9aa06af61bbdb62e17ca2739da3` and `dd6a3cef4fd348b8f8127bfcbb8f5b6c2b1fa04a` (category metadata labels and accurate campaign event labels).
+- Code commits: `965f6066418f88513cb073b75b9c72460eedc013` (Flutter notification screen), `b92cfa4f19a3635011fbb1671f923dd7b177ab39` (API clear-all route), `bef410adcca8c9aa06af61bbdb62e17ca2739da3` and `dd6a3cef4fd348b8f8127bfcbb8f5b6c2b1fa04a` (category metadata labels), and `f06ae5484c6e884944f586ebc8ce37871867acad` (hide main navigation on notification page).
 
 ### Validation and local run
 - Verify Flutter analyze, Flutter tests, and Android debug build in GitHub Actions before considering CI complete.
