@@ -378,9 +378,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
             ),
             SizedBox(height: 14.h),
             SizedBox(
-              height: 48.h,
+              height: 40.h,
               child: ListView.separated(
-                padding: EdgeInsets.symmetric(horizontal: 12.w),
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
                 scrollDirection: Axis.horizontal,
                 itemCount: _filters.length,
                 separatorBuilder: (_, __) => SizedBox(width: 7.w),
@@ -433,14 +433,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
     return Material(
       color: selected ? _accent : const Color(0xFF141414),
-      borderRadius: BorderRadius.circular(10.r),
+      borderRadius: BorderRadius.circular(12.r),
       child: InkWell(
         onTap: () => setState(() => _selectedFilter = filter),
-        borderRadius: BorderRadius.circular(10.r),
+        borderRadius: BorderRadius.circular(12.r),
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 12.w),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.r),
+            borderRadius: BorderRadius.circular(12.r),
             border: Border.all(
               color: selected ? _accent : _border,
             ),
@@ -452,7 +452,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 filter,
                 style: TextStyle(
                   color: selected ? _background : Colors.white,
-                  fontSize: 9.sp,
+                  fontSize: 11.5.sp,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -571,7 +571,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         size: 17.sp,
                       ),
                     ),
-                    SizedBox(width: 6.w),
+                    SizedBox(width: 8.w),
                     Expanded(
                       child: Row(
                         children: [
@@ -582,7 +582,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: _muted,
-                                fontSize: 9.sp,
+                                fontSize: 10.sp,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -605,7 +605,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: _muted,
-                                fontSize: 9.sp,
+                                fontSize: 10.sp,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -631,7 +631,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   title,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 9.sp,
+                    fontSize: 13.sp,
                     fontWeight: FontWeight.w900,
                     height: 1.25,
                   ),
@@ -641,13 +641,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   message,
                   style: TextStyle(
                     color: const Color(0xFFD0CCCA),
-                    fontSize: 9.sp,
+                    fontSize: 11.5.sp,
                     height: 1.38,
                     fontWeight: FontWeight.w400,
                   ),
                 ),
                 SizedBox(height: 10.h),
-                Divider(height: 1, thickness: 1, color: const Color(0xFF302D2A)),
+                Divider(height: 1, thickness: 1, color: _border),
                 SizedBox(height: 7.h),
                 InkWell(
                   onTap: () {
@@ -664,7 +664,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                             _actionLabel(category),
                             style: TextStyle(
                               color: _accent,
-                              fontSize: 9.sp,
+                              fontSize: 11.5.sp,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -726,7 +726,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: _muted,
-                  fontSize: 9.sp,
+                  fontSize: 11.5.sp,
                   height: 1.4,
                 ),
               ),
