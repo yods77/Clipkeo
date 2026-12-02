@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -724,6 +725,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Colors.transparent,
                   ],
                   stops: const [0.0, 0.52, 1.0],
+                ),
+              ),
+            ),
+          ),
+          // Siluet logo Clipkeo, mengikuti watermark pada kartu Dompet.
+          Positioned(
+            right: -13.w,
+            top: 53.h,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.075,
+                child: SvgPicture.asset(
+                  'assets/images/clipkeo_splash_mark.svg',
+                  width: 142.w,
+                  fit: BoxFit.contain,
+                  semanticsLabel: 'Siluet logo Clipkeo',
+                ),
+              ),
+            ),
+          ),
+          // Fade hitam di bagian bawah agar header menyatu dengan area card.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 96.h,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      const Color(0xFF0D0D0F).withValues(alpha: 0.0),
+                      const Color(0xFF0D0D0F).withValues(alpha: 0.72),
+                      const Color(0xFF0D0D0F),
+                    ],
+                    stops: const [0.0, 0.62, 1.0],
+                  ),
                 ),
               ),
             ),
