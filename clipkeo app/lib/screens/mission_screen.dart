@@ -78,29 +78,121 @@ class _MissionScreenState extends State<MissionScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildCenteredAppBar(),
-            SizedBox(height: 14.h),
-            _buildStatusTabs(),
-            SizedBox(height: 4.h),
-            Expanded(
-              child: _isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(color: _neonGreen),
-                    )
-                  : TabBarView(
-                      controller: _tabController,
-                      children: [
-                        _buildMissionList('pending'),
-                        _buildMissionList('approved'),
-                        _buildMissionList('rejected'),
-                      ],
-                    ),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Container(color: _background),
+          ),
+          // Gradasi utama seperti halaman Profil, tanpa card pembungkus.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 470.h,
+            child: const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF0D0D0F),
+                    Color(0xFF172207),
+                    Color(0xFF202428),
+                    Color(0xFF0D0D0F),
+                  ],
+                  stops: [0.0, 0.38, 0.72, 1.0],
+                ),
+              ),
             ),
-          ],
-        ),
+          ),
+          // Pantulan neon hijau di sisi kiri atas.
+          Positioned(
+            top: -95.h,
+            left: -85.w,
+            child: Container(
+              width: 245.w,
+              height: 245.w,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    _neonGreen.withValues(alpha: 0.16),
+                    _neonGreen.withValues(alpha: 0.045),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.52, 1.0],
+                ),
+              ),
+            ),
+          ),
+          // Highlight putih lembut di sisi kanan atas.
+          Positioned(
+            top: -92.h,
+            right: -78.w,
+            child: Container(
+              width: 235.w,
+              height: 235.w,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: 0.12),
+                    Colors.white.withValues(alpha: 0.035),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.48, 1.0],
+                ),
+              ),
+            ),
+          ),
+          // Memudarkan gradasi menjadi hitam sebelum area daftar submission.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 470.h,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      _background.withValues(alpha: 0.30),
+                      _background,
+                    ],
+                    stops: const [0.52, 0.82, 1.0],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                _buildCenteredAppBar(),
+                SizedBox(height: 10.h),
+                _buildStatusTabs(),
+                SizedBox(height: 4.h),
+                Expanded(
+                  child: _isLoading
+                      ? const Center(
+                          child: CircularProgressIndicator(color: _neonGreen),
+                        )
+                      : TabBarView(
+                          controller: _tabController,
+                          children: [
+                            _buildMissionList('pending'),
+                            _buildMissionList('approved'),
+                            _buildMissionList('rejected'),
+                          ],
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -131,43 +223,52 @@ class _MissionScreenState extends State<MissionScreen>
 
   Widget _buildStatusTabs() {
     return Container(
-      height: 52.h,
+      height: 44.h,
       margin: EdgeInsets.symmetric(horizontal: 18.w),
-      padding: EdgeInsets.all(4.w),
+      padding: EdgeInsets.all(3.w),
       decoration: BoxDecoration(
-        color: const Color(0xFF202326),
-        borderRadius: BorderRadius.circular(24.r),
-        border: Border.all(color: _borderColor),
+        color: Colors.white.withValues(alpha: 0.045),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.085),
+          width: 0.8,
+        ),
       ),
       child: TabBar(
         controller: _tabController,
-        labelColor: Colors.black,
+        labelColor: _neonGreen,
         unselectedLabelColor: Colors.white70,
         labelStyle: TextStyle(
-          fontSize: 13.sp,
+          fontSize: 11.5.sp,
           fontWeight: FontWeight.w700,
         ),
         unselectedLabelStyle: TextStyle(
-          fontSize: 13.sp,
+          fontSize: 11.sp,
           fontWeight: FontWeight.w500,
         ),
+        labelPadding: EdgeInsets.symmetric(horizontal: 3.w),
         indicatorSize: TabBarIndicatorSize.tab,
+        indicatorPadding: EdgeInsets.all(1.w),
         dividerColor: Colors.transparent,
         indicator: BoxDecoration(
-          color: _neonGreen,
-          borderRadius: BorderRadius.circular(20.r),
+          color: _neonGreen.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(
+            color: _neonGreen.withValues(alpha: 0.30),
+            width: 0.8,
+          ),
           boxShadow: [
             BoxShadow(
-              color: _neonGreen.withOpacity(0.18),
-              blurRadius: 12,
-              offset: const Offset(0, 3),
+              color: _neonGreen.withValues(alpha: 0.07),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
           ],
         ),
-        tabs: const [
-          Tab(text: 'Pending'),
-          Tab(text: 'Disetujui'),
-          Tab(text: 'Ditolak'),
+        tabs: [
+          Tab(height: 36.h, text: 'Pending'),
+          Tab(height: 36.h, text: 'Disetujui'),
+          Tab(height: 36.h, text: 'Ditolak'),
         ],
       ),
     );
