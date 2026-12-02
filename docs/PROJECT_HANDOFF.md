@@ -2098,3 +2098,29 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Updated Flutter Android CI triggers to run on pushes to any `feat/**` branch and on pull requests targeting `main`. The workflow still pins Flutter 3.38.7, matching `clipkeo app/.metadata`.
 - Developer workflow: fetch and switch to `feat/home-campaign-hero-card` locally in VS Code, then run the Flutter app from the `clipkeo app` directory.
 - No merge to `main` was performed. `main` remains unchanged.
+
+## 50. Home Campaign Hero — Compact Card and Info Action (2026-12-02)
+
+### Owner feedback
+- Remove the separate **Campaign Pilihan** heading above the latest-campaign hero.
+- Remove the bottom **Lihat Detail** button.
+- Display the complete reward summary (e.g. `Hingga Rp 150.000`) without reducing its font size or truncating it.
+- Reduce the latest-campaign hero card height.
+- Replace the category badge at the top-right with an info icon that opens the campaign detail screen.
+
+### Implementation
+- Updated `clipkeo app/lib/screens/search_campaign_screen.dart` on `feat/home-campaign-hero-card`.
+- Reduced hero card height from `390.h` to `350.h`.
+- Removed the separate `CAMPAIGN PILIHAN` heading and bottom `Lihat Detail` CTA.
+- Replaced the category chip in the hero header with a 48dp info icon; tapping it opens the existing `JobDetailScreen` through `_openCampaign(campaign)`.
+- Kept the existing full-image background, dark gradient, campaign title, publisher, deadline, budget progress, and reward logic.
+- Gave the reward column more horizontal space and allow its full value to wrap to two lines at the existing 15.sp font size; no text scaling-down was introduced.
+- Preserved the existing full-card tap navigation as well as API, database, submission, reward, wallet, and withdrawal behavior.
+- Code commit: `5733b8f72aff68e6ed1bc660d6536a7eced7fe30`.
+
+### Validation and local run
+- GitHub Actions run `46824324977` was triggered by this update; check its result before treating CI as passed.
+- Run locally from VS Code on this branch using `cd "clipkeo app"`, `flutter pub get`, then `flutter run`.
+- Verify on device that the hero card fits without overflow for campaigns with and without minimum views, the reward summary remains complete, and the info icon opens the correct campaign detail.
+- No merge to `main`.
+
