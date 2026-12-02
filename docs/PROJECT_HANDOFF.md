@@ -2162,7 +2162,7 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Existing GET `/notifications`, POST `/notifications/{id}/read`, and POST `/notifications/read-all` endpoints are retained.
 - Added authenticated DELETE `/notifications` in `clipkeo web/routes/api.php`. It deletes only the currently authenticated user's notification records through that user's notifications relation and returns the deleted count.
 - The API does not currently provide a sender/source field or a deep-link payload suitable for opening every notification target from Flutter. The UI therefore uses category-based metadata and the card action filters to the matching category rather than inventing a sender or destination.
-- Code commits: `965f6066418f88513cb073b75b9c72460eedc013` (Flutter screen), `b92cfa4f19a3635011fbb1671f923dd7b177ab39` (API clear-all route), `bef410adcca8c9aa06af61bbdb62e17ca2739da3` (category metadata labels).
+- Code commits: `965f6066418f88513cb073b75b9c72460eedc013` (Flutter screen), `b92cfa4f19a3635011fbb1671f923dd7b177ab39` (API clear-all route), `bef410adcca8c9aa06af61bbdb62e17ca2739da3` and `dd6a3cef4fd348b8f8127bfcbb8f5b6c2b1fa04a` (category metadata labels and accurate campaign event labels).
 
 ### Validation and local run
 - Verify Flutter analyze, Flutter tests, and Android debug build in GitHub Actions before considering CI complete.
