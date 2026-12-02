@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:http/http.dart' as http; // 2. Tambahan: Buat Tembak API
 import 'package:shared_preferences/shared_preferences.dart'; // 3. Tambahan: Ambil Token Login
 import '../utils/page_switcher.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -45,6 +46,18 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     );
 
     _setupNotificationListener();
+
+    // PREVIEW POPUP: hanya muncul saat debug, tidak berjalan di versi release.
+    if (kDebugMode) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _showNotificationPopup(
+          title: "Submission Disetujui",
+          body: 'Selamat! Submission untuk misi "Campaign Tes 2 Clipk..." telah disetujui. Reward dikirim ke Saldo Utama Anda.',
+        );
+      });
+    }
+
     _syncBalance();
     _syncFcmTokenToLaravel();
    
@@ -135,7 +148,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     }
   }
 
-  // --- LISTENER NOTIFIKASI DENGAN POPUP MODERN ---
+  // --- LISTENER NOTIFIKASI ---
   void _setupNotificationListener() {
     _notifSubscription?.cancel();
 
@@ -144,196 +157,205 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     ) {
       if (!mounted || message.notification == null) return;
 
-      final notificationTitle =
-          message.notification!.title ?? "Notifikasi";
-      final notificationBody =
-          message.notification!.body ?? "Ada pesan baru masuk.";
-      final normalizedTitle = notificationTitle.toLowerCase();
-      final isSuccess = normalizedTitle.contains("disetujui") ||
-          normalizedTitle.contains("berhasil") ||
-          normalizedTitle.contains("approved");
-
-      const neonGreen = Color(0xFFC8FF00);
-
-      showDialog<void>(
-        context: context,
-        barrierDismissible: true,
-        barrierColor: Colors.black.withOpacity(0.72),
-        builder: (dialogContext) => Dialog(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          insetPadding: EdgeInsets.symmetric(
-            horizontal: 26.w,
-            vertical: 24.h,
-          ),
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 18.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1B1D1A),
-              borderRadius: BorderRadius.circular(22.r),
-              border: Border.all(
-                color: const Color(0xFF343A2A),
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.34),
-                  blurRadius: 28,
-                  offset: const Offset(0, 12),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 48.w,
-                      height: 48.w,
-                      decoration: BoxDecoration(
-                        color: neonGreen.withOpacity(0.10),
-                        borderRadius: BorderRadius.circular(16.r),
-                        border: Border.all(
-                          color: neonGreen.withOpacity(0.24),
-                        ),
-                      ),
-                      child: Icon(
-                        isSuccess
-                            ? Icons.check_circle_rounded
-                            : Icons.notifications_active_rounded,
-                        color: neonGreen,
-                        size: 25.sp,
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "PEMBERITAHUAN",
-                            style: TextStyle(
-                              color: const Color(0xFF929987),
-                              fontSize: 8.5.sp,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.15,
-                            ),
-                          ),
-                          SizedBox(height: 4.h),
-                          Text(
-                            notificationTitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w700,
-                              height: 1.2,
-                            ),
-                          ),
-                          if (isSuccess) ...[
-                            SizedBox(height: 7.h),
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 8.w,
-                                vertical: 4.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: neonGreen.withOpacity(0.09),
-                                borderRadius: BorderRadius.circular(30.r),
-                                border: Border.all(
-                                  color: neonGreen.withOpacity(0.22),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.check_rounded,
-                                    color: neonGreen,
-                                    size: 10.sp,
-                                  ),
-                                  SizedBox(width: 4.w),
-                                  Text(
-                                    "BERHASIL",
-                                    style: TextStyle(
-                                      color: neonGreen,
-                                      fontSize: 8.sp,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 0.65,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 18.h),
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(14.w),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF22251F),
-                    borderRadius: BorderRadius.circular(14.r),
-                    border: Border.all(
-                      color: const Color(0xFF30362A),
-                    ),
-                  ),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxHeight: MediaQuery.of(dialogContext).size.height * 0.42,
-                    ),
-                    child: SingleChildScrollView(
-                      child: Text(
-                        notificationBody,
-                        style: TextStyle(
-                          color: const Color(0xFFC5C9C0),
-                          fontSize: 12.5.sp,
-                          height: 1.55,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: 18.h),
-                SizedBox(
-                  width: double.infinity,
-                  height: 43.h,
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.of(dialogContext).pop(),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: neonGreen,
-                      foregroundColor: const Color(0xFF171A10),
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                    ),
-                    child: Text(
-                      "Tutup",
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.2,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      _showNotificationPopup(
+        title: message.notification!.title ?? "Notifikasi",
+        body: message.notification!.body ?? "Ada pesan baru masuk.",
       );
     });
+  }
+
+  // Popup yang sama digunakan untuk notifikasi asli dan preview lokal.
+  void _showNotificationPopup({
+    required String title,
+    required String body,
+  }) {
+    if (!mounted) return;
+
+    final normalizedTitle = title.toLowerCase();
+    final isSuccess = normalizedTitle.contains("disetujui") ||
+        normalizedTitle.contains("berhasil") ||
+        normalizedTitle.contains("approved");
+
+    const neonGreen = Color(0xFFC8FF00);
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black.withOpacity(0.72),
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: EdgeInsets.symmetric(
+          horizontal: 26.w,
+          vertical: 24.h,
+        ),
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 18.h),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1B1D1A),
+            borderRadius: BorderRadius.circular(22.r),
+            border: Border.all(
+              color: const Color(0xFF343A2A),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.34),
+                blurRadius: 28,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 48.w,
+                    height: 48.w,
+                    decoration: BoxDecoration(
+                      color: neonGreen.withOpacity(0.10),
+                      borderRadius: BorderRadius.circular(16.r),
+                      border: Border.all(
+                        color: neonGreen.withOpacity(0.24),
+                      ),
+                    ),
+                    child: Icon(
+                      isSuccess
+                          ? Icons.check_circle_rounded
+                          : Icons.notifications_active_rounded,
+                      color: neonGreen,
+                      size: 25.sp,
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "PEMBERITAHUAN",
+                          style: TextStyle(
+                            color: const Color(0xFF929987),
+                            fontSize: 8.5.sp,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.15,
+                          ),
+                        ),
+                        SizedBox(height: 4.h),
+                        Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w700,
+                            height: 1.2,
+                          ),
+                        ),
+                        if (isSuccess) ...[
+                          SizedBox(height: 7.h),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.w,
+                              vertical: 4.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: neonGreen.withOpacity(0.09),
+                              borderRadius: BorderRadius.circular(30.r),
+                              border: Border.all(
+                                color: neonGreen.withOpacity(0.22),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.check_rounded,
+                                  color: neonGreen,
+                                  size: 10.sp,
+                                ),
+                                SizedBox(width: 4.w),
+                                Text(
+                                  "BERHASIL",
+                                  style: TextStyle(
+                                    color: neonGreen,
+                                    fontSize: 8.sp,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.65,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 18.h),
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(14.w),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF22251F),
+                  borderRadius: BorderRadius.circular(14.r),
+                  border: Border.all(
+                    color: const Color(0xFF30362A),
+                  ),
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.of(dialogContext).size.height * 0.42,
+                  ),
+                  child: SingleChildScrollView(
+                    child: Text(
+                      body,
+                      style: TextStyle(
+                        color: const Color(0xFFC5C9C0),
+                        fontSize: 12.5.sp,
+                        height: 1.55,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 18.h),
+              SizedBox(
+                width: double.infinity,
+                height: 43.h,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: neonGreen,
+                    foregroundColor: const Color(0xFF171A10),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                  ),
+                  child: Text(
+                    "Tutup",
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
