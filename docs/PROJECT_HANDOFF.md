@@ -1983,7 +1983,7 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Temporary `inactive` alone is intentionally ignored to avoid restarting the splash when the user briefly opens system UI such as the notification shade.
 - `MyApp` in `lib/main.dart` now delegates lifecycle tracking to this helper and retains the zero-duration route replacement with a fresh `VideoSplashScreen`.
 - Reworked `test/splash_lifecycle_test.dart` to import only the small lifecycle helper, rather than `main.dart` and the full UI dependency tree. It covers paused/resumed, hidden/resumed, and inactive/resumed.
-- Commits: helper `4d28196a8780a0a8788626f0df40fc5affdfc6ae`; app integration `e73261413bb277f41e5026d0cb71066b2c45fe82`; isolated tests `ae192b08101ec0d9bd08012853ea5ba7f771ea8f`.
+- Commits: helper `4d28196a8780a0a8788626f0df40fc5affdfc6ae`; app integration `e73261413bb277f41e5026d0cb71066b2c45fe82`; isolated tests `ae192b08101ec0d9bd08012853ea5ba7f771ea8f`; explicit initial-resumed test setup `7154b54a3073c2875d39ea42afc859413a1b7193`.
 - Branch: `feat/android-ui-ux-refresh`; `main` unchanged.
 
 ### Validation
