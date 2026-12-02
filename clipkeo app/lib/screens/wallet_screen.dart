@@ -3,13 +3,14 @@ import 'dart:convert';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config.dart';
 import '../services/wallet_service.dart';
-import '../widgets/clipkeo_logo.dart';
+import '../widgets/clipkeo_brand_lockup.dart';
 import 'notification_screen.dart';
 
 class WalletScreen extends StatefulWidget {
@@ -343,11 +344,11 @@ class _WalletScreenState extends State<WalletScreen> {
             child: IgnorePointer(
               child: Opacity(
                 opacity: 0.075,
-                child: Image.asset(
-                  'assets/images/clipkeo_logo_mark.webp',
+                child: SvgPicture.asset(
+                  'assets/images/clipkeo_splash_mark.svg',
                   width: 170.w,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  semanticsLabel: 'Logo Clipkeo',
                 ),
               ),
             ),
@@ -355,13 +356,12 @@ class _WalletScreenState extends State<WalletScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipkeoLogo(
+              ClipkeoBrandLockup(
                 markWidth: 42.w,
-                markHeight: 28.h,
-                fontSize: 22.sp,
-                spacing: 9.w,
-                textColor: Colors.white,
-                fontWeight: FontWeight.w900,
+                markHeight: 26.h,
+                wordmarkWidth: 78.w,
+                wordmarkHeight: 26.h,
+                gap: 5.w,
               ),
               SizedBox(height: 19.h),
               Text(
