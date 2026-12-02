@@ -162,12 +162,12 @@ class _WalletScreenState extends State<WalletScreen> {
                 backgroundColor: _surface,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(18.w, 15.h, 18.w, 28.h),
+                  padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 22.h),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildHeader(unreadCount),
-                      SizedBox(height: 22.h),
+                      SizedBox(height: 18.h),
                       FadeInDown(
                         duration: const Duration(milliseconds: 650),
                         child: _buildBalanceCard(
@@ -176,12 +176,12 @@ class _WalletScreenState extends State<WalletScreen> {
                           totalWithdrawal: totalWithdrawal,
                         ),
                       ),
-                      SizedBox(height: 20.h),
+                      SizedBox(height: 14.h),
                       _buildWithdrawButton(
                         balance: balance,
                         minimumWithdrawal: minimumWithdrawal,
                       ),
-                      SizedBox(height: 12.h),
+                      SizedBox(height: 9.h),
                       Center(
                         child: Text(
                           balance < minimumWithdrawal
@@ -190,12 +190,12 @@ class _WalletScreenState extends State<WalletScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white54,
-                            fontSize: 12.sp,
-                            height: 1.5,
+                            fontSize: 10.sp,
+                            height: 1.4,
                           ),
                         ),
                       ),
-                      SizedBox(height: 34.h),
+                      SizedBox(height: 22.h),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -203,7 +203,7 @@ class _WalletScreenState extends State<WalletScreen> {
                             'Riwayat Penarikan',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 18.sp,
+                              fontSize: 15.5.sp,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.3,
                             ),
@@ -213,12 +213,12 @@ class _WalletScreenState extends State<WalletScreen> {
                               '${withdrawalTransactions.length} transaksi',
                               style: TextStyle(
                                 color: Colors.white38,
-                                fontSize: 11.sp,
+                                fontSize: 9.5.sp,
                               ),
                             ),
                         ],
                       ),
-                      SizedBox(height: 16.h),
+                      SizedBox(height: 10.h),
                       if (withdrawalTransactions.isEmpty)
                         _buildEmptyState()
                       else
@@ -239,7 +239,7 @@ class _WalletScreenState extends State<WalletScreen> {
             'Saldo',
             style: TextStyle(
               color: Colors.white,
-              fontSize: 28.sp,
+              fontSize: 19.sp,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.8,
             ),
@@ -247,15 +247,15 @@ class _WalletScreenState extends State<WalletScreen> {
         ),
         Material(
           color: _surface,
-          borderRadius: BorderRadius.circular(14.r),
+          borderRadius: BorderRadius.circular(10.r),
           child: InkWell(
             onTap: _openNotifications,
-            borderRadius: BorderRadius.circular(14.r),
+            borderRadius: BorderRadius.circular(10.r),
             child: Container(
-              width: 48.w,
-              height: 48.w,
+              width: 36.w,
+              height: 36.w,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14.r),
+                borderRadius: BorderRadius.circular(10.r),
                 border: Border.all(color: Colors.white.withOpacity(0.07)),
               ),
               child: Stack(
@@ -264,7 +264,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   Icon(
                     Icons.notifications_none_rounded,
                     color: Colors.white,
-                    size: 23.sp,
+                    size: 18.sp,
                   ),
                   if (unreadCount > 0)
                     Positioned(
@@ -272,8 +272,8 @@ class _WalletScreenState extends State<WalletScreen> {
                       right: 5.w,
                       child: Container(
                         constraints: BoxConstraints(
-                          minWidth: 17.w,
-                          minHeight: 17.w,
+                          minWidth: 14.w,
+                          minHeight: 14.w,
                         ),
                         padding: EdgeInsets.symmetric(horizontal: 4.w),
                         decoration: const BoxDecoration(
@@ -285,7 +285,7 @@ class _WalletScreenState extends State<WalletScreen> {
                             unreadCount > 99 ? '99+' : '$unreadCount',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 9.sp,
+                              fontSize: 8.sp,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -308,7 +308,7 @@ class _WalletScreenState extends State<WalletScreen> {
   }) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(18.w, 18.h, 18.w, 19.h),
+      padding: EdgeInsets.fromLTRB(13.w, 13.h, 13.w, 13.h),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
@@ -320,18 +320,18 @@ class _WalletScreenState extends State<WalletScreen> {
           ],
           stops: [0, 0.48, 1],
         ),
-        borderRadius: BorderRadius.circular(21.r),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: _accent.withOpacity(0.55), width: 1),
         boxShadow: [
           BoxShadow(
             color: _accent.withOpacity(0.11),
-            blurRadius: 26,
+            blurRadius: 18,
             spreadRadius: 1,
             offset: const Offset(0, 8),
           ),
           BoxShadow(
             color: Colors.black.withOpacity(0.45),
-            blurRadius: 20,
+            blurRadius: 14,
             offset: const Offset(0, 12),
           ),
         ],
@@ -339,14 +339,14 @@ class _WalletScreenState extends State<WalletScreen> {
       child: Stack(
         children: [
           Positioned(
-            right: -18.w,
-            top: 40.h,
+            right: -14.w,
+            top: 28.h,
             child: IgnorePointer(
               child: Opacity(
                 opacity: 0.075,
                 child: SvgPicture.asset(
                   'assets/images/clipkeo_splash_mark.svg',
-                  width: 170.w,
+                  width: 125.w,
                   fit: BoxFit.contain,
                   semanticsLabel: 'Logo Clipkeo',
                 ),
@@ -357,18 +357,18 @@ class _WalletScreenState extends State<WalletScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipkeoBrandLockup(
-                markWidth: 42.w,
-                markHeight: 26.h,
-                wordmarkWidth: 78.w,
-                wordmarkHeight: 26.h,
-                gap: 5.w,
+                markWidth: 29.w,
+                markHeight: 18.h,
+                wordmarkWidth: 54.w,
+                wordmarkHeight: 18.h,
+                gap: 3.w,
               ),
-              SizedBox(height: 19.h),
+              SizedBox(height: 12.h),
               Text(
                 'Saldo Tersedia',
                 style: TextStyle(
                   color: Colors.white70,
-                  fontSize: 13.sp,
+                  fontSize: 10.5.sp,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -379,17 +379,17 @@ class _WalletScreenState extends State<WalletScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 32.sp,
+                  fontSize: 24.sp,
                   fontWeight: FontWeight.w900,
                   letterSpacing: -1.1,
                 ),
               ),
-              SizedBox(height: 21.h),
+              SizedBox(height: 14.h),
               Container(
                 height: 1,
                 color: Colors.white.withOpacity(0.14),
               ),
-              SizedBox(height: 15.h),
+              SizedBox(height: 10.h),
               Row(
                 children: [
                   Expanded(
@@ -402,10 +402,10 @@ class _WalletScreenState extends State<WalletScreen> {
                   ),
                   Container(
                     width: 1,
-                    height: 38.h,
+                    height: 30.h,
                     color: Colors.white.withOpacity(0.18),
                   ),
-                  SizedBox(width: 16.w),
+                  SizedBox(width: 10.w),
                   Expanded(
                     child: _buildSummaryValue(
                       label: 'Total Penarikan',
@@ -421,7 +421,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: _accent.withOpacity(0.82),
-                  fontSize: 10.sp,
+                  fontSize: 8.5.sp,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.1,
                 ),
@@ -446,18 +446,18 @@ class _WalletScreenState extends State<WalletScreen> {
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: Colors.white60,
-            fontSize: 11.sp,
+            fontSize: 9.5.sp,
             fontWeight: FontWeight.w600,
           ),
         ),
-        SizedBox(height: 5.h),
+        SizedBox(height: 3.h),
         Text(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: Colors.white,
-            fontSize: 15.sp,
+            fontSize: 12.5.sp,
             fontWeight: FontWeight.w900,
           ),
         ),
@@ -473,7 +473,7 @@ class _WalletScreenState extends State<WalletScreen> {
 
     return SizedBox(
       width: double.infinity,
-      height: 54.h,
+      height: 44.h,
       child: ElevatedButton(
         onPressed: canWithdraw ? widget.onShowWithdraw : null,
         style: ElevatedButton.styleFrom(
@@ -484,18 +484,18 @@ class _WalletScreenState extends State<WalletScreen> {
           elevation: canWithdraw ? 8 : 0,
           shadowColor: _accent.withOpacity(0.28),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(12.r),
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.account_balance_wallet_rounded, size: 19.sp),
-            SizedBox(width: 9.w),
+            Icon(Icons.account_balance_wallet_rounded, size: 16.sp),
+            SizedBox(width: 7.w),
             Text(
               'Tarik Saldo',
               style: TextStyle(
-                fontSize: 16.sp,
+                fontSize: 11.5.sp,
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -508,17 +508,17 @@ class _WalletScreenState extends State<WalletScreen> {
   Widget _buildEmptyState() {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: 28.h, horizontal: 18.w),
+      padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 13.w),
       decoration: BoxDecoration(
         color: _surface.withOpacity(0.55),
-        borderRadius: BorderRadius.circular(18.r),
+        borderRadius: BorderRadius.circular(13.r),
         border: Border.all(color: Colors.white.withOpacity(0.055)),
       ),
       child: Column(
         children: [
           Container(
-            width: 76.w,
-            height: 76.w,
+            width: 54.w,
+            height: 54.w,
             decoration: BoxDecoration(
               color: _accent.withOpacity(0.07),
               shape: BoxShape.circle,
@@ -526,25 +526,25 @@ class _WalletScreenState extends State<WalletScreen> {
             child: Icon(
               Icons.account_balance_wallet_outlined,
               color: _accent.withOpacity(0.8),
-              size: 37.sp,
+              size: 26.sp,
             ),
           ),
-          SizedBox(height: 17.h),
+          SizedBox(height: 10.h),
           Text(
             'Belum ada riwayat penarikan',
             style: TextStyle(
               color: Colors.white70,
-              fontSize: 14.sp,
+              fontSize: 9.sp,
               fontWeight: FontWeight.w600,
             ),
           ),
-          SizedBox(height: 5.h),
+          SizedBox(height: 3.h),
           Text(
             'Riwayat penarikan akan muncul di sini.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white38,
-              fontSize: 11.sp,
+              fontSize: 9.sp,
             ),
           ),
         ],
@@ -584,18 +584,18 @@ class _WalletScreenState extends State<WalletScreen> {
     return FadeInUp(
       duration: const Duration(milliseconds: 380),
       child: Container(
-        margin: EdgeInsets.only(bottom: 11.h),
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 15.h),
+        margin: EdgeInsets.only(bottom: 8.h),
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
         decoration: BoxDecoration(
           color: _surface,
-          borderRadius: BorderRadius.circular(16.r),
+          borderRadius: BorderRadius.circular(13.r),
           border: Border.all(color: Colors.white.withOpacity(0.055)),
         ),
         child: Row(
           children: [
             Container(
-              width: 47.w,
-              height: 47.w,
+              width: 34.w,
+              height: 34.w,
               decoration: BoxDecoration(
                 color: amountColor.withOpacity(0.10),
                 shape: BoxShape.circle,
@@ -605,10 +605,10 @@ class _WalletScreenState extends State<WalletScreen> {
                     ? Icons.assignment_return_outlined
                     : Icons.account_balance_wallet_outlined,
                 color: amountColor,
-                size: 23.sp,
+                size: 16.sp,
               ),
             ),
-            SizedBox(width: 12.w),
+            SizedBox(width: 8.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -619,24 +619,24 @@ class _WalletScreenState extends State<WalletScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 12.sp,
+                      fontSize: 10.5.sp,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  SizedBox(height: 5.h),
+                  SizedBox(height: 3.h),
                   Text(
                     _formatDate(transaction['created_at']),
                     style: TextStyle(
                       color: Colors.white54,
-                      fontSize: 10.sp,
+                      fontSize: 9.sp,
                     ),
                   ),
-                  SizedBox(height: 5.h),
+                  SizedBox(height: 3.h),
                   Text(
                     statusLabel,
                     style: TextStyle(
                       color: statusColor,
-                      fontSize: 9.sp,
+                      fontSize: 8.5.sp,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 0.7,
                     ),
@@ -644,13 +644,13 @@ class _WalletScreenState extends State<WalletScreen> {
                 ],
               ),
             ),
-            SizedBox(width: 8.w),
+            SizedBox(width: 5.w),
             Text(
               '${isRefund ? '+' : '-'} ${_money(amount)}',
               textAlign: TextAlign.end,
               style: TextStyle(
                 color: isRefund ? const Color(0xFF75D99A) : amountColor,
-                fontSize: 11.sp,
+                fontSize: 9.5.sp,
                 fontWeight: FontWeight.w900,
               ),
             ),
