@@ -1946,3 +1946,25 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - CI run `46799508866` was still running when this entry was updated; verify the final result before claiming CI success.
 - The preceding run `46798702493` passed analyzer and Flutter tests but failed at Android APK build because the workflow Flutter SDK requires Gradle 9.3.1 while the project wrapper is Gradle 8.14.0. This is a build-toolchain mismatch, not a Dart analyzer/test failure.
 - Physical-device confirmation is still required to verify the logo rotates fully without clipping.
+
+## 42. Replay video splash whenever app returns from background (2026-12-02)
+
+### Owner feedback and root cause
+- The owner confirmed the logo rotation and wordmark slide work on first install/launch.
+- On a subsequent app open, the splash animation did not replay; Android showed only the activity/window entrance movement.
+- `VideoSplashScreen` is the initial `MaterialApp.home`, but after 3.2 seconds it replaces itself with Login or Main. Returning to an existing Android task resumes the same Flutter process and does not recreate `main()` or `VideoSplashScreen.initState()`. Therefore the completed animation controller is not restarted.
+
+### Implementation
+- Converted `MyApp` in `clipkeo app/lib/main.dart` from `StatelessWidget` to `StatefulWidget`.
+- Registered `_MyAppState` as a `WidgetsBindingObserver`.
+- When the app enters `AppLifecycleState.paused`, set a background flag.
+- When the app returns to `AppLifecycleState.resumed`, replace the existing navigation stack with a fresh `VideoSplashScreen` route using a zero-duration route transition. This restarts the logo rotation, scale/glow animation, and wordmark slide from their initial values.
+- Initial launch is unchanged because the observer only replays the splash after a real pause/resume cycle. The normal 3.2-second route to Login/Main and session detection remain in `VideoSplashScreen`.
+- Added `clipkeo app/test/splash_lifecycle_test.dart` to verify both splash fade animations return to zero after simulated pause/resume.
+- Code commit: `436714187deef26e44efff614e117da8f5f07b43`; lifecycle test commit: `df84f640a5377d1c78cf093c588a8376bf0576ef`.
+- Branch: `feat/android-ui-ux-refresh`; `main` remains unchanged.
+
+### Validation
+- A new CI run for the lifecycle change and test should be checked before claiming test/build success.
+- Earlier CI runs passed Flutter analysis and tests but failed at APK assembly because the GitHub runner's current stable Flutter requires Gradle 9.3.1 while the repository wrapper is 8.14.0. Local APK builds on the owner's setup had succeeded.
+- Owner should test both returning from background and a force-stopped/cold launch on the OPPO device.
