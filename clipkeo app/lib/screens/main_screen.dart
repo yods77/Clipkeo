@@ -181,29 +181,45 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     showDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black.withOpacity(0.72),
+      barrierColor: Colors.black.withOpacity(0.76),
       builder: (dialogContext) => Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
         insetPadding: EdgeInsets.symmetric(
-          horizontal: 26.w,
-          vertical: 24.h,
+          horizontal: 42.w,
+          vertical: 20.h,
         ),
         child: Container(
           width: double.infinity,
-          padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 18.h),
+          padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 13.h),
           decoration: BoxDecoration(
-            color: const Color(0xFF1B1D1A),
-            borderRadius: BorderRadius.circular(22.r),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFF080A08),
+                Color(0xFF182006),
+                Color(0xFF10130D),
+                Color(0xFF070807),
+              ],
+              stops: [0.0, 0.38, 0.72, 1.0],
+            ),
+            borderRadius: BorderRadius.circular(19.r),
             border: Border.all(
-              color: const Color(0xFF343A2A),
+              color: neonGreen.withOpacity(0.28),
               width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.34),
-                blurRadius: 28,
-                offset: const Offset(0, 12),
+                color: neonGreen.withOpacity(0.07),
+                blurRadius: 22,
+                spreadRadius: 1,
+                offset: const Offset(0, 4),
+              ),
+              BoxShadow(
+                color: Colors.black.withOpacity(0.42),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
@@ -215,13 +231,13 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Container(
-                    width: 48.w,
-                    height: 48.w,
+                    width: 40.w,
+                    height: 40.w,
                     decoration: BoxDecoration(
                       color: neonGreen.withOpacity(0.10),
-                      borderRadius: BorderRadius.circular(16.r),
+                      borderRadius: BorderRadius.circular(13.r),
                       border: Border.all(
-                        color: neonGreen.withOpacity(0.24),
+                        color: neonGreen.withOpacity(0.30),
                       ),
                     ),
                     child: Icon(
@@ -229,10 +245,10 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
                           ? Icons.check_circle_rounded
                           : Icons.notifications_active_rounded,
                       color: neonGreen,
-                      size: 25.sp,
+                      size: 21.sp,
                     ),
                   ),
-                  SizedBox(width: 12.w),
+                  SizedBox(width: 10.w),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,36 +256,36 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
                         Text(
                           "PEMBERITAHUAN",
                           style: TextStyle(
-                            color: const Color(0xFF929987),
-                            fontSize: 8.5.sp,
+                            color: const Color(0xFFA5AD91),
+                            fontSize: 7.5.sp,
                             fontWeight: FontWeight.w700,
-                            letterSpacing: 1.15,
+                            letterSpacing: 1.0,
                           ),
                         ),
-                        SizedBox(height: 4.h),
+                        SizedBox(height: 3.h),
                         Text(
                           title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 16.sp,
+                            fontSize: 14.sp,
                             fontWeight: FontWeight.w700,
-                            height: 1.2,
+                            height: 1.18,
                           ),
                         ),
                         if (isSuccess) ...[
-                          SizedBox(height: 7.h),
+                          SizedBox(height: 5.h),
                           Container(
                             padding: EdgeInsets.symmetric(
-                              horizontal: 8.w,
-                              vertical: 4.h,
+                              horizontal: 7.w,
+                              vertical: 3.h,
                             ),
                             decoration: BoxDecoration(
-                              color: neonGreen.withOpacity(0.09),
+                              color: neonGreen.withOpacity(0.10),
                               borderRadius: BorderRadius.circular(30.r),
                               border: Border.all(
-                                color: neonGreen.withOpacity(0.22),
+                                color: neonGreen.withOpacity(0.28),
                               ),
                             ),
                             child: Row(
@@ -278,16 +294,16 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
                                 Icon(
                                   Icons.check_rounded,
                                   color: neonGreen,
-                                  size: 10.sp,
+                                  size: 9.sp,
                                 ),
-                                SizedBox(width: 4.w),
+                                SizedBox(width: 3.w),
                                 Text(
                                   "BERHASIL",
                                   style: TextStyle(
                                     color: neonGreen,
-                                    fontSize: 8.sp,
+                                    fontSize: 7.sp,
                                     fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.65,
+                                    letterSpacing: 0.55,
                                   ),
                                 ),
                               ],
@@ -299,54 +315,62 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
                   ),
                 ],
               ),
-              SizedBox(height: 18.h),
+              SizedBox(height: 13.h),
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.all(14.w),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 11.w,
+                  vertical: 10.h,
+                ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF22251F),
-                  borderRadius: BorderRadius.circular(14.r),
+                  color: const Color(0xFF080A08).withOpacity(0.58),
+                  borderRadius: BorderRadius.circular(12.r),
                   border: Border.all(
-                    color: const Color(0xFF30362A),
+                    color: neonGreen.withOpacity(0.13),
                   ),
                 ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxHeight: MediaQuery.of(dialogContext).size.height * 0.42,
+                    maxHeight: MediaQuery.of(dialogContext).size.height * 0.34,
                   ),
                   child: SingleChildScrollView(
                     child: Text(
                       body,
                       style: TextStyle(
-                        color: const Color(0xFFC5C9C0),
-                        fontSize: 12.5.sp,
-                        height: 1.55,
+                        color: const Color(0xFFD0D4C8),
+                        fontSize: 11.sp,
+                        height: 1.45,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
                   ),
                 ),
               ),
-              SizedBox(height: 18.h),
-              SizedBox(
-                width: double.infinity,
-                height: 43.h,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: neonGreen,
-                    foregroundColor: const Color(0xFF171A10),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
+              SizedBox(height: 11.h),
+              Align(
+                alignment: Alignment.centerRight,
+                child: SizedBox(
+                  height: 32.h,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(dialogContext).pop(),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: neonGreen,
+                      foregroundColor: const Color(0xFF11150A),
+                      elevation: 0,
+                      padding: EdgeInsets.symmetric(horizontal: 18.w),
+                      minimumSize: Size(0, 32.h),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(9.r),
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    "Tutup",
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.2,
+                    child: Text(
+                      "Tutup",
+                      style: TextStyle(
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.1,
+                      ),
                     ),
                   ),
                 ),
