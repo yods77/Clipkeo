@@ -1901,3 +1901,26 @@ The owner confirmed that the native Android splash screen works, but the logo ap
 - Maximum glow is 96.w, and the mark's maximum animated scale is 1.28, so both fit within the 98.w logo slot without clipping. The outer stack uses `Clip.none` for the animated glow.
 - This sizing refinement is part of commit `d32065198f7b9735b17e4bf7dd42254de7e4f5e6`; Dart formatting cleanup is commit `81059d61a5d47dca10877a4ccb56f20d18791fdf`.
 - CI for the final formatted commit should be checked separately; earlier runs were cancelled by subsequent rapid commits and are not validation results.
+
+## 40. Video splash size and overflow correction (2026-12-02)
+
+### Owner device feedback
+- Owner installed the updated APK and shared an OPPO screenshot.
+- The combined logo + wordmark still appeared too large.
+- Flutter displayed a yellow/black RenderFlex warning at the right edge: `RIGHT OVERFLOWED BY 14 PIXELS`.
+
+### Changes made
+- Updated only `clipkeo app/lib/screens/video_splash_screen.dart`.
+- Reduced the logo SVG from `70.w` to `56.w` (20% smaller).
+- Reduced the wordmark from `126.w × 42.w` to `101.w × 34.w` (approximately 20% smaller).
+- Reduced the combined composition viewport from `224.w` to `188.w`.
+- Logo animation slot is `78.w`; glow is bounded at approximately `77.w`, and the 1.28 maximum logo scale keeps the 56.w mark within the slot.
+- Added `LayoutBuilder` with a maximum width of 82% of the available screen width, `FittedBox(BoxFit.scaleDown)`, and `ClipRect` so the animated wordmark cannot paint beyond the composition viewport on narrow devices.
+- Kept black background, original SVG assets, 360-degree rotation, scale pulse, green glow, slide/fade timing, 3.2-second navigation timer, and login/session routing unchanged.
+- Implementation commit: `21ee9a129b89b1aebf7aaccec5c3feb5280e17e5`.
+- Branch: `feat/android-ui-ux-refresh`; no merge to `main`.
+
+### Validation
+- GitHub Contents API confirms the updated source is present on the development branch.
+- A new CI run for the final source commit must be checked before claiming analyzer, tests, or APK build passed.
+- Owner must install the newly built APK and confirm the 14-pixel overflow warning is gone and the composition is now appropriately sized on the OPPO device.
