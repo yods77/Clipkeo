@@ -987,11 +987,11 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ClipkeoBrandLockup(
-                  markWidth: 46.w,
-                  markHeight: 28.h,
-                  wordmarkWidth: 83.w,
-                  wordmarkHeight: 28.h,
-                  gap: 6.w,
+                  markWidth: 33.w,
+                  markHeight: 20.h,
+                  wordmarkWidth: 60.w,
+                  wordmarkHeight: 20.h,
+                  gap: 4.w,
                 ),
                 SizedBox(height: 4.h),
                 Text(
