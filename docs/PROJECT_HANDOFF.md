@@ -2124,3 +2124,26 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Verify on device that the hero card fits without overflow for campaigns with and without minimum views, the reward summary remains complete, and the info icon opens the correct campaign detail.
 - No merge to `main`.
 
+## 51. Home Campaign Hero — Remove Info Icon and Fix Overflow (2026-12-02)
+
+### Owner feedback from device screenshot
+- The hero card reported a bottom overflow of 5.9 pixels, clipping the remaining-budget amount.
+- Remove the top-right info icon.
+- Make the Skema Reward and Min. Views panel more compact, including its text.
+
+### Implementation
+- Updated `clipkeo app/lib/screens/search_campaign_screen.dart` on `feat/home-campaign-hero-card`.
+- Removed the top-right info icon; the hero card itself remains tappable and continues to open the existing campaign detail screen.
+- Reduced reward panel padding from `12.w` to `9.w`, and reduced its top gap.
+- Reduced reward value text from `15.sp` to `13.sp`, minimum-views value from `14.sp` to `12.sp`, and panel labels/supporting text from `9.sp` to `8.sp`.
+- Reduced divider height/margins and panel internal spacing.
+- Tightened the budget progress bar and the gaps around the remaining-budget amount to prevent clipping.
+- Preserved the full reward string and its two-line wrapping; no ellipsis is applied to the reward amount.
+- Code commit: `0d74546084db97c5f164c0020440c31cee5fa2ae`.
+
+### Validation and local run
+- GitHub Actions is triggered by the feature-branch push. Verify analyzer, tests, and Android build before considering CI complete.
+- Run from VS Code on `feat/home-campaign-hero-card`: `git pull origin feat/home-campaign-hero-card`, then `cd "clipkeo app"`, `flutter pub get`, `flutter run`.
+- Verify the budget amount is fully visible and there is no RenderFlex overflow on the same Android device.
+- No merge to `main`.
+
