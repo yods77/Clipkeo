@@ -299,6 +299,25 @@ class _NotificationScreenState extends State<NotificationScreen> {
     }
   }
 
+  String _metaLabelFor(Map<String, dynamic> notification) {
+    final type = (notification['type'] ?? '').toString().toLowerCase();
+
+    if (type == 'new_bounty_available' || type == 'bounty_created') {
+      return 'Kampanye baru';
+    }
+
+    switch (_categoryFor(notification)) {
+      case 'Submission':
+        return 'Aktivitas submission';
+      case 'Saldo':
+        return 'Aktivitas saldo';
+      case 'Kampanye':
+        return 'Aktivitas kampanye';
+      default:
+        return 'Informasi';
+    }
+  }
+
   String _actionLabel(String category) {
     switch (category) {
       case 'Kampanye':
@@ -558,13 +577,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         children: [
                           Flexible(
                             child: Text(
-                              category == 'Kampanye'
-                                  ? 'Kampanye baru'
-                                  : category == 'Submission'
-                                      ? 'Aktivitas submission'
-                                      : category == 'Saldo'
-                                          ? 'Aktivitas saldo'
-                                          : 'Informasi',
+                              _metaLabelFor(notification),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
