@@ -247,65 +247,65 @@ class _VideoSplashScreenState extends State<VideoSplashScreen>
                               alignment: Alignment.center,
                               children: [
                                 Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-                                      SizedBox(
-                                        width: 104.w,
-                                        height: 104.w,
-                                        child: Stack(
-                                          alignment: Alignment.center,
-                                          clipBehavior: Clip.none,
-                                          children: [
-                                            Container(
-                                              width: 72.w + (pulse * 5.w),
-                                              height: 72.w + (pulse * 5.w),
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                gradient: RadialGradient(
-                                                  colors: [
-                                                    _neonGreen.withOpacity(glowOpacity),
-                                                    _neonGreen.withOpacity(glowOpacity * 0.42),
-                                                    _neonGreen.withOpacity(0),
-                                                  ],
-                                                  stops: const [0.0, 0.46, 1.0],
-                                                ),
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    SizedBox(
+                                      width: 104.w,
+                                      height: 104.w,
+                                      child: Stack(
+                                        alignment: Alignment.center,
+                                        clipBehavior: Clip.none,
+                                        children: [
+                                          Container(
+                                            width: 72.w + (pulse * 5.w),
+                                            height: 72.w + (pulse * 5.w),
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              gradient: RadialGradient(
+                                                colors: [
+                                                  _neonGreen.withOpacity(glowOpacity),
+                                                  _neonGreen.withOpacity(glowOpacity * 0.42),
+                                                  _neonGreen.withOpacity(0),
+                                                ],
+                                                stops: const [0.0, 0.46, 1.0],
                                               ),
                                             ),
-                                            FadeTransition(
-                                              opacity: _logoOpacity,
-                                              child: Transform.rotate(
-                                                angle: _rotation.value,
-                                                child: Transform.scale(
-                                                  scale: _logoScale.value,
-                                                  child: SvgPicture.asset(
-                                                    'assets/images/clipkeo_splash_mark.svg',
-                                                    width: 56.w,
-                                                    height: 56.w,
-                                                    fit: BoxFit.contain,
-                                                    alignment: Alignment.center,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      SlideTransition(
-                                        position: _wordmarkSlide,
-                                        child: FadeTransition(
-                                          opacity: _wordmarkOpacity,
-                                          child: SvgPicture.asset(
-                                            'assets/images/clipkeo_wordmark.svg',
-                                            width: 101.w,
-                                            height: 34.w,
-                                            fit: BoxFit.contain,
-                                            alignment: Alignment.centerLeft,
                                           ),
+                                          FadeTransition(
+                                            opacity: _logoOpacity,
+                                            child: Transform.rotate(
+                                              angle: _rotation.value,
+                                              child: Transform.scale(
+                                                scale: _logoScale.value,
+                                                child: SvgPicture.asset(
+                                                  'assets/images/clipkeo_splash_mark.svg',
+                                                  width: 56.w,
+                                                  height: 56.w,
+                                                  fit: BoxFit.contain,
+                                                  alignment: Alignment.center,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    SlideTransition(
+                                      position: _wordmarkSlide,
+                                      child: FadeTransition(
+                                        opacity: _wordmarkOpacity,
+                                        child: SvgPicture.asset(
+                                          'assets/images/clipkeo_wordmark.svg',
+                                          width: 101.w,
+                                          height: 34.w,
+                                          fit: BoxFit.contain,
+                                          alignment: Alignment.centerLeft,
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
+                                ),
                               ],
                               clipBehavior: Clip.none,
                             ),
