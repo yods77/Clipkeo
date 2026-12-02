@@ -12,6 +12,7 @@ import 'providers/user_provider.dart'; // 🔥 Import UserProvider yang kita bua
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  debugPrint('[Clipkeo] Dart main() entered: Flutter engine startup.');
 
   // Firebase Core disiapkan sebelum Flutter UI karena splash screen
   // sudah memasang listener Firebase Messaging.
@@ -84,9 +85,17 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> _handleAndroidLifecycle(MethodCall call) async {
-    if (call.method == 'activityResumedFromBackground') {
-      debugPrint('[Clipkeo] Android Activity returned from background.');
-      _restartSplashScreen();
+    switch (call.method) {
+      case 'activityResumedFromBackground':
+        debugPrint('[Clipkeo] Android Activity resumed after Home/background.');
+        _restartSplashScreen();
+        break;
+      case 'activityRelaunchedFromLauncher':
+        debugPrint('[Clipkeo] Existing Android Activity received a launcher intent.');
+        _restartSplashScreen();
+        break;
+      default:
+        debugPrint('[Clipkeo] Ignored native lifecycle event: ${call.method}');
     }
   }
 
