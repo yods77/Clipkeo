@@ -1893,3 +1893,11 @@ The owner confirmed that the native Android splash screen works, but the logo ap
 - CI run `46797614173` was running on commit `21c32037844d954aec75af943a864c370e8453b8` at handoff time. Verify final job results before claiming analysis, widget test, or APK build passed.
 - Visual confirmation on the owner's OPPO device is still required; no physical-device test was performed in this session.
 - Work remains on `feat/android-ui-ux-refresh`. `main` SHA remains `3d291f00024df157218b03b2983478bd5d61e826`; no merge was performed.
+
+## 39. Splash composition sizing refinement (2026-12-02)
+
+- Final proportional sizing in `video_splash_screen.dart` follows the owner's square PNG reference more closely: logo mark `70.w × 70.w` in a `98.w × 98.w` glow/animation slot; wordmark `126.w × 42.w`.
+- The full composition viewport is `224.w × 110.w`. A small `-7.w` horizontal visual offset centers the actual artwork bounds, accounting for the logo mark's transparent SVG bounds.
+- Maximum glow is 96.w, and the mark's maximum animated scale is 1.28, so both fit within the 98.w logo slot without clipping. The outer stack uses `Clip.none` for the animated glow.
+- This sizing refinement is part of commit `d32065198f7b9735b17e4bf7dd42254de7e4f5e6`; Dart formatting cleanup is commit `81059d61a5d47dca10877a4ccb56f20d18791fdf`.
+- CI for the final formatted commit should be checked separately; earlier runs were cancelled by subsequent rapid commits and are not validation results.
