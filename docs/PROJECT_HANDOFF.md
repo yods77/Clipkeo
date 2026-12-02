@@ -2086,6 +2086,7 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Branch: `feat/android-ui-ux-refresh`. `main` was not changed or merged.
 
 ### Validation
-- Flutter Android CI run `46821193013` was triggered by the code commit and was still in progress when this handoff note was written. Check its final result before reporting analyzer, tests, or APK build as passed.
+- Flutter Android CI run `46821193013`: dependency resolution, Dart/Flutter analysis, and Flutter tests passed; the debug APK step failed before app compilation because the workflow selected Flutter 3.50.1, which requires Gradle 9.3.1 while this project records Flutter 3.38.7 in `clipkeo app/.metadata` and uses Gradle 8.14.
+- Updated `.github/workflows/flutter-android-ci.yml` to pin Flutter 3.38.7 to match the project's recorded toolchain. A fresh CI run is expected from this workflow update; verify its final status before reporting APK build success.
 - Physical-device visual review remains required for background crop, contrast, small-screen layout, long campaign titles, missing images, reward/minimum-view text, budget progress, and the detail action.
 
