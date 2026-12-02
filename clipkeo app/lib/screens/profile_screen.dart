@@ -618,9 +618,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildProfileHero() {
-    final username = displayUsername.startsWith('@')
-        ? displayUsername
-        : '@$displayUsername';
+    final rawUsername = displayUsername.trim();
+    final username = rawUsername.isEmpty
+        ? '@username'
+        : rawUsername.startsWith('@')
+            ? rawUsername
+            : '@$rawUsername';
     final hasStats = _creatorStats.isNotEmpty;
 
     final submissions = hasStats
@@ -648,7 +651,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: CustomPaint(
                 size: Size(82.w, 82.w),
                 painter: _DashedCirclePainter(color: neonGreen),
-                child: Center(
+                child: Padding(
+                  padding: EdgeInsets.all(9.w),
                   child: CircleAvatar(
                     radius: 31.r,
                     backgroundColor: const Color(0xFF25282A),
