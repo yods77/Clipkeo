@@ -10,6 +10,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../config.dart';
 import '../utils/route_animation.dart';
+import '../widgets/clipkeo_brand_lockup.dart';
 import 'job_detail_screen.dart';
 
 class SearchCampaignScreen extends StatefulWidget {
@@ -978,34 +979,28 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     return Padding(
       padding: EdgeInsets.fromLTRB(18.w, 14.h, 16.w, 14.h),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Image.asset(
-            'assets/images/clipkeo_logo_mark.webp',
-            width: 42.w,
-            height: 32.h,
-            fit: BoxFit.contain,
-            semanticLabel: 'Logo Clipkeo',
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-          ),
-          SizedBox(width: 10.w),
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'CLIPKEO',
-                  style: TextStyle(
-                    color: _primaryText,
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.2,
-                  ),
+                ClipkeoBrandLockup(
+                  markWidth: 46.w,
+                  markHeight: 28.h,
+                  wordmarkWidth: 83.w,
+                  wordmarkHeight: 28.h,
+                  gap: 6.w,
                 ),
+                SizedBox(height: 4.h),
                 Text(
                   'Temukan campaign dan mulai berkarya.',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: _secondaryText,
-                    fontSize: 11.sp,
+                    fontSize: 10.5.sp,
                   ),
                 ),
               ],
