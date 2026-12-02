@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 import 'screens/video_splash_screen.dart';
+import 'utils/splash_lifecycle_observer.dart';
 import 'package:firebase_core/firebase_core.dart'; // 1. Import ini
 import 'package:firebase_messaging/firebase_messaging.dart'; // 2. Import ini
 import 'package:provider/provider.dart'; // 🔥 Import Provider
@@ -71,26 +72,19 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+class _MyAppState extends State<MyApp> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
-  bool _wasBackgrounded = false;
+  late final SplashLifecycleObserver _splashLifecycleObserver;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    _splashLifecycleObserver = SplashLifecycleObserver(
+      onResume: _restartSplashScreen,
+    )..start();
   }
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) {
-      _wasBackgrounded = true;
-      return;
-    }
-
-    if (state != AppLifecycleState.resumed || !_wasBackgrounded) return;
-
-    _wasBackgrounded = false;
+  void _restartSplashScreen() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
@@ -111,7 +105,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    _splashLifecycleObserver.dispose();
     super.dispose();
   }
 
