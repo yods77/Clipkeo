@@ -41,10 +41,12 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final PageController _heroPageController =
-      PageController(viewportFraction: 0.92);
+      PageController(viewportFraction: 0.985);
   int _heroPageIndex = 0;
+  int _heroCampaignCount = 0;
 
   Timer? _debounce;
+  Timer? _heroAutoSlideTimer;
   List<Map<String, dynamic>> _campaigns = [];
   List<String> _categories = ['Semua'];
 
@@ -71,11 +73,30 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     _scrollController.addListener(_handleScroll);
     _fetchCategories();
     _fetchCampaigns(reset: true);
+    if (!widget.isHome) {
+      _heroAutoSlideTimer = Timer.periodic(
+        const Duration(seconds: 5),
+        (_) {
+          if (!mounted ||
+              _heroCampaignCount < 2 ||
+              !_heroPageController.hasClients) {
+            return;
+          }
+          final nextIndex = (_heroPageIndex + 1) % _heroCampaignCount;
+          _heroPageController.animateToPage(
+            nextIndex,
+            duration: const Duration(milliseconds: 600),
+            curve: Curves.easeInOutCubic,
+          );
+        },
+      );
+    }
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    _heroAutoSlideTimer?.cancel();
     _searchController.dispose();
     _heroPageController.dispose();
     _scrollController
@@ -1592,74 +1613,325 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     final title = (campaign['title'] ?? 'Campaign tanpa judul').toString();
     final company = (campaign['company_name'] ?? 'Publisher').toString();
     final reward = _rewardSummary(campaign);
+    final deadline = (campaign['deadline_at'] ?? '').toString();
+    final minViews = _toDouble(campaign['min_views']);
+    final minViewsLabel = minViews > 0
+        ? NumberFormat('#,##0', 'id_ID').format(minViews) + ' views'
+        : 'Lihat detail';
+    final totalBudget = _toDouble(campaign['reward_amount']);
+    final remainingBudget = _toDouble(campaign['remaining_budget']);
+    final remainingRatio = totalBudget > 0
+        ? (remainingBudget / totalBudget).clamp(0.0, 1.0)
+        : 0.0;
 
     return Material(
-      color: _surface,
-      borderRadius: BorderRadius.circular(14.r),
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(17.r),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _openCampaign(campaign),
         child: Container(
           decoration: BoxDecoration(
             color: _surface,
-            borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
+            borderRadius: BorderRadius.circular(17.r),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
           ),
-          child: Column(
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  color: const Color(0xFF101114),
-                  padding: EdgeInsets.all(8.w),
-                  child: _campaignImage(campaign, fit: BoxFit.contain),
+              _campaignImage(campaign, fit: BoxFit.cover),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.22),
+                      Colors.black.withValues(alpha: 0.34),
+                      Colors.black.withValues(alpha: 0.78),
+                      Colors.black.withValues(alpha: 0.96),
+                    ],
+                    stops: const [0.0, 0.30, 0.62, 1.0],
+                  ),
                 ),
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(10.w, 7.h, 10.w, 8.h),
-                child: Row(
+                padding: EdgeInsets.fromLTRB(12.w, 11.h, 12.w, 10.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.w,
+                            vertical: 4.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _lime,
+                            borderRadius: BorderRadius.circular(6.r),
+                          ),
+                          child: Text(
+                            'CAMPAIGN TERBARU',
                             style: TextStyle(
-                              color: _primaryText,
-                              fontSize: 11.5.sp,
-                              fontWeight: FontWeight.w800,
+                              color: _background,
+                              fontSize: 8.5.sp,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.35,
                             ),
                           ),
-                          SizedBox(height: 2.h),
-                          Text(
-                            company,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: _mutedText,
-                              fontSize: 9.sp,
-                            ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    if (_platforms(campaign).isNotEmpty) ...[
+                      _platformChips(campaign, compact: true, dense: true),
+                      SizedBox(height: 5.h),
+                    ],
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15.5.sp,
+                        height: 1.08,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                        shadows: [
+                          Shadow(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            blurRadius: 8,
+                            offset: const Offset(0, 1),
                           ),
                         ],
                       ),
                     ),
-                    SizedBox(width: 8.w),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: 112.w),
-                      child: Text(
-                        reward['value']!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.end,
-                        style: TextStyle(
-                          color: _lime,
-                          fontSize: 10.5.sp,
-                          fontWeight: FontWeight.w800,
+                    SizedBox(height: 4.h),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.business_outlined,
+                          color: Colors.white.withValues(alpha: 0.78),
+                          size: 11.sp,
                         ),
+                        SizedBox(width: 4.w),
+                        Expanded(
+                          child: Text(
+                            company,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.86),
+                              fontSize: 9.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        if (deadline.isNotEmpty && deadline != '-') ...[
+                          SizedBox(width: 6.w),
+                          Icon(
+                            Icons.schedule_rounded,
+                            color: Colors.white.withValues(alpha: 0.78),
+                            size: 10.sp,
+                          ),
+                          SizedBox(width: 3.w),
+                          Flexible(
+                            child: Text(
+                              deadline,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.88),
+                                fontSize: 8.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    SizedBox(height: 7.h),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 9.w,
+                        vertical: 7.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.42),
+                        borderRadius: BorderRadius.circular(10.r),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.13),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'SKEMA REWARD',
+                                      style: TextStyle(
+                                        color: Colors.white.withValues(alpha: 0.72),
+                                        fontSize: 7.5.sp,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.35,
+                                      ),
+                                    ),
+                                    SizedBox(height: 2.h),
+                                    Text(
+                                      reward['value']!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: _lime,
+                                        fontSize: 10.5.sp,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                    Text(
+                                      reward['detail']!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: Colors.white.withValues(alpha: 0.72),
+                                        fontSize: 7.5.sp,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                width: 1,
+                                height: 31.h,
+                                margin: EdgeInsets.symmetric(horizontal: 8.w),
+                                color: Colors.white.withValues(alpha: 0.18),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'MIN. VIEWS',
+                                      style: TextStyle(
+                                        color: Colors.white.withValues(alpha: 0.72),
+                                        fontSize: 7.5.sp,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.3,
+                                      ),
+                                    ),
+                                    SizedBox(height: 2.h),
+                                    Text(
+                                      minViewsLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10.sp,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    Text(
+                                      minViews > 0
+                                          ? 'Syarat minimum'
+                                          : 'Cek ketentuan',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: Colors.white.withValues(alpha: 0.72),
+                                        fontSize: 7.5.sp,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (totalBudget > 0) ...[
+                            SizedBox(height: 6.h),
+                            Divider(
+                              height: 1,
+                              thickness: 0.7,
+                              color: Colors.white.withValues(alpha: 0.16),
+                            ),
+                            SizedBox(height: 5.h),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'TOTAL BUDGET',
+                                        style: TextStyle(
+                                          color: Colors.white.withValues(alpha: 0.68),
+                                          fontSize: 7.sp,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.3,
+                                        ),
+                                      ),
+                                      Text(
+                                        _formatRupiah(totalBudget),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9.sp,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(width: 8.w),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Text(
+                                        'BUDGET TERSISA • ${(remainingRatio * 100).round()}%',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: _lime,
+                                          fontSize: 7.sp,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.15,
+                                        ),
+                                      ),
+                                      Text(
+                                        _formatRupiah(remainingBudget),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9.sp,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 4.h),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(12.r),
+                              child: LinearProgressIndicator(
+                                value: remainingRatio,
+                                minHeight: 4.h,
+                                backgroundColor: Colors.white.withValues(alpha: 0.20),
+                                valueColor: const AlwaysStoppedAnimation<Color>(_lime),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ],
@@ -1676,6 +1948,10 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     List<Map<String, dynamic>> campaigns,
   ) {
     if (campaigns.isEmpty) return const SizedBox.shrink();
+    _heroCampaignCount = campaigns.length;
+    if (_heroPageIndex >= campaigns.length) _heroPageIndex = 0;
+
+    final heroWidth = MediaQuery.sizeOf(context).width - 16.w;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1705,20 +1981,25 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
           ),
         ),
         SizedBox(
-          height: 214.h,
-          child: PageView.builder(
-            controller: _heroPageController,
-            itemCount: campaigns.length,
-            onPageChanged: (index) {
-              if (!mounted) return;
-              setState(() => _heroPageIndex = index);
-            },
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 2.h),
-                child: _buildCampaignHeroSlide(campaigns[index]),
-              );
-            },
+          height: 276.h,
+          child: OverflowBox(
+            alignment: Alignment.center,
+            minWidth: heroWidth,
+            maxWidth: heroWidth,
+            child: PageView.builder(
+              controller: _heroPageController,
+              itemCount: campaigns.length,
+              onPageChanged: (index) {
+                if (!mounted) return;
+                setState(() => _heroPageIndex = index);
+              },
+              itemBuilder: (context, index) {
+                return Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 2.h),
+                  child: _buildCampaignHeroSlide(campaigns[index]),
+                );
+              },
+            ),
           ),
         ),
         if (campaigns.length > 1) ...[
@@ -1728,7 +2009,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
             children: List.generate(campaigns.length, (index) {
               final selected = index == _heroPageIndex;
               return AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
+                duration: const Duration(milliseconds: 220),
                 width: selected ? 18.w : 6.w,
                 height: 6.h,
                 margin: EdgeInsets.symmetric(horizontal: 3.w),
