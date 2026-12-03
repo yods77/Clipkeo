@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config.dart';
+import 'withdrawal_detail_screen.dart';
 
 class NotificationScreen extends StatefulWidget {
   final VoidCallback onBack;
@@ -167,6 +168,37 @@ class _NotificationScreenState extends State<NotificationScreen> {
         });
         _showMessage('Status notifikasi belum berhasil diperbarui.');
       }
+    }
+  }
+
+  Future<void> _openNotification(
+    Map<String, dynamic> notification,
+  ) async {
+    final notificationId = (notification['id'] ?? '').toString();
+    if (notificationId.isNotEmpty) {
+      await _markAsRead(notificationId);
+    }
+
+    final type = (notification['type'] ?? '').toString().toLowerCase();
+    final withdrawalId = int.tryParse(
+      notification['data_id']?.toString() ?? '',
+    );
+
+    if (type.contains('withdrawal')) {
+      if (withdrawalId == null) {
+        _showMessage(
+          'Detail notifikasi lama belum tersedia. Silakan buka transaksi dari riwayat Dompet.',
+        );
+        return;
+      }
+
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => WithdrawalDetailScreen(withdrawalId: withdrawalId),
+        ),
+      );
+      if (mounted) await _fetchNotifications();
     }
   }
 
@@ -534,6 +566,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
     final title = (notification['title'] ?? 'Info').toString();
     final message = (notification['message'] ?? '-').toString();
     final createdAt = (notification['created_at'] ?? '').toString();
+    final isWithdrawalNotification =
+        (notification['type'] ?? '').toString().toLowerCase().contains('withdrawal');
 
     return Container(
       margin: EdgeInsets.only(bottom: 10.h),
@@ -549,7 +583,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(18.r),
         child: InkWell(
-          onTap: id.isEmpty ? null : () => _markAsRead(id),
+          onTap: id.isEmpty ? null : () => _openNotification(notification),
           borderRadius: BorderRadius.circular(18.r),
           child: Padding(
             padding: EdgeInsets.fromLTRB(13.w, 12.h, 13.w, 11.h),
@@ -651,8 +685,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 SizedBox(height: 7.h),
                 InkWell(
                   onTap: () {
-                    if (id.isNotEmpty) _markAsRead(id);
-                    _openCategory(category);
+                    if (isWithdrawalNotification) {
+                      _openNotification(notification);
+                    } else {
+                      if (id.isNotEmpty) _markAsRead(id);
+                      _openCategory(category);
+                    }
                   },
                   borderRadius: BorderRadius.circular(8.r),
                   child: Padding(
@@ -661,7 +699,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            _actionLabel(category),
+                            isWithdrawalNotification
+                                ? 'Lihat detail penarikan'
+                                : _actionLabel(category),
                             style: TextStyle(
                               color: _accent,
                               fontSize: 11.5.sp,
