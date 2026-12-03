@@ -147,10 +147,10 @@ class _MyAppState extends State<MyApp> {
             useMaterial3: true,
             // Pastikan kamu sudah add package google_fonts di pubspec.yaml
             textTheme: GoogleFonts.interTextTheme(
-              Theme.of(context).textTheme,
+              ThemeData.dark().textTheme,
             ),
             primaryTextTheme: GoogleFonts.interTextTheme(
-              Theme.of(context).primaryTextTheme,
+              ThemeData.dark().primaryTextTheme,
             ),
             primaryColor: const Color(0xFFFF6B6B),
             scaffoldBackgroundColor: const Color(0xFF0D0D0F),
