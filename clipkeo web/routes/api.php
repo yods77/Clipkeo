@@ -484,7 +484,43 @@ Route::get('/wallet/dashboard', function (Request $request) {
     $transactions = \App\Models\Transaction::where('user_id', $user->id)
         ->orderBy('created_at', 'desc')
         ->limit(20)
-        ->get();
+        ->get()
+        ->map(function ($transaction) use ($user) {
+            $reference = (string) ($transaction->reference_id ?? '');
+            $type = (string) $transaction->type;
+            $withdrawalId = null;
+
+            if ($type === 'withdrawal') {
+                if (preg_match('/^WD-(\d+)-/', $reference, $matches)) {
+                    $withdrawalId = (int) $matches[1];
+                } elseif (preg_match('/^WD-\d+-(\d+)$/', $reference, $matches)) {
+                    $withdrawalId = (int) $matches[1];
+                } elseif (preg_match('/^WD-REJECT-(\d+)-/', $reference, $matches)) {
+                    $withdrawalId = (int) $matches[1];
+                }
+            } elseif ($type === 'platform_fee' && preg_match('/^FEE-WD-\d+-(\d+)$/', $reference, $matches)) {
+                $withdrawalId = (int) $matches[1];
+            } elseif ($type === 'withdrawal_refund') {
+                if (preg_match('/^WRF-WD-(\d+)-/', $reference, $matches)) {
+                    $withdrawalId = (int) $matches[1];
+                } elseif (preg_match('/^WRF-WD-\d+-(\d+)$/', $reference, $matches)) {
+                    $withdrawalId = (int) $matches[1];
+                }
+            }
+
+            if ($withdrawalId !== null) {
+                $withdrawal = \App\Models\WithdrawalRequest::where('id', $withdrawalId)
+                    ->where('user_id', $user->id)
+                    ->first();
+
+                if ($withdrawal) {
+                    $transaction->setAttribute('withdrawal_request_id', (int) $withdrawal->id);
+                    $transaction->setAttribute('withdrawal_status', $withdrawal->status);
+                }
+            }
+
+            return $transaction;
+        });
 
     // Penghasilan clipper dihitung dari akumulasi hadiah pada submission yang disetujui.
     // Ini mengikuti sumber perhitungan total_earned yang dipakai dashboard admin.
