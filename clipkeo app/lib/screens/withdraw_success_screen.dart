@@ -146,6 +146,32 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
     return 'MENUNGGU PERSETUJUAN';
   }
 
+  String get _summaryAmount {
+    return _isRejected && widget.refundConfirmed
+        ? widget.amount
+        : widget.finalAmount;
+  }
+
+  String get _summaryCaption {
+    if (_isRejected) {
+      return widget.refundConfirmed
+          ? 'Total dana telah dikembalikan ke saldo Clipkeo'
+          : 'Nominal penarikan yang gagal diproses';
+    }
+    if (_isCompleted) return 'Dana bersih berhasil dikirim ke rekening';
+    if (_isProcessing) return 'Dana bersih sedang diproses ke rekening';
+    return 'Dana bersih setelah biaya admin';
+  }
+
+  String get _summaryTitle {
+    if (_isCompleted) return 'DANA DITERIMA';
+    if (_isRejected) return 'PENARIKAN GAGAL';
+    return 'RINGKASAN PENARIKAN';
+  }
+
+  Color get _summaryAmountColor =>
+      _isRejected ? const Color(0xFFFF626B) : _neon;
+
   String get _statusDescription {
     final netAmount = _formatCurrency(widget.finalAmount);
     if (_isRejected) {
@@ -519,7 +545,7 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
             children: [
               Expanded(
                 child: Text(
-                  _isCompleted ? 'DANA DITERIMA' : 'RINGKASAN PENARIKAN',
+                  _summaryTitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -545,10 +571,10 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
             child: Column(
               children: [
                 Text(
-                  _formatCurrency(widget.finalAmount),
+                  _formatCurrency(_summaryAmount),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: _neon,
+                    color: _summaryAmountColor,
                     fontSize: 21.sp,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.5,
@@ -556,7 +582,7 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  'Dana bersih setelah biaya admin',
+                  _summaryCaption,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white54,
@@ -606,6 +632,16 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
           SizedBox(height: 7.h),
           _detailRow('Nominal Penarikan', _formatCurrency(widget.amount)),
           _detailRow('Biaya Admin', _adminFeeText),
+          if (_isRejected)
+            _detailRow(
+              'Dana Dikembalikan',
+              widget.refundConfirmed
+                  ? _formatCurrency(widget.amount)
+                  : 'Belum terkonfirmasi',
+              valueColor: widget.refundConfirmed
+                  ? const Color(0xFF75D99A)
+                  : const Color(0xFFFF626B),
+            ),
           _detailRow(
             'Kode Penarikan',
             code ?? 'Belum tersedia',
