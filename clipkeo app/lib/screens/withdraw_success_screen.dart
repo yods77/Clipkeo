@@ -173,6 +173,7 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
       _isRejected ? const Color(0xFFFF626B) : _neon;
 
   String get _statusDescription {
+    final requestedAmount = _formatCurrency(widget.amount);
     final netAmount = _formatCurrency(widget.finalAmount);
     if (_isRejected) {
       final reason = widget.failureReason?.trim();
@@ -180,17 +181,17 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
           ? ''
           : ' Alasan: $reason.';
       final refundText = widget.refundConfirmed
-          ? ' Dana telah dikembalikan ke saldo Clipkeo.'
+          ? ' Seluruh nominal penarikan telah dikembalikan ke saldo Clipkeo.'
           : ' Status pengembalian dana sedang diverifikasi.';
-      return 'Penarikan sebesar $netAmount gagal diproses.$reasonText$refundText';
+      return 'Permintaan penarikan sebesar $requestedAmount gagal diproses.$reasonText$refundText';
     }
     if (_isCompleted) {
       return 'Dana bersih sebesar $netAmount telah berhasil dikirim ke rekening tujuan.';
     }
     if (_isProcessing) {
-      return 'Penarikan sebesar $netAmount telah disetujui dan sedang diproses ke rekening tujuan.';
+      return 'Dana bersih sebesar $netAmount telah disetujui dan sedang diproses ke rekening tujuan.';
     }
-    return 'Permintaan penarikan sebesar $netAmount sudah tercatat dan menunggu persetujuan Admin. Dana belum dikirim ke rekening.';
+    return 'Permintaan penarikan sebesar $requestedAmount sudah tercatat. Dana bersih $netAmount menunggu persetujuan Admin dan belum dikirim ke rekening.';
   }
 
   String _formatTimelineDate(DateTime? date) {
