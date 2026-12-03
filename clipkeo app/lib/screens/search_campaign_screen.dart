@@ -427,11 +427,10 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     final platforms = _platforms(campaign);
     if (platforms.isEmpty) return const SizedBox.shrink();
 
-    final badgeSize = compact ? 28.w : 32.w;
-    final iconSize = compact ? 16.w : 19.w;
+    final iconSize = compact ? 15.w : 17.w;
 
     return Wrap(
-      spacing: compact ? 6.w : 8.w,
+      spacing: compact ? 7.w : 9.w,
       runSpacing: 5.h,
       children: platforms.map((platform) {
         final asset = _platformAsset(platform);
@@ -441,22 +440,17 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
           message: label,
           child: Semantics(
             label: label,
-            child: Container(
-              width: badgeSize,
-              height: badgeSize,
-              padding: EdgeInsets.all(compact ? 5.w : 6.w),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.34),
-                borderRadius: BorderRadius.circular(9.r),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.13),
-                ),
-              ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(5.r),
               child: asset == null
-                  ? Icon(
-                      Icons.play_circle_outline_rounded,
-                      color: Colors.white70,
-                      size: iconSize,
+                  ? SizedBox(
+                      width: iconSize,
+                      height: iconSize,
+                      child: Icon(
+                        Icons.play_circle_outline_rounded,
+                        color: Colors.white70,
+                        size: iconSize,
+                      ),
                     )
                   : Image.asset(
                       asset,
@@ -1611,7 +1605,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
                   crossAxisCount: isNarrow ? 1 : 2,
                   crossAxisSpacing: 12.w,
                   mainAxisSpacing: 12.h,
-                  mainAxisExtent: isNarrow ? 285.h : 315.h,
+                  mainAxisExtent: isNarrow ? 295.h : 325.h,
                 ),
                 itemBuilder: (context, index) =>
                     _buildGridCard(otherCampaigns[index]),
