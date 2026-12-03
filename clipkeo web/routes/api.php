@@ -108,6 +108,7 @@ Route::get('/wallet/withdrawals/{id}', function (Request $request, $id) {
         ->whereIn('type', ['withdrawal', 'withdrawal_refund'])
         ->where(function ($query) use ($id) {
             $query->where('reference_id', 'like', "WD-{$id}-%")
+                ->orWhere('reference_id', 'like', "WD-REJECT-{$id}-%")
                 ->orWhere('reference_id', 'like', "WRF-WD-{$id}-%")
                 ->orWhere('reference_id', 'like', "%-{$id}");
         })
