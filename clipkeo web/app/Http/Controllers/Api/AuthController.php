@@ -111,9 +111,9 @@ class AuthController extends Controller
 
         // Verifikasi tanda tangan, issuer, masa berlaku, dan audience token oleh Google.
         try {
-            $googleClient = new \\Google\\Client(['client_id' => $clientId]);
+            $googleClient = new \Google\Client(['client_id' => $clientId]);
             $payload = $googleClient->verifyIdToken($request->input('id_token'));
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             Log::warning('Verifikasi Google ID token gagal.', [
                 'exception' => class_basename($e),
             ]);
@@ -169,7 +169,7 @@ class AuthController extends Controller
         }
 
         try {
-            $user = \\Illuminate\\Support\\Facades\\DB::transaction(function () use (
+            $user = \Illuminate\Support\Facades\DB::transaction(function () use (
                 $googleId,
                 $email,
                 $name,
@@ -268,7 +268,7 @@ class AuthController extends Controller
                 'token_type' => 'Bearer',
                 'user' => $user,
             ]);
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             Log::error('Pemrosesan akun Google gagal.', [
                 'exception' => class_basename($e),
             ]);
