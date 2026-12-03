@@ -96,48 +96,112 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::get('/wallet/withdrawals/{id}', function (Request $request, $id) {
     $user = $request->user();
 
-    // Pastikan detail penarikan hanya dapat dilihat oleh pemiliknya.
-    $withdrawal = \App\Models\WithdrawalRequest::where('id', $id)
-        ->where('user_id', $user->id)
-        ->with('payoutMethod')
-        ->firstOrFail();
+    try {
+        // Ambil permintaan milik user tanpa eager-load relasi agar detail tetap
+        // dapat dibaca dari bank_info meskipun data rekening lama sudah berubah.
+        $withdrawal = \App\Models\WithdrawalRequest::where('id', $id)
+            ->where('user_id', $user->id)
+            ->first();
 
-    // Referensi transaksi memiliki dua format lama:
-    // WD-{withdrawal_id}-{random} dan WD-{timestamp}-{withdrawal_id}.
-    $transaction = \App\Models\Transaction::where('user_id', $user->id)
-        ->whereIn('type', ['withdrawal', 'withdrawal_refund'])
-        ->where(function ($query) use ($id) {
-            $query->where('reference_id', 'like', "WD-{$id}-%")
-                ->orWhere('reference_id', 'like', "WD-REJECT-{$id}-%")
-                ->orWhere('reference_id', 'like', "WRF-WD-{$id}-%")
-                ->orWhere('reference_id', 'like', "%-{$id}");
-        })
-        ->latest('created_at')
-        ->first();
+        if (!$withdrawal) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Data penarikan tidak ditemukan untuk akun ini.',
+            ], 404);
+        }
 
-    $status = (string) $withdrawal->status;
-    $isRefunded = $status === 'rejected';
-    $processedAt = $transaction?->paid_at
-        ?? (in_array($status, ['completed', 'rejected'], true) ? $withdrawal->updated_at : null);
+        $bankName = 'Bank';
+        $accountName = '-';
+        $accountNumber = '-';
 
-    return response()->json([
-        'status' => 'success',
-        'data' => [
-            'wd_id' => (int) $withdrawal->id,
-            'amount_requested' => (int) $withdrawal->amount_requested,
-            'amount_final' => (int) $withdrawal->amount_final,
-            'bank_name' => $withdrawal->payoutMethod?->bank_name ?? $withdrawal->bank_info ?? 'Bank',
-            'account_name' => $withdrawal->payoutMethod?->account_name ?? '-',
-            'account_number' => $withdrawal->payoutMethod?->account_number ?? '-',
-            'status' => $status,
-            'requested_at' => $withdrawal->created_at?->toIso8601String(),
-            'rejection_reason' => $withdrawal->rejection_reason,
-            'external_ref' => $transaction?->external_ref ?? $transaction?->reference_id,
-            'processed_at' => $processedAt?->toIso8601String(),
-            'refund_confirmed' => $isRefunded,
-            'refunded_at' => $isRefunded ? $withdrawal->updated_at?->toIso8601String() : null,
-        ],
-    ]);
+        // bank_info disimpan saat pengajuan, sehingga tetap menjadi sumber
+        // cadangan untuk riwayat lama walaupun rekening sudah diubah/dihapus.
+        $bankInfo = trim((string) ($withdrawal->bank_info ?? ''));
+        if ($bankInfo !== '') {
+            if (preg_match('/^(.*?)\s+\((.*?)\)\s+a\/n\s+(.*)$/i', $bankInfo, $matches)) {
+                $bankName = trim($matches[1]);
+                $accountNumber = trim($matches[2]);
+                $accountName = trim($matches[3]);
+            } else {
+                $bankName = $bankInfo;
+            }
+        }
+
+        // Gunakan data rekening terkini jika masih tersedia; kegagalan relasi
+        // tidak boleh menggagalkan halaman detail transaksi.
+        try {
+            $payoutMethod = \App\Models\PayoutMethod::where('id', $withdrawal->payout_method_id)
+                ->where('user_id', $user->id)
+                ->first();
+
+            if ($payoutMethod) {
+                $bankName = $payoutMethod->bank_name ?: $bankName;
+                $accountName = $payoutMethod->account_name ?: $accountName;
+                $accountNumber = $payoutMethod->account_number ?: $accountNumber;
+            }
+        } catch (\Throwable $bankError) {
+            \Illuminate\Support\Facades\Log::warning('Withdrawal detail: payout method lookup failed', [
+                'withdrawal_id' => $id,
+                'error' => $bankError->getMessage(),
+            ]);
+        }
+
+        $transaction = null;
+        try {
+            $transaction = \App\Models\Transaction::where('user_id', $user->id)
+                ->whereIn('type', ['withdrawal', 'withdrawal_refund'])
+                ->where(function ($query) use ($id) {
+                    $query->where('reference_id', 'like', "WD-{$id}-%")
+                        ->orWhere('reference_id', 'like', "WD-REJECT-{$id}-%")
+                        ->orWhere('reference_id', 'like', "WRF-WD-{$id}-%")
+                        ->orWhere('reference_id', 'like', "%-{$id}");
+                })
+                ->orderByDesc('id')
+                ->first();
+        } catch (\Throwable $transactionError) {
+            \Illuminate\Support\Facades\Log::warning('Withdrawal detail: transaction lookup failed', [
+                'withdrawal_id' => $id,
+                'error' => $transactionError->getMessage(),
+            ]);
+        }
+
+        $status = (string) $withdrawal->status;
+        $isRefunded = $status === 'rejected';
+        $processedAt = $transaction?->paid_at
+            ?? (in_array($status, ['completed', 'rejected'], true) ? $withdrawal->updated_at : null);
+
+        return response()->json([
+            'status' => true,
+            'data' => [
+                'wd_id' => (int) $withdrawal->id,
+                'amount_requested' => (int) $withdrawal->amount_requested,
+                'amount_final' => (int) $withdrawal->amount_final,
+                'bank_name' => $bankName,
+                'account_name' => $accountName,
+                'account_number' => $accountNumber,
+                'status' => $status,
+                'requested_at' => $withdrawal->created_at?->toIso8601String(),
+                'rejection_reason' => $withdrawal->rejection_reason,
+                'external_ref' => $transaction?->external_ref ?? $transaction?->reference_id,
+                'processed_at' => $processedAt?->toIso8601String(),
+                'refund_confirmed' => $isRefunded,
+                'refunded_at' => $isRefunded ? $withdrawal->updated_at?->toIso8601String() : null,
+            ],
+        ]);
+    } catch (\Throwable $error) {
+        \Illuminate\Support\Facades\Log::error('Wallet withdrawal detail API failed', [
+            'withdrawal_id' => $id,
+            'user_id' => $user?->id,
+            'error' => $error->getMessage(),
+            'file' => $error->getFile(),
+            'line' => $error->getLine(),
+        ]);
+
+        return response()->json([
+            'status' => false,
+            'message' => 'Detail penarikan gagal dimuat. Silakan coba kembali.',
+        ], 500);
+    }
 })->middleware('auth:sanctum');
 
 
