@@ -2090,3 +2090,15 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Updated `.github/workflows/flutter-android-ci.yml` to pin Flutter 3.38.7 to match the project's recorded toolchain. A fresh CI run is expected from this workflow update; verify its final status before reporting APK build success.
 - Physical-device visual review remains required for background crop, contrast, small-screen layout, long campaign titles, missing images, reward/minimum-view text, budget progress, and the detail action.
 
+## 13. Pembaruan 2026-12-03 — Bulk Campaign Clipkeo
+
+- Pekerjaan dilanjutkan pada branch `feat/admin-bulk-campaigns`; tidak ada perubahan yang diarahkan ke `main` dan tidak ada merge yang dilakukan.
+- Halaman Admin Bulk Campaign kini memuat enam preset campaign jasa: Jasa Clipper Podcast, Editing Podcast, Jasa Clipping Video Podcast/Brand, Jasa Video AI Veo 3, Jasa Pembuatan NPWP, dan Jasa Pengurusan NIB OSS.
+- Total alokasi preset adalah Rp10.000.000, dibagi per campaign: Rp1.500.000, Rp1.700.000, Rp1.800.000, Rp2.000.000, Rp1.400.000, dan Rp1.600.000.
+- Deadline preset: 2026-12-17. Platform yang dipilih: TikTok, YouTube Shorts, dan Instagram Reels. Mention akun tidak diwajibkan; field mention dibiarkan kosong agar tidak mengarang username.
+- Reward menggunakan strategi `performance_tiered`. Nilai pada tier adalah total reward yang berlaku pada tier tertinggi yang tercapai; pembayaran ke tier berikutnya hanya membayar selisih dari reward yang sudah dibayar.
+- Form mengisi otomatis detail campaign, source link, deadline, platform, hashtag, budget, dan tier. Admin tetap harus memilih akun Publisher yang tepat dan mengunggah enam banner sesuai nama file yang ditampilkan pada form.
+- Saat batch disimpan, controller memeriksa saldo Publisher dengan row lock, menahan total budget, membuat satu `campaign_batches` record dan enam `bounties` berstatus `pending_review`. Penyimpanan ini merupakan aksi finansial; jangan lakukan submit produksi tanpa pemeriksaan akhir oleh Admin.
+- Pengguna melaporkan saldo Publisher tersedia Rp10.000.000. Verifikasi kembali saldo akun yang dipilih pada form sebelum menyimpan.
+- Paket banner dan manifest enam campaign diberikan terpisah sebagai `Clipkeo_Bulk_Campaign_Pack_6_Campaign.zip`; file ini belum disimpan di repository.
+- Status verifikasi: perubahan kode sudah dikomit ke branch, tetapi browser test, upload banner, migration pada environment target, dan end-to-end creation batch belum dilaporkan. Jangan mengklaim campaign telah dibuat atau dana telah ditahan.
