@@ -172,8 +172,8 @@
 
                             {{-- 1. COVER IMAGE --}}
                             <div class="relative h-48 overflow-hidden bg-gray-200">
-                                @if ($bounty->image_path)
-                                    <img src="{{ asset('storage/' . $bounty->image_path) }}"
+                                @if ($bounty->image_url)
+                                    <img src="{{ $bounty->image_url }}"
                                         class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
                                 @else
                                     <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=1000&auto=format&fit=crop"
@@ -489,8 +489,8 @@
 
                                         {{-- HEADER GAMBAR (Bungkus dengan Card Inset agar Terlihat Tertanam) --}}
                                         <div class="h-64 relative group bg-[#f3f4f6]">
-                                            @if ($bounty->image_path)
-                                                <img src="{{ asset('storage/' . $bounty->image_path) }}"
+                                            @if ($bounty->image_url)
+                                                <img src="{{ $bounty->image_url }}"
                                                     class="w-full h-full object-cover transition duration-700">
                                             @else
                                                 <div

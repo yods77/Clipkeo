@@ -95,7 +95,7 @@
                                             <div class="flex gap-4">
                                                 <div
                                                     class="flex-shrink-0 w-20 h-20 bg-gray-200 rounded-xl overflow-hidden shadow-sm border border-gray-200">
-                                                    <img src="{{ Storage::url($bounty->image_path) }}"
+                                                    <img src="{{ $bounty->image_url }}"
                                                         class="w-full h-full object-cover">
                                                 </div>
                                                 <div>
@@ -140,7 +140,7 @@
                                                         publisher_join: '{{ $bounty->publisher->created_at->format('d M Y') }}',
                                                         budget: '{{ number_format($bounty->remaining_budget, 0, ',', '.') }}',
                                                         platform: {{ json_encode($bounty->platform) }},
-                                                        image_url: '{{ Storage::url($bounty->image_path) }}',
+                                                        image_url: @js($bounty->image_url),
                                                         publisher_avatar_url: '{{ !empty($bounty->publisher->avatar_url)
                                                             ? (Str::startsWith($bounty->publisher->avatar_url, ['http', 'https'])
                                                                 ? $bounty->publisher->avatar_url

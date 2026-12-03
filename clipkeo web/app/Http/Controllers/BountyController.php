@@ -154,10 +154,15 @@ class BountyController extends Controller
             $rulesJson = ['tiers' => $request->tiers];
         }
 
-        // E. Upload Gambar Banner
+        // E. Upload Gambar Banner ke Cloudinary
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('bounty-images', 'public');
+            try {
+                $imagePath = $this->uploadCampaignImage($request->file('image'));
+            } catch (\Throwable $e) {
+                report($e);
+                return back()->withInput()->with('error', 'Gagal mengunggah gambar campaign ke Cloudinary. Periksa konfigurasi Cloudinary dan coba lagi.');
+            }
         }
 
         // F. Transaksi Database (Atomic)
@@ -262,11 +267,18 @@ class BountyController extends Controller
             'deadline_at' => 'required|date|after:today',
         ]);
 
+        $imagePath = $bounty->image_path;
         if ($request->hasFile('image')) {
-            $bounty->image_path = $request->file('image')->store('bounty-images', 'public');
+            try {
+                $imagePath = $this->uploadCampaignImage($request->file('image'));
+            } catch (\Throwable $e) {
+                report($e);
+                return back()->withInput()->with('error', 'Gagal mengganti gambar campaign di Cloudinary. Periksa konfigurasi Cloudinary dan coba lagi.');
+            }
         }
 
         $bounty->update([
+            'image_path' => $imagePath,
             'title' => $request->title,
             'category' => $request->category,
             'slug' => Str::slug($request->title) . '-' . time(),
@@ -408,4 +420,46 @@ class BountyController extends Controller
 
         return view('bounties.show', compact('bounty', 'hasSubmitted', 'mySocials'));
     }
+    /**
+     * Upload banner campaign ke Cloudinary dan simpan URL HTTPS permanen.
+     */
+    private function uploadCampaignImage(\Illuminate\Http\UploadedFile $file): string
+    {
+        $cloudName = config('cloudinary.cloud_name');
+        $apiKey = config('cloudinary.api_key');
+        $apiSecret = config('cloudinary.api_secret');
+
+        if (!$cloudName || !$apiKey || !$apiSecret) {
+            throw new \RuntimeException('Konfigurasi Cloudinary belum lengkap.');
+        }
+
+        $cloudinary = new \Cloudinary\Cloudinary([
+            'cloud' => [
+                'cloud_name' => $cloudName,
+                'api_key' => $apiKey,
+                'api_secret' => $apiSecret,
+            ],
+            'url' => [
+                'secure' => true,
+            ],
+        ]);
+
+        $uploadResult = $cloudinary->uploadApi()->upload(
+            $file->getRealPath(),
+            [
+                'folder' => 'campaigns',
+                'public_id' => (string) Str::uuid(),
+                'resource_type' => 'image',
+                'overwrite' => false,
+            ]
+        );
+
+        $secureUrl = $uploadResult['secure_url'] ?? null;
+        if (!is_string($secureUrl) || $secureUrl === '') {
+            throw new \RuntimeException('Cloudinary tidak mengembalikan secure URL.');
+        }
+
+        return $secureUrl;
+    }
+
 }

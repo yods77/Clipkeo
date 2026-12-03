@@ -68,9 +68,9 @@
                                 @click="$refs.photo.click()">
                                 
                                 {{-- Preview Gambar Lama --}}
-                                @if ($bounty->image_path)
+                                @if ($bounty->image_url)
                                     <div x-show="!photoPreview" class="absolute inset-0 w-full h-full bg-cover bg-center opacity-50 group-hover:opacity-30 transition"
-                                         style="background-image: url('{{ asset('storage/' . $bounty->image_path) }}');">
+                                         style="background-image: url('{{ $bounty->image_url }}');">
                                     </div>
                                 @endif
 

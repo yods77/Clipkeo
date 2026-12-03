@@ -808,8 +808,8 @@
 
                                     {{-- Cover Image --}}
                                     <div class="relative h-32 overflow-hidden bg-gray-200">
-                                        @if ($bounty->image_path)
-                                            <img src="{{ asset('storage/' . $bounty->image_path) }}"
+                                        @if ($bounty->image_url)
+                                            <img src="{{ $bounty->image_url }}"
                                                 class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
                                         @else
                                             <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=1000&auto=format&fit=crop"
@@ -904,7 +904,7 @@
                                                     min_views: '{{ number_format($minViewsToClaim, 0, ',', '.') }}',
                                                     budget: '{{ number_format($bounty->reward_amount, 0, ',', '.') }}',
                                                     platform: {{ json_encode($bounty->platform) }},
-                                                    image_url: '{{ Storage::url($bounty->image_path) }}',
+                                                    image_url: @js($bounty->image_url),
                                                     publisher_avatar_url: '{{ !empty($bounty->publisher->avatar_url)
                                                         ? (Str::startsWith($bounty->publisher->avatar_url, ['http', 'https'])
                                                             ? $bounty->publisher->avatar_url

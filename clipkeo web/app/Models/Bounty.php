@@ -100,4 +100,23 @@ class Bounty extends Model
 
         return 0;
     }
+    /**
+     * URL gambar campaign.
+     * Mendukung URL Cloudinary baru dan path lokal dari data lama.
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        $path = $this->image_path;
+
+        if (!$path) {
+            return null;
+        }
+
+        if (preg_match('~^https?://~i', $path)) {
+            return $path;
+        }
+
+        return asset('storage/' . ltrim($path, '/'));
+    }
+
 }
