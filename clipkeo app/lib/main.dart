@@ -143,6 +143,7 @@ class _MyAppState extends State<MyApp> {
 
           // Tema Aplikasi
           theme: ThemeData(
+            brightness: Brightness.dark,
             useMaterial3: true,
             // Pastikan kamu sudah add package google_fonts di pubspec.yaml
             textTheme: GoogleFonts.interTextTheme(
@@ -152,7 +153,8 @@ class _MyAppState extends State<MyApp> {
               Theme.of(context).primaryTextTheme,
             ),
             primaryColor: const Color(0xFFFF6B6B),
-            scaffoldBackgroundColor: const Color(0xFFF8F9FD),
+            scaffoldBackgroundColor: const Color(0xFF0D0D0F),
+            canvasColor: const Color(0xFF0D0D0F),
           ),
 
           // Mulai dari Splash Screen Video
