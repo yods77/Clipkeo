@@ -319,20 +319,9 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
   }
 
   Widget _buildTopBar() {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 8.h),
-      child: Row(
-        children: [
-          ClipkeoBrandLockup(
-            markWidth: 29.w,
-            markHeight: 18.h,
-            wordmarkWidth: 54.w,
-            wordmarkHeight: 18.h,
-            gap: 3.w,
-          ),
-        ],
-      ),
-    );
+    // Ruang header dipertahankan; identitas Clipkeo kini berada di dalam
+    // card ringkasan penarikan agar halaman lebih fokus pada transaksi.
+    return SizedBox(height: 5.h);
   }
 
   Widget _buildAnimatedStatusIcon() {
@@ -480,35 +469,61 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            _isCompleted ? 'DANA DITERIMA' : 'RINGKASAN PENARIKAN',
-            style: TextStyle(
-              color: Colors.white54,
-              fontSize: 7.5.sp,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1,
-            ),
-          ),
-          SizedBox(height: 3.h),
-          Text(
-            _formatCurrency(widget.finalAmount),
-            style: TextStyle(
-              color: _neon,
-              fontSize: 17.sp,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
-            ),
-          ),
-          SizedBox(height: 1.h),
-          Text(
-            'Dana bersih setelah biaya admin',
-            style: TextStyle(
-              color: Colors.white54,
-              fontSize: 8.5.sp,
-              fontWeight: FontWeight.w400,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Text(
+                  _isCompleted ? 'DANA DITERIMA' : 'RINGKASAN PENARIKAN',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 7.5.sp,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+              SizedBox(width: 8.w),
+              ClipkeoBrandLockup(
+                markWidth: 24.w,
+                markHeight: 15.h,
+                wordmarkWidth: 46.w,
+                wordmarkHeight: 15.h,
+                gap: 2.w,
+              ),
+            ],
           ),
           SizedBox(height: 8.h),
+          Center(
+            child: Column(
+              children: [
+                Text(
+                  _formatCurrency(widget.finalAmount),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _neon,
+                    fontSize: 21.sp,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  'Dana bersih setelah biaya admin',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 8.5.sp,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 10.h),
           Divider(height: 1, color: Colors.white.withValues(alpha: 0.075)),
           SizedBox(height: 8.h),
           Text(
@@ -526,18 +541,18 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
           _detailRow(
             'Nomor Rekening',
             _displayAccountNumber,
-            trailing: IconButton(
+            leadingValueIcon: IconButton(
               onPressed: () => setState(
                 () => _showAccountNumber = !_showAccountNumber,
               ),
               padding: EdgeInsets.zero,
-              constraints: BoxConstraints.tightFor(width: 28.w, height: 28.h),
+              constraints: BoxConstraints.tightFor(width: 22.w, height: 22.h),
               icon: Icon(
                 _showAccountNumber
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined,
                 color: Colors.white54,
-                size: 15.sp,
+                size: 14.sp,
               ),
               tooltip: _showAccountNumber ? 'Sembunyikan' : 'Lihat nomor rekening',
             ),
@@ -551,7 +566,7 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
             'Kode Penarikan',
             code ?? 'Belum tersedia',
             valueColor: code == null ? Colors.white54 : _neon,
-            trailing: code == null
+            leadingValueIcon: code == null
                 ? null
                 : IconButton(
                     onPressed: () => _copyText(
@@ -559,8 +574,12 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
                       'Kode penarikan berhasil disalin',
                     ),
                     padding: EdgeInsets.zero,
-                    constraints: BoxConstraints.tightFor(width: 28.w, height: 28.h),
-                    icon: Icon(Icons.copy_rounded, color: _neon, size: 14.sp),
+                    constraints: BoxConstraints.tightFor(width: 22.w, height: 22.h),
+                    icon: Icon(
+                      Icons.copy_rounded,
+                      color: _neon,
+                      size: 13.sp,
+                    ),
                     tooltip: 'Salin kode',
                   ),
           ),
@@ -574,7 +593,7 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
     String label,
     String value, {
     Color valueColor = Colors.white,
-    Widget? trailing,
+    Widget? leadingValueIcon,
   }) {
     return Padding(
       padding: EdgeInsets.only(bottom: 6.h),
@@ -594,23 +613,31 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
           ),
           SizedBox(width: 7.w),
           Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: valueColor,
-                fontSize: 9.5.sp,
-                fontWeight: FontWeight.w600,
-                height: 1.2,
-              ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                if (leadingValueIcon != null) ...[
+                  leadingValueIcon,
+                  SizedBox(width: 3.w),
+                ],
+                Flexible(
+                  child: Text(
+                    value,
+                    textAlign: TextAlign.right,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: valueColor,
+                      fontSize: 9.5.sp,
+                      fontWeight: FontWeight.w600,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          if (trailing != null) ...[
-            SizedBox(width: 3.w),
-            trailing,
-          ],
         ],
       ),
     );
