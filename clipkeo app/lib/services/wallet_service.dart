@@ -183,6 +183,41 @@ class WalletService {
     }
   }
 
+
+  // --- 3A. GET ONE WITHDRAWAL RECEIPT ---
+  Future<Map<String, dynamic>> getWithdrawalDetails(int withdrawalId) async {
+    final headers = await _getHeaders();
+    if (!headers.containsKey('Authorization')) {
+      throw StateError('Sesi login tidak tersedia. Silakan login kembali.');
+    }
+
+    final response = await _client
+        .get(
+          Uri.parse('$baseUrl/wallet/withdrawals/$withdrawalId'),
+          headers: headers,
+        )
+        .timeout(const Duration(seconds: 20));
+
+    Map<String, dynamic> decoded = {};
+    try {
+      final payload = jsonDecode(response.body);
+      if (payload is Map) {
+        decoded = Map<String, dynamic>.from(payload);
+      }
+    } catch (_) {
+      // A non-JSON response is reported below as a normal detail-load error.
+    }
+
+    if (response.statusCode == 200 && decoded['data'] is Map) {
+      return Map<String, dynamic>.from(decoded['data'] as Map);
+    }
+
+    throw Exception(
+      decoded['message']?.toString() ??
+          'Detail penarikan belum dapat dimuat. Silakan coba lagi.',
+    );
+  }
+
   // --- 4. GET PAYOUT METHODS ---
   Future<List<dynamic>> getPayoutMethods() async {
     try {
