@@ -210,6 +210,25 @@ class WithdrawalController extends Controller
             );
         }
 
+        if (!$prepared['was_processing']) {
+            try {
+                $processingWithdrawal = WithdrawalRequest::with('user')
+                    ->find($prepared['withdrawal_id']);
+                $processingWithdrawal?->user?->notify(
+                    new FinancialStatusNotification(
+                        $processingWithdrawal,
+                        'withdrawal',
+                        'processing'
+                    )
+                );
+            } catch (Throwable $notificationError) {
+                Log::warning('Gagal mengirim notifikasi withdrawal sedang diproses.', [
+                    'withdrawal_id' => $prepared['withdrawal_id'],
+                    'exception' => $notificationError->getMessage(),
+                ]);
+            }
+        }
+
         $rawBank = strtoupper(trim($prepared['bank_name']));
         $bankMap = [
             'GOPAY' => 'GOPAY',
