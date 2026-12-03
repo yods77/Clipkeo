@@ -5,8 +5,10 @@
 > **Terakhir diperbarui:** 2026-12-03  
 > **Repository:** https://github.com/yods77/Clipkeo  
 > **Branch kerja Android UI/UX:** `feat/notification-screen-redesign` (checkpoint terbaru; mencakup progres UI sebelumnya)  
-> **Branch integrasi backend/security:** `fix/security-authentication`  
+> **Branch backend production/deployment:** `deploy/vercel-laravel` (latest verified backend commit: `e596c2e2571ba70b619fdb5f992fc85130d92f37`)  
+> **Branch security historis:** `fix/security-authentication`  
 > **Commit kode Android terakhir yang ditinjau:** `ea9dd2f50347c12fa7a0b76c53ae1f8528cec5b7` — `Refine campaign detail sizing and match segmented tab style`  
+> **Commit backend production terbaru:** `e596c2e2571ba70b619fdb5f992fc85130d92f37` — `Cast transaction paid_at as datetime`  
 > **Aturan penting:** pertahankan `feat/notification-screen-redesign` sebagai checkpoint Android; pekerjaan UI website harus menggunakan branch terpisah; jangan merge ke `main` tanpa instruksi eksplisit dari pemilik proyek.
 
 ---
@@ -36,7 +38,10 @@ Jangan mencatat isi `.env`, password database, password akun, PIN, token, privat
 
 ## 3. Aturan Git dan status sinkronisasi
 
-- Seluruh pengembangan dan pengujian dilakukan di branch `fix/security-authentication`.
+- Branch Android UI/UX checkpoint: `feat/notification-screen-redesign`.
+- Branch Laravel production deployment: `deploy/vercel-laravel`.
+- Branch `fix/security-authentication` merupakan jalur integrasi/security historis; branch ini bukan target deployment Vercel yang saat ini diverifikasi.
+- Pisahkan perubahan Flutter, backend production, dan UI website. Jangan mencampur perubahan antar-branch tanpa rencana sinkronisasi yang jelas.
 - `main` harus tetap stabil dan **tidak boleh di-merge** tanpa persetujuan eksplisit.
 - Pada pemeriksaan terminal 2026-11-27, `git fetch origin` menunjukkan branch lokal bergerak dari `8786709` dan `origin/fix/security-authentication` maju ke `36d668e`; `git status -sb` menunjukkan lokal **behind 1 commit**. Verifikasi SHA aktual dengan `git log -1 --oneline` sebelum sinkronisasi.
 - Sebelumnya pernah terlihat perubahan lokal belum di-commit pada `clipkeo app/lib/config.dart`. Periksa `git status --short` sebelum pull, reset, checkout, atau perubahan massal. Jangan menghapus perubahan lokal yang belum diperiksa.
@@ -213,7 +218,7 @@ Perlu audit juga query filter, tampilan nominal masuk/keluar, label badge, dan t
 
 ## 10. Strategi produk dan pengembangan jangka panjang
 
-Dokumen strategi terpisah tersedia di [`docs/PRODUCT_ROADMAP.md`](https://github.com/yods77/Clipkeo/blob/fix/security-authentication/docs/PRODUCT_ROADMAP.md). Dokumen tersebut memuat peta fitur Flutter/Laravel yang terlihat, temuan audit awal, journey Clipper/Publisher/Admin, rekomendasi UI/UX, admin operations, keamanan, integritas finansial, kesiapan skala, metrik produk, serta roadmap prioritas P0–P3.
+Dokumen strategi terpisah tersedia di [`docs/PRODUCT_ROADMAP.md`](https://github.com/yods77/Clipkeo/blob/feat/notification-screen-redesign/docs/PRODUCT_ROADMAP.md). Dokumen tersebut memuat peta fitur Flutter/Laravel yang terlihat, temuan audit awal, journey Clipper/Publisher/Admin, rekomendasi UI/UX, admin operations, keamanan, integritas finansial, kesiapan skala, metrik produk, serta roadmap prioritas P0–P3.
 
 AI yang melanjutkan proyek harus membaca kedua dokumen: handoff untuk posisi teknis dan roadmap untuk arah produk. Jangan hanya meneruskan bug terakhir; selalu evaluasi prioritas berikutnya berdasarkan dampak pengguna, risiko keuangan/keamanan, efisiensi Admin, dan dependensi teknis. Bedakan fitur yang ada di kode, fitur yang sudah diuji, dan ide yang masih berupa rekomendasi.
 
@@ -221,7 +226,7 @@ AI yang melanjutkan proyek harus membaca kedua dokumen: handoff untuk posisi tek
 
 Gunakan instruksi ini:
 
-> Lanjutkan Clipkeo dari repository https://github.com/yods77/Clipkeo. Baca `docs/PROJECT_HANDOFF.md` dan `docs/PRODUCT_ROADMAP.md` pada branch `fix/security-authentication`. Audit branch, commit, dan perubahan lokal terbaru sebelum mengubah kode. Lanjutkan pekerjaan terakhir, tetapi tetap bertindak sebagai partner product engineering: evaluasi UX Clipper, Publisher, Admin, keamanan, keuangan, skalabilitas, dan rekomendasikan prioritas pengembangan berikutnya. Bedakan fitur yang sudah ada, yang sudah diuji, dan yang baru berupa rekomendasi. Jangan merge ke `main`, jangan menghapus perubahan lokal, dan jangan mengubah kebijakan finansial tanpa persetujuan.
+> Lanjutkan Clipkeo dari repository https://github.com/yods77/Clipkeo. Baca `docs/PROJECT_HANDOFF.md` dan `docs/PRODUCT_ROADMAP.md` pada branch `feat/notification-screen-redesign`; periksa backend production pada branch `deploy/vercel-laravel`. Audit branch, commit, dan perubahan lokal terbaru sebelum mengubah kode. Lanjutkan pekerjaan terakhir, tetapi tetap bertindak sebagai partner product engineering: evaluasi UX Clipper, Publisher, Admin, keamanan, keuangan, skalabilitas, dan rekomendasikan prioritas pengembangan berikutnya. Bedakan fitur yang sudah ada, yang sudah diuji, dan yang baru berupa rekomendasi. Jangan merge ke `main`, jangan menghapus perubahan lokal, dan jangan mengubah kebijakan finansial tanpa persetujuan.
 
 Setiap kali ada revisi repository atau hasil pengujian baru:
 1. Periksa commit/diff yang berubah.
@@ -2351,3 +2356,144 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - First inspect the Laravel web layout, Blade views, routes/controllers, CSS/JS assets, responsive behavior, and the Publisher/Admin/Clipper page flows before changing the interface.
 - No website UI redesign is included in this checkpoint. Decide the web page priorities and visual direction after the code audit.
 - Do not merge to `main` without the owner's explicit instruction.
+
+
+---
+
+## 59. Production Deployment & Wallet API Stabilization — 2026-12-03
+
+Bagian ini mencatat pekerjaan deployment Laravel, pemindahan database ke TiDB Cloud, integrasi Google OAuth/Xendit/Cloudinary, serta perbaikan data Wallet dan detail transaksi yang telah diuji bersama pemilik proyek.
+
+### A. Posisi branch dan keamanan perubahan lokal
+
+- Repository: yods77/Clipkeo (monorepo Flutter + Laravel).
+- Branch Android checkpoint tetap feat/notification-screen-redesign; checkpoint UI Android pada bagian 58 tidak diubah oleh deployment backend ini.
+- Branch deployment Laravel: deploy/vercel-laravel.
+- Commit backend terakhir yang disinkronkan lokal dan remote: e596c2e2571ba70b619fdb5f992fc85130d92f37 — Cast transaction paid_at as datetime.
+- Pengguna berhasil menjalankan git pull --ff-only origin deploy/vercel-laravel; fast-forward dari a254a6f ke e596c2e, tanpa konflik.
+- git log -1 --oneline mengonfirmasi e596c2e pada HEAD -> deploy/vercel-laravel dan origin/deploy/vercel-laravel.
+- git status --short kosong setelah perubahan lokal diamankan sebelum perpindahan branch.
+- Perubahan ikon Flutter lokal (ikon launcher Android, ikon aplikasi iOS, dan clipkeo app/pubspec.lock) disimpan dalam Git stash. Pemeriksaan git stash show --stat stash@{0} menunjukkan 32 file. Jangan stash pop, stash drop, atau menerapkan stash tersebut selama pekerjaan backend sebelum pemilik meminta melanjutkan pekerjaan ikon.
+- Tidak ada merge ke main.
+
+### B. Backup database dan migrasi ke TiDB Cloud
+
+- Executable MySQL Laragon ditemukan pada C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin; versi CLI yang diverifikasi adalah MySQL 8.4.3.
+- Backup database lokal berhasil dibuat:
+  - File: E:\Clipkeo-backups\clipsquad_db_2026-12-03.sql
+  - Ukuran: 157.654 byte.
+  - Pemeriksaan isi dump: 29 perintah CREATE TABLE dan 19 perintah INSERT INTO.
+- Salinan .env lokal juga dibuat pada E:\Clipkeo-backups\.env-local-backup. File ini berisi konfigurasi sensitif dan tidak boleh diunggah ke Git, dokumentasi publik, atau chat.
+- Koneksi Laravel ke TiDB Cloud sempat gagal dengan Access denied; konfigurasi koneksi lokal kemudian diperbaiki. php artisan tinker berhasil membaca database clipsquad_db dan menghitung 10 baris pada tabel bounties.
+- Database clipsquad_db pada TiDB Cloud kemudian berhasil terisi. SHOW TABLES dan information_schema.tables mengonfirmasi 29 tabel.
+- Snapshot jumlah baris yang dilaporkan pada 2026-12-03:
+
+| Tabel | Jumlah |
+|---|---:|
+| users | 6 |
+| bounties | 10 |
+| submissions | 3 |
+| transactions | 40 |
+| deposits | 0 |
+| payout_methods | 2 |
+| linked_accounts | 6 |
+| notifications | 112 |
+| withdrawal_requests | 8 |
+| badges | 4 |
+| user_badges | 2 |
+| reports | 0 |
+| migrations | 49 |
+
+Jumlah di atas adalah snapshot pada saat pemeriksaan, bukan nilai tetap. Database awalnya sempat terlihat kosong sebelum proses pemuatan data selesai; pemeriksaan berikutnya mengonfirmasi seluruh 29 tabel tersedia.
+
+### C. Deployment Laravel pada Vercel
+
+- Project Vercel dibuat dari repository yods77/Clipkeo dengan root directory clipkeo web.
+- Domain deployment yang terlihat pada dashboard: clipkeo-demo.vercel.app.
+- Deployment mencapai status Ready.
+- Pada awalnya website terbuka tetapi styling berantakan karena file CSS diminta melalui URL HTTP sementara halaman menggunakan HTTPS; browser memblokir asset tersebut. Setelah konfigurasi URL/asset production diperbaiki dan deployment dimuat ulang, halaman website berhasil dibuka dengan tampilan yang benar.
+- Environment variables Laravel, koneksi database, Google OAuth, Xendit, dan Cloudinary dikonfigurasi pada Vercel. Nama key yang teridentifikasi dari .env lokal meliputi APP_NAME, APP_ENV, APP_KEY, APP_DEBUG, LOG_CHANNEL, DB_CONNECTION, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URL, XENDIT_SECRET_KEY, XENDIT_VERIFICATION_TOKEN, CLOUDINARY_URL, CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET, dan CLOUDINARY_UPLOAD_PRESET, serta konfigurasi session/cache/queue.
+- Nilai environment, password, API key, OAuth secret, callback token, dan isi .env tidak dicatat di dokumen ini.
+- Jangan menganggap Preview dan Production otomatis memiliki environment variables yang sama. Pastikan variabel yang diperlukan tersedia pada environment deployment yang benar.
+
+### D. Google OAuth, Xendit, dan Cloudinary
+
+**Google OAuth**
+- Untuk verifikasi Google Sign-In oleh Laravel, credential yang dipilih/dikonfigurasi adalah OAuth Client ID jenis Web application. Credential Android tetap merupakan konfigurasi terpisah untuk aplikasi Android.
+- Setelah konfigurasi OAuth dan redeploy, pemilik proyek berhasil login menggunakan Google dan masuk ke dashboard Clipkeo pada deployment baru.
+- Jangan mencatat Client Secret atau token ke repository/dokumen.
+
+**Xendit**
+- Pengaturan callback/integrasi pada dashboard Xendit sempat memberikan HTTP 401 ketika deployment belum memuat konfigurasi terbaru.
+- Setelah environment variables diperbarui dan Vercel di-redeploy, pengujian Test dan Simpan yang sebelumnya 401 berubah menjadi HTTP 200.
+- Untuk production, ngrok tidak diperlukan apabila callback Xendit diarahkan ke endpoint HTTPS publik Vercel yang aktif. Ngrok tetap berguna untuk pengujian yang mengarah ke Laravel lokal.
+- Batas bukti: HTTP 200 pada Test dan Simpan membuktikan endpoint konfigurasi dapat dijangkau/merespons; itu bukan bukti bahwa seluruh siklus transaksi uang nyata, disbursement, webhook COMPLETED/FAILED, ledger, refund, dan notifikasi telah diuji end-to-end pada deployment baru. Pengujian transaksi tersebut tetap menjadi pekerjaan terpisah.
+
+**Cloudinary dan gambar campaign**
+- Key Cloudinary yang diperlukan sudah tersedia pada .env lokal dan dikonfigurasi pada Vercel.
+- Command migrasi yang digunakan: php artisan bounty:migrate-images, dengan file implementasi clipkeo web/app/Console/Commands/MigrateBountyImagesToCloudinary.php.
+- Dry run menemukan 10 gambar campaign lokal yang siap dimigrasikan, 0 file lokal hilang, dan 0 kegagalan.
+- Setelah koneksi database Laravel ke clipsquad_db diperbaiki, command dijalankan dengan --apply.
+- Hasil apply: 10 dari 10 gambar berhasil diunggah ke Cloudinary dan URL pada database diperbarui; 0 file hilang dan 0 upload gagal.
+- Pemilik proyek mengonfirmasi gambar campaign yang sebelumnya tidak muncul kini sudah tampil.
+- Jangan menjalankan migrasi ulang dengan membuat duplikasi file tanpa memeriksa URL/path yang sudah tersimpan.
+
+### E. Perbaikan API Wallet, riwayat, dan detail transaksi
+
+Setelah login Google pada deployment baru berhasil, dilakukan pengujian data berdasarkan akun yang sedang login.
+
+**Data dashboard dan Wallet**
+- Riwayat transaksi, saldo, dan riwayat submission akhirnya tampil sesuai akun yang login.
+- Total penarikan yang semula belum tampil kemudian berhasil ditampilkan.
+- Total penghasilan yang semula kosong kemudian berhasil ditampilkan; pada screenshot uji akun, nilainya Rp50.000.
+- Screenshot Wallet juga menampilkan total penarikan Rp180.000. Angka tersebut merupakan nilai yang terlihat pada akun/saat pengujian, bukan angka agregat yang berlaku untuk semua pengguna.
+- Perbaikan backend pada branch deployment mencakup API riwayat wallet/submission yang terautentikasi, agregasi total penghasilan Clipper dan withdrawal sukses, serta pemetaan referensi withdrawal lama agar riwayat dapat membuka detail yang tepat.
+
+**Detail transaksi**
+- Masalah awal: ketika salah satu riwayat penarikan diketuk, halaman detail menampilkan “Detail transaksi belum tersedia” dan “Server Error”.
+- Log production menunjukkan error: Call to a member function toIso8601String() on string pada clipkeo web/routes/api.php sekitar baris 186.
+- Akar masalah: paid_at diterima sebagai string, tetapi kode detail transaksi memanggil method Carbon toIso8601String().
+- Perbaikan dilakukan pada clipkeo web/app/Models/Transaction.php dengan cast paid_at sebagai datetime.
+- Commit perbaikan: e596c2e2571ba70b619fdb5f992fc85130d92f37 — Cast transaction paid_at as datetime.
+- Perbaikan tersebut disinkronkan ke komputer lokal dengan fast-forward pada branch deploy/vercel-laravel, lalu deployment terbaru diuji.
+- **Hasil uji pemilik proyek:** halaman detail transaksi sekarang berhasil tampil. Masalah detail transaksi yang dilaporkan pada sesi ini dinyatakan selesai berdasarkan pengujian manual pemilik proyek.
+
+**Kelompok commit backend terkait**
+- f04211e — perbaikan API wallet dan submission history yang terautentikasi.
+- 900c67f — penambahan total income dan withdrawal sukses pada wallet.
+- 1ec76dc — perbaikan earnings Clipper dan API detail withdrawal.
+- a4a999b, 8b688d2, 89b486a, 9d8c066, 3fc38e5, 1a9ece6, 23e51b6 — pemetaan withdrawal request ID/referensi lama dan namespace model untuk riwayat/detail transaksi.
+- 619cf77 — penguatan API detail withdrawal dan server-side error logging.
+- e596c2e — cast paid_at sebagai datetime untuk memperbaiki serialisasi waktu detail transaksi.
+
+### F. Hasil pengujian manual yang telah dikonfirmasi
+
+- [x] Backup database lokal berhasil dibuat dan diverifikasi struktur dump-nya.
+- [x] Database TiDB Cloud menampilkan 29 tabel dan data pada tabel utama.
+- [x] Deployment Laravel Vercel mencapai Ready dan website dapat dibuka dengan styling yang benar.
+- [x] Google Sign-In berhasil dan dashboard dapat dibuka.
+- [x] Pengujian Test dan Simpan integrasi/callback Xendit berubah dari HTTP 401 menjadi HTTP 200 setelah redeploy.
+- [x] Sepuluh gambar campaign berhasil dimigrasikan ke Cloudinary dan tampil pada aplikasi/website.
+- [x] Saldo, riwayat transaksi, dan riwayat submission tampil sesuai akun login.
+- [x] Total penarikan berhasil ditampilkan.
+- [x] Total penghasilan berhasil ditampilkan; screenshot uji menunjukkan Rp50.000.
+- [x] Detail transaksi withdrawal berhasil dibuka setelah perbaikan paid_at.
+- [ ] Siklus transaksi Xendit baru (deposit dan withdrawal/disbursement), callback status sukses/gagal, idempotency, ledger, refund, dan notifikasi perlu diuji end-to-end pada environment yang dituju.
+- [ ] Jalankan ulang seluruh php artisan test pada kode terbaru dan catat hasil aktual; belum ada output test suite terbaru yang dilaporkan pada sesi ini.
+- [ ] Lakukan regression test untuk login, dashboard, campaign image, wallet totals, riwayat transaksi, detail transaksi, submission history, dan notifikasi setelah deployment berikutnya.
+
+### G. Langkah aman berikutnya
+
+1. Pertahankan deploy/vercel-laravel sebagai branch deployment backend dan feat/notification-screen-redesign sebagai checkpoint UI Android. Jangan mencampur pekerjaan atau merge ke main tanpa persetujuan.
+2. Jangan apply/pop stash ikon Flutter sampai pekerjaan Android dilanjutkan secara sengaja; periksa git stash list terlebih dahulu.
+3. Verifikasi environment variables pada Vercel Production dan pastikan callback Xendit memakai URL HTTPS deployment yang aktif.
+4. Lakukan uji Xendit Test Mode yang terkontrol untuk deposit dan withdrawal, termasuk callback COMPLETED/FAILED, callback duplikat/terlambat, idempotency, ledger, refund, dan notifikasi. Jangan membuat transfer uang nyata hanya untuk tes tanpa persetujuan eksplisit.
+5. Jalankan php artisan test dan simpan output aktual; jangan menganggap hasil lama atau commit saja sebagai bukti seluruh test terbaru lulus.
+6. Setelah backend stabil, lanjutkan audit UI website pada branch terpisah. Checkpoint Android dan seluruh stash lokal harus tetap aman.
+
+### H. Aturan keamanan dokumentasi
+
+- Jangan menaruh .env, isi credential, password database, Google Client Secret, Xendit Secret Key, verification token, Cloudinary API Secret, bearer token, PIN, private key, atau cookie ke Git maupun dokumen.
+- Catat nama environment variable bila diperlukan, bukan nilainya.
+- Jangan mengubah saldo, ledger, withdrawal status, atau transaksi secara manual untuk mengatasi masalah tampilan.
+- Pisahkan bukti konfigurasi endpoint (misalnya HTTP 200 Test dan Simpan) dari bukti transaksi end-to-end yang benar-benar memproses pembayaran.
