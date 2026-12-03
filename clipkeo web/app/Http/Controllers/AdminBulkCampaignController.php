@@ -392,7 +392,7 @@ class AdminBulkCampaignController extends Controller
 
                 return [$batch, $createdBounties, $publisher->fresh()];
             }, 3);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             if ($storedPaths !== []) {
                 Storage::disk('public')->delete($storedPaths);
             }
