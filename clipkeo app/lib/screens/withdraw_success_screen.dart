@@ -289,12 +289,12 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
                           child: Text(
                             _statusDescription,
                             textAlign: TextAlign.center,
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: Colors.white70,
                               fontSize: 9.5.sp,
-                              height: 1.2,
+                              height: 1.35,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -340,14 +340,14 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
       child: ScaleTransition(
         scale: _entryScale,
         child: SizedBox(
-          width: 76.w,
-          height: 76.w,
+          width: 78.w,
+          height: 78.w,
           child: Stack(
             alignment: Alignment.center,
             children: [
               Container(
-                width: 56.w,
-                height: 56.w,
+                width: 78.w,
+                height: 78.w,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: _statusColor.withValues(alpha: 0.10),
@@ -365,8 +365,8 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
                 ),
               ),
               Container(
-                width: 76.w,
-                height: 76.w,
+                width: 56.w,
+                height: 56.w,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: _statusColor,
@@ -596,13 +596,13 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
             child: Text(
               value,
               textAlign: TextAlign.right,
-              maxLines: 2,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: valueColor,
                 fontSize: 9.5.sp,
                 fontWeight: FontWeight.w600,
-                height: 1.35,
+                height: 1.2,
               ),
             ),
           ),
