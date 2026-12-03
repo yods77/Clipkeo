@@ -399,33 +399,76 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     );
   }
 
+  String? _platformAsset(String platform) {
+    final normalized = platform.toLowerCase().replaceAll(
+      RegExp(r'[\\s_-]+'),
+      '',
+    );
+
+    if (normalized.contains('tiktok')) return 'assets/icons/tiktok.png';
+    if (normalized.contains('instagram')) return 'assets/icons/instagram.png';
+    if (normalized.contains('youtube')) return 'assets/icons/youtube.png';
+    return null;
+  }
+
+  String _platformDisplayName(String platform) {
+    final normalized = platform.toLowerCase().replaceAll(
+      RegExp(r'[\\s_-]+'),
+      '',
+    );
+
+    if (normalized.contains('tiktok')) return 'TikTok';
+    if (normalized.contains('instagram')) return 'Instagram Reels';
+    if (normalized.contains('youtube')) return 'YouTube Shorts';
+    return platform.isEmpty ? 'Platform' : platform;
+  }
+
   Widget _platformChips(Map<String, dynamic> campaign, {bool compact = false}) {
     final platforms = _platforms(campaign);
     if (platforms.isEmpty) return const SizedBox.shrink();
 
+    final badgeSize = compact ? 28.w : 32.w;
+    final iconSize = compact ? 16.w : 19.w;
+
     return Wrap(
-      spacing: 6.w,
-      runSpacing: 6.h,
+      spacing: compact ? 6.w : 8.w,
+      runSpacing: 5.h,
       children: platforms.map((platform) {
-        final label = platform.isEmpty
-            ? 'Platform'
-            : platform[0].toUpperCase() + platform.substring(1);
-        return Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 7.w : 9.w,
-            vertical: compact ? 4.h : 5.h,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: _secondaryText,
-              fontSize: compact ? 9.sp : 10.sp,
-              fontWeight: FontWeight.w600,
+        final asset = _platformAsset(platform);
+        final label = _platformDisplayName(platform);
+
+        return Tooltip(
+          message: label,
+          child: Semantics(
+            label: label,
+            child: Container(
+              width: badgeSize,
+              height: badgeSize,
+              padding: EdgeInsets.all(compact ? 5.w : 6.w),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.34),
+                borderRadius: BorderRadius.circular(9.r),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.13),
+                ),
+              ),
+              child: asset == null
+                  ? Icon(
+                      Icons.play_circle_outline_rounded,
+                      color: Colors.white70,
+                      size: iconSize,
+                    )
+                  : Image.asset(
+                      asset,
+                      width: iconSize,
+                      height: iconSize,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => Icon(
+                        Icons.play_circle_outline_rounded,
+                        color: Colors.white70,
+                        size: iconSize,
+                      ),
+                    ),
             ),
           ),
         );
