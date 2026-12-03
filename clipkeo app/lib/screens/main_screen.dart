@@ -35,7 +35,6 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
 
   // Variabel untuk menyimpan 'Kuping' Notifikasi
   StreamSubscription<RemoteMessage>? _notifSubscription;
-  StreamSubscription<RemoteMessage>? _openedNotificationSubscription;
 
   // Daftar halaman
 
@@ -48,7 +47,6 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     );
 
     _setupNotificationListener();
-    _setupNotificationOpenListener();
 
     // PREVIEW POPUP: hanya muncul saat debug, tidak berjalan di versi release.
     if (kDebugMode) {
@@ -149,43 +147,6 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     } catch (e) {
       debugPrint("❌ ERROR KONEKSI: $e");
     }
-  }
-
-  // Handle notification taps from the Android notification tray.
-  void _setupNotificationOpenListener() {
-    _openedNotificationSubscription?.cancel();
-    _openedNotificationSubscription =
-        FirebaseMessaging.onMessageOpenedApp.listen(_handleOpenedNotification);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
-      if (!mounted || initialMessage == null) return;
-      _handleOpenedNotification(initialMessage);
-    });
-  }
-
-  void _handleOpenedNotification(RemoteMessage message) {
-    final type = (message.data['type'] ?? '').toString().toLowerCase();
-    final withdrawalId = int.tryParse(
-      message.data['withdrawal_id']?.toString() ??
-          message.data['data_id']?.toString() ??
-          '',
-    );
-
-    if (type.contains('withdrawal') && withdrawalId != null) {
-      _openWithdrawalDetail(withdrawalId);
-    } else {
-      _onItemTapped(7);
-    }
-  }
-
-  void _openWithdrawalDetail(int withdrawalId) {
-    if (!mounted) return;
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => WithdrawalDetailScreen(withdrawalId: withdrawalId),
-      ),
-    );
   }
 
   // --- LISTENER NOTIFIKASI ---
@@ -460,7 +421,6 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
   @override
   void dispose() {
     _notifSubscription?.cancel();
-    _openedNotificationSubscription?.cancel();
     _logoAnimationController.dispose();
     super.dispose();
   }
