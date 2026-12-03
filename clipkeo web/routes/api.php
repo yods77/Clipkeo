@@ -407,30 +407,19 @@ Route::get('/cek-config', function () {
 });
 
 Route::get('/my-submissions', function (Request $request) {
-    // Paksa user_id jadi Integer agar sinkron dengan Database
-    $userId = (int) $request->query('user_id');
+    // Gunakan identitas dari Bearer Token Sanctum, bukan user_id dari query string.
+    $user = $request->user();
 
-    if (!$userId) {
-        return response()->json(['status' => 'error', 'message' => 'ID Kosong'], 400);
-    }
+    $submissions = Submission::where('clipper_id', $user->id)
+        ->with(['bounty'])
+        ->latest()
+        ->get();
 
-    try {
-        $submissions = App\Models\Submission::where('clipper_id', $userId)
-            ->with(['bounty']) // Mengambil data relasi
-            ->latest()
-            ->get();
-
-        // LOG untuk debug di terminal Laravel (php artisan serve)
-        \Log::info("User $userId minta data. Ketemu: " . $submissions->count());
-
-        return response()->json([
-            'status' => 'success',
-            'data' => $submissions
-        ]);
-    } catch (\Exception $e) {
-        return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
-    }
-});
+    return response()->json([
+        'status' => 'success',
+        'data' => $submissions,
+    ]);
+})->middleware('auth:sanctum');
 
 /*
 |--------------------------------------------------------------------------
@@ -439,38 +428,31 @@ Route::get('/my-submissions', function (Request $request) {
 | Mengambil Saldo, Riwayat Transaksi, dan Daftar Rekening Bank sekaligus.
 | Disertakan info Fee agar sinkron dengan sistem WithdrawalController.
 */
-Route::get('/wallet/dashboard', function (Illuminate\Http\Request $request) {
-    $userId = $request->query('user_id');
+Route::get('/wallet/dashboard', function (Request $request) {
+    // Saldo dan transaksi hanya boleh diambil oleh pemilik token Sanctum.
+    $user = $request->user();
+    $user->load('payoutMethods');
 
-    // 1. Cari User & Load Relasi Rekening
-    $user = App\Models\User::with('payoutMethods')->find($userId);
-
-    if (!$user) {
-        return response()->json(['status' => 'error', 'message' => 'User not found'], 404);
-    }
-
-    // 2. Ambil 20 Transaksi Terbaru (Sinkron dengan TransactionController)
-    $transactions = App\Models\Transaction::where('user_id', $userId)
+    $transactions = App\\Models\\Transaction::where('user_id', $user->id)
         ->orderBy('created_at', 'desc')
         ->limit(20)
-        ->get(); // [FIX] Menggunakan -> bukan .
+        ->get();
 
     return response()->json([
         'status' => true,
         'data' => [
-            'balance' => (int) $user->wallet_balance, //
-            'reputation_points' => (int) $user->reputation_points, //
-            'tier' => $user->getTierNameAttribute(), //
+            'balance' => (int) $user->wallet_balance,
+            'reputation_points' => (int) ($user->reputation_points ?? 0),
+            'tier' => $user->getTierNameAttribute(),
+            'role' => $user->role,
             'transactions' => $transactions,
             'unread_notifications_count' => $user->unreadNotifications()->count(),
-
-            // --- DATA TAMBAHAN UNTUK FITUR WITHDRAW ---
-            'payout_methods' => $user->payoutMethods, // Daftar Bank User
-            'service_fee_pct' => 0.05, // Fee 5% (Sinkron dengan WithdrawalController)
-            'min_withdraw' => 50000 // Minimal penarikan
-        ]
+            'payout_methods' => $user->payoutMethods,
+            'service_fee_pct' => 0.05,
+            'min_withdraw' => 50000,
+        ],
     ]);
-});
+})->middleware('auth:sanctum');
 
 
 
