@@ -133,14 +133,14 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
   }
 
   String get _statusTitle {
-    if (_isRejected) return 'Penarikan Ditolak';
+    if (_isRejected) return 'Penarikan Gagal';
     if (_isCompleted) return 'Penarikan Berhasil';
     if (_isProcessing) return 'Penarikan Diproses';
     return 'Permintaan Penarikan Diterima';
   }
 
   String get _statusLabel {
-    if (_isRejected) return 'DITOLAK';
+    if (_isRejected) return 'GAGAL';
     if (_isCompleted) return 'BERHASIL';
     if (_isProcessing) return 'SEDANG DIPROSES';
     return 'MENUNGGU PERSETUJUAN';
@@ -723,7 +723,7 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
                       ? 'SELESAI'
                       : _isProcessing
                           ? 'DALAM PROSES'
-                          : 'TAHAP 1 DARI 3',
+                          : 'MENUNGGU VERIFIKASI',
               style: TextStyle(
                 color: _isRejected ? const Color(0xFFFF626B) : _statusColor,
                 fontSize: 7.sp,
