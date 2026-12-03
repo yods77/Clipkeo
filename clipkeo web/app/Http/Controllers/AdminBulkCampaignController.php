@@ -166,7 +166,7 @@ class AdminBulkCampaignController extends Controller
             ],
             [
                 'id' => 6,
-                'image_filename' => '06-jasa-pengurusan-nib-oss.jpg',
+                'image_filename' => '06-jasa-pengurusan-nib-oss.png',
                 'title' => 'Jasa Pengurusan NIB OSS - Resmi dan Profesional',
                 'category' => 'Brand Campaign',
                 'description' => "Perkenalkan layanan pendampingan pengurusan Nomor Induk Berusaha (NIB) melalui sistem OSS RBA untuk membantu pelaku usaha memenuhi kebutuhan legalitas bisnis.\n\nKetentuan:\n- Gunakan video referensi sebagai materi utama.\n- Jelaskan fungsi NIB sebagai identitas pelaku usaha.\n- Perkenalkan layanan untuk UMKM, CV, PT, dan perorangan sesuai persyaratan.\n- Tonjolkan kemudahan pendampingan proses pengurusan.\n- Jangan mengklaim sebagai instansi pemerintah atau menjamin penerbitan NIB tanpa memenuhi persyaratan.\n- Akhiri dengan CTA: Sedang membangun usaha? Lengkapi legalitas bisnis dengan NIB. Konsultasikan pengurusannya sekarang.",
