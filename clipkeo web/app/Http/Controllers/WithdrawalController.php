@@ -225,7 +225,7 @@ class WithdrawalController extends Controller
                 'amount' => $wd->amount_final,
                 'currency' => 'IDR',
                 'description' => 'Penarikan dana ditolak',
-                'reference_id' => 'WD-REJECT-' . $wd->id . Str::random(4),
+                'reference_id' => 'WD-REJECT-' . $wd->id . '-' . Str::random(4),
                 'status' => 'failed'
             ]);
         }
