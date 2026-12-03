@@ -618,20 +618,14 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
           _detailRow(
             'Nomor Rekening',
             _displayAccountNumber,
-            leadingValueIcon: IconButton(
-              onPressed: () => setState(
+            leadingValueIcon: _compactDetailIcon(
+              onTap: () => setState(
                 () => _showAccountNumber = !_showAccountNumber,
               ),
-              padding: EdgeInsets.zero,
-              constraints: BoxConstraints.tightFor(width: 16.w, height: 16.h),
-              visualDensity: VisualDensity.compact,
-              icon: Icon(
-                _showAccountNumber
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
-                color: Colors.white54,
-                size: 11.5.sp,
-              ),
+              icon: _showAccountNumber
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+              color: Colors.white54,
               tooltip: _showAccountNumber ? 'Sembunyikan' : 'Lihat nomor rekening',
             ),
           ),
@@ -656,19 +650,13 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
             valueColor: code == null ? Colors.white54 : _neon,
             leadingValueIcon: code == null
                 ? null
-                : IconButton(
-                    onPressed: () => _copyText(
+                : _compactDetailIcon(
+                    onTap: () => _copyText(
                       code,
                       'Kode penarikan berhasil disalin',
                     ),
-                    padding: EdgeInsets.zero,
-                    constraints: BoxConstraints.tightFor(width: 16.w, height: 16.h),
-              visualDensity: VisualDensity.compact,
-                    icon: Icon(
-                      Icons.copy_rounded,
-                      color: _neon,
-                      size: 11.5.sp,
-                    ),
+                    icon: Icons.copy_rounded,
+                    color: _neon,
                     tooltip: 'Salin kode',
                   ),
           ),
@@ -678,15 +666,13 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
               'Referensi Transfer',
               widget.transferReference!,
               valueColor: _neon,
-              leadingValueIcon: IconButton(
-                onPressed: () => _copyText(
+              leadingValueIcon: _compactDetailIcon(
+                onTap: () => _copyText(
                   widget.transferReference!,
                   'Referensi transfer berhasil disalin',
                 ),
-                padding: EdgeInsets.zero,
-                constraints: BoxConstraints.tightFor(width: 16.w, height: 16.h),
-              visualDensity: VisualDensity.compact,
-                icon: Icon(Icons.copy_rounded, color: _neon, size: 11.5.sp),
+                icon: Icons.copy_rounded,
+                color: _neon,
                 tooltip: 'Salin referensi transfer',
               ),
             ),
@@ -880,6 +866,36 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _compactDetailIcon({
+    required VoidCallback onTap,
+    required IconData icon,
+    required Color color,
+    required String tooltip,
+  }) {
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(
+            width: 16.w,
+            height: 14.h,
+            child: Center(
+              child: Icon(
+                icon,
+                color: color,
+                size: 11.sp,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
