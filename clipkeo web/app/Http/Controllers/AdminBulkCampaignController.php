@@ -83,7 +83,7 @@ class AdminBulkCampaignController extends Controller
             'publisher_id' => [
                 'required',
                 'integer',
-                Rule::exists('users', 'id')->where(fn ($query) => $query->where('role', 'publisher')),
+                Rule::exists('users', 'id')->where(fn ($query) => $query->where('role', 'publisher')->whereNull('deleted_at')),
             ],
             'campaigns' => 'required|array|min:1|max:' . self::MAX_CAMPAIGNS_PER_BATCH,
             'campaigns.*.image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
@@ -183,12 +183,20 @@ class AdminBulkCampaignController extends Controller
         $storedPaths = [];
 
         try {
+            foreach ($campaigns as $campaign) {
+                $imagePath = $campaign['image']->store('bounty-images', 'public');
+                if (!$imagePath) {
+                    throw new \\RuntimeException('Gagal menyimpan salah satu banner campaign.');
+                }
+                $storedPaths[] = $imagePath;
+            }
+
             [$batch, $createdBounties, $publisher] = DB::transaction(function () use (
                 $validated,
                 $campaigns,
                 $normalizedTiers,
                 $totalBudget,
-                &$storedPaths
+                $storedPaths
             ) {
                 $publisher = User::whereKey($validated['publisher_id'])
                     ->where('role', 'publisher')
@@ -220,9 +228,7 @@ class AdminBulkCampaignController extends Controller
                 $createdBounties = [];
 
                 foreach ($campaigns as $index => $campaign) {
-                    $imagePath = $campaign['image']->store('bounty-images', 'public');
-                    $storedPaths[] = $imagePath;
-
+                    $imagePath = $storedPaths[$index];
                     $isCpm = $campaign['distribution_strategy'] === 'cpm';
                     $rules = $isCpm ? null : ['tiers' => $normalizedTiers[$index]];
 
@@ -265,7 +271,7 @@ class AdminBulkCampaignController extends Controller
 
                 return [$batch, $createdBounties, $publisher->fresh()];
             }, 3);
-        } catch (\Throwable $exception) {
+        } catch (\\Throwable $exception) {
             if ($storedPaths !== []) {
                 Storage::disk('public')->delete($storedPaths);
             }
