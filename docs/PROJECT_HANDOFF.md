@@ -2,12 +2,12 @@
 
 > Dokumen ini adalah catatan induk untuk melanjutkan pengembangan dan pengujian Clipkeo lintas percakapan. Dokumen ini menyimpan posisi teknis terakhir. Untuk visi produk, evaluasi UX, rekomendasi fitur, prioritas skala, dan cara AI memberi saran proaktif, baca juga `docs/PRODUCT_ROADMAP.md`. Perbarui keduanya saat ada perubahan kode, keputusan produk, atau hasil pengujian baru.
 >
-> **Terakhir diperbarui:** 2026-11-30  
+> **Terakhir diperbarui:** 2026-12-03  
 > **Repository:** https://github.com/yods77/Clipkeo  
-> **Branch kerja Android UI/UX:** `feat/android-ui-ux-refresh`  
+> **Branch kerja Android UI/UX:** `feat/notification-screen-redesign` (checkpoint terbaru; mencakup progres UI sebelumnya)  
 > **Branch integrasi backend/security:** `fix/security-authentication`  
-> **Commit kode Android terakhir:** `53a0633ced6140da6059c08c03ff67123740851b` — `feat(android): refine submission cards and status details`  
-> **Aturan penting:** kerjakan refresh Android di branch UI/UX; jangan merge ke `main` tanpa instruksi eksplisit dari pemilik proyek.
+> **Commit kode Android terakhir yang ditinjau:** `ea9dd2f50347c12fa7a0b76c53ae1f8528cec5b7` — `Refine campaign detail sizing and match segmented tab style`  
+> **Aturan penting:** pertahankan `feat/notification-screen-redesign` sebagai checkpoint Android; pekerjaan UI website harus menggunakan branch terpisah; jangan merge ke `main` tanpa instruksi eksplisit dari pemilik proyek.
 
 ---
 
@@ -2299,3 +2299,55 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Verify long reward values do not overflow, both metric labels remain readable, and the campaign background is visible behind/around the metric tiles.
 - No merge to `main`.
 
+
+---
+
+## 58. Android UI/UX Checkpoint Before Website UI/UX — 2026-12-03
+
+### Current repository position
+- Repository: `yods77/Clipkeo`.
+- Android UI checkpoint branch: `feat/notification-screen-redesign`.
+- Latest Android code commit reviewed: `ea9dd2f50347c12fa7a0b76c53ae1f8528cec5b7` — `Refine campaign detail sizing and match segmented tab style`.
+- The latest Android code commit changes `clipkeo app/lib/screens/job_detail_screen.dart` only.
+- This branch contains the preceding Home Campaign Hero and compact UI work. No merge to `main` has been performed.
+- The detailed product direction and roadmap are recorded in `docs/PRODUCT_ROADMAP.md`, section 41.
+
+### Android UI work recorded on this branch
+
+| Area | Recorded implementation | Current follow-up |
+|---|---|---|
+| Notification | Dark inbox, category filters, unread badges/counts, read/read-all, delete-all confirmation, refresh, loading/empty states, green `#C8FF00` accents, hide bottom navigation/FAB | Test read state and delete-all API with an authenticated test account; deep-link payloads are not currently supplied by API |
+| Home | Compact header/search/filter, compact hero/grid/list cards, full reward text, simplified hero actions | Device check for narrow screens and campaign data variants |
+| Campaign Marketplace | Search/sort/filter, category/platform controls, grid/list, campaign cards and detail navigation | Retain as the approved visual reference; regression-check after future shared-component changes |
+| Detail Campaign | Compact banner, badge, title, metadata, budget/stat card, progress, descriptions, requirements, reward blocks, platform icons, bottom CTA; segmented tabs | Latest code change; physical-device overflow/readability check still required |
+| Profile | Compact header, avatar, creator stats, level progress, section cards, social rows, personal information, activity, payment/logout controls | Check long names, expanded details, and tap targets |
+| Wallet | Compact balance card, summary, withdrawal button, transaction list; shared splash brand lockup in balance card | Check narrow-screen layout and transaction amount alignment |
+| Submission | Compact stepper, rules, platform/account controls, form fields, caption, video upload, checklist, submit action | Re-test validation, account selection, video picker, and upload on device |
+| Mission list | Compact Views dilaporkan and Status reward metric tiles with more visible campaign artwork | Check long reward text and tile readability |
+| Splash/brand | Original mark + wordmark assets, rotation/pulse and wordmark slide/fade, responsive sizing, lifecycle/launcher relaunch handling, shared Home/Profile/Wallet brand lockup | Verify cold launch, Home resume, Back/force-close, and Recent Apps on physical device |
+
+### Last code change — Detail Campaign
+- File: `clipkeo app/lib/screens/job_detail_screen.dart`.
+- Reduced the campaign title from `20.sp` to `18.sp`, supporting metadata from `11.5.sp` to `10.5.sp`, and compacted the statistics/budget card and progress bar.
+- Replaced the plain TabBar indicator with a rounded segmented-tab container for Deskripsi, Syarat, and Reward; container height is approximately `42.h`.
+- Reduced supporting text, requirement/reward panels, platform icons, download control, bottom padding, and Ambil Misi button dimensions.
+- Preserved campaign data loading, budget/reward calculations, tab navigation, download action, and mission navigation.
+- Commit: `ea9dd2f50347c12fa7a0b76c53ae1f8528cec5b7`.
+
+### Shared visual rules
+- Background near-black `#0D0D0F`; card surface charcoal around `#17181C`; primary accent neon green `#C8FF00`; main text white and supporting text neutral grey.
+- Keep a compact, modern, dark-premium style: clear hierarchy, restrained decoration, rounded cards, proportionate icons, and consistent spacing.
+- UI-only passes must preserve business logic, API contracts, navigation, validations, wallet/withdrawal behavior, and submission/upload behavior unless the owner explicitly requests a functional change.
+
+### Validation still required
+- Do not report CI as passed until the latest GitHub Actions run for the current branch is checked.
+- Run physical-device regression for Detail Campaign, Home, Campaign Marketplace, Profile, Wallet, Submission, Mission, and Notification, including narrow screens and long content.
+- Test Notification read/read-all persistence and delete-all with a dedicated authenticated test account before using it on real notifications.
+- Test splash behavior on cold launch, Home/background resume, Back/force-close, and Recent Apps.
+
+### Next phase — website UI/UX
+- Android work is paused at this checkpoint; keep this branch intact as the Android reference.
+- Start website visual changes on a dedicated web UI/UX branch rather than mixing them into `feat/notification-screen-redesign`.
+- First inspect the Laravel web layout, Blade views, routes/controllers, CSS/JS assets, responsive behavior, and the Publisher/Admin/Clipper page flows before changing the interface.
+- No website UI redesign is included in this checkpoint. Decide the web page priorities and visual direction after the code audit.
+- Do not merge to `main` without the owner's explicit instruction.
