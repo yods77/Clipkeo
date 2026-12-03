@@ -282,7 +282,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                             ),
                           ),
                         ),
-                        SizedBox(height: 12.h),
+                        SizedBox(height: 8.h),
 
                         // Judul
                         Text(
@@ -382,8 +382,8 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                                   Text(
                                     "Ketersediaan Budget",
                                     style: TextStyle(
-                                      color: Colors.grey[600],
-                                      fontSize: 12.sp,
+                                      color: Colors.grey[500],
+                                      fontSize: 10.5.sp,
                                     ),
                                   ),
                                   // Menampilkan angka persen (misal: 80%)
@@ -392,7 +392,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                                     style: TextStyle(
                                       color: const Color(0xFFC8FF00),
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 12.sp,
+                                      fontSize: 10.5.sp,
                                     ),
                                   ),
                                 ],
@@ -590,6 +590,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
   Widget _buildDescriptionTab(Map<String, dynamic> data) {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(), // Efek memantul saat mentok
+      padding: EdgeInsets.only(bottom: 24.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -664,7 +665,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.only(bottom: 34.h), // Jarak bawah agar aman scroll
+      padding: EdgeInsets.only(bottom: 24.h), // Jarak bawah agar aman scroll
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -700,7 +701,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
             width: double.infinity,
             padding: EdgeInsets.all(10.w),
             decoration: BoxDecoration(
-              color: const Color(0xFF111111),
+              color: const Color(0xFF17181C),
               borderRadius: BorderRadius.circular(10.r),
               border: Border.all(color: Colors.grey[900]!),
             ),
@@ -856,7 +857,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.only(bottom: 34.h),
+      padding: EdgeInsets.only(bottom: 24.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
