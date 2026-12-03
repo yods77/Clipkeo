@@ -497,6 +497,19 @@ Route::get('/wallet/dashboard', function (Request $request) {
                     $withdrawalId = (int) $matches[1];
                 } elseif (preg_match('/^WD-REJECT-(\d+)-/', $reference, $matches)) {
                     $withdrawalId = (int) $matches[1];
+                } elseif (str_starts_with($reference, 'WD-REJECT-')) {
+                    // Referensi lama menempelkan random suffix langsung setelah ID.
+                    $suffix = substr($reference, strlen('WD-REJECT-'));
+                    $candidateIds = \App\Models\WithdrawalRequest::where('user_id', $user->id)
+                        ->where('status', 'rejected')
+                        ->orderByDesc('id')
+                        ->pluck('id');
+                    foreach ($candidateIds as $candidateId) {
+                        if (str_starts_with($suffix, (string) $candidateId)) {
+                            $withdrawalId = (int) $candidateId;
+                            break;
+                        }
+                    }
                 }
             } elseif ($type === 'platform_fee' && preg_match('/^FEE-WD-\d+-(\d+)$/', $reference, $matches)) {
                 $withdrawalId = (int) $matches[1];
