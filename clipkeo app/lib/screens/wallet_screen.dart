@@ -564,14 +564,23 @@ class _WalletScreenState extends State<WalletScreen> {
     if (linkedId != null) return linkedId;
 
     final reference = (transaction['reference_id'] ?? '').toString();
-    final hasWithdrawalReference = type == 'withdrawal'
-        ? reference.startsWith('WD-')
-        : type == 'platform_fee'
-            ? reference.startsWith('FEE-WD-')
-            : reference.startsWith('WRF-WD-');
+    final parts = reference.split('-');
+    final wdIndex = parts.indexOf('WD');
+    if (wdIndex < 0 || wdIndex + 1 >= parts.length) return null;
 
-    if (!hasWithdrawalReference) return null;
-    return int.tryParse(reference.split('-').last);
+    // Format penolakan: WD-REJECT-{id}-{random}.
+    if (wdIndex + 2 < parts.length && parts[wdIndex + 1] == 'REJECT') {
+      return int.tryParse(parts[wdIndex + 2]);
+    }
+
+    // Format API lama: WD-{id}-{random}; format web: WD-{timestamp}-{id}.
+    final firstNumber = int.tryParse(parts[wdIndex + 1]);
+    final lastNumber = int.tryParse(parts.last);
+    if (parts[wdIndex + 1].length >= 8 && lastNumber != null) {
+      return lastNumber;
+    }
+    if (firstNumber != null) return firstNumber;
+    return lastNumber;
   }
 
   Future<void> _openWithdrawalDetail(int withdrawalId) async {
