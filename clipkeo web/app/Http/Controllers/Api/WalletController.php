@@ -266,19 +266,22 @@ class WalletController extends Controller
             ->first();
 
         $method = $withdrawal->payoutMethod;
-        $bankName = $method?->bank_name;
-        $accountNumber = $method?->account_number;
-        $accountName = $method?->account_name;
+        $bankName = null;
+        $accountNumber = null;
+        $accountName = null;
 
-        // bank_info is the request-time snapshot and remains useful if the
-        // user later removes or edits the payout method.
-        if ($withdrawal->bank_info && (!$bankName || !$accountNumber || !$accountName)) {
-            if (preg_match('/^(.+?)\\s+\\(([^)]+)\\)\\s+a\\/n\\s+(.+)$/i', $withdrawal->bank_info, $matches)) {
-                $bankName = $bankName ?: trim($matches[1]);
-                $accountNumber = $accountNumber ?: trim($matches[2]);
-                $accountName = $accountName ?: trim($matches[3]);
-            }
+        // Prefer the request-time snapshot so later edits to a saved payout
+        // method cannot change the receipt for an older withdrawal.
+        if ($withdrawal->bank_info &&
+            preg_match('/^(.+?)\\s+\\(([^)]+)\\)\\s+a\\/n\\s+(.+)$/i', $withdrawal->bank_info, $matches)) {
+            $bankName = trim($matches[1]);
+            $accountNumber = trim($matches[2]);
+            $accountName = trim($matches[3]);
         }
+
+        $bankName = $bankName ?: $method?->bank_name;
+        $accountNumber = $accountNumber ?: $method?->account_number;
+        $accountName = $accountName ?: $method?->account_name;
 
         return response()->json([
             'status' => 'success',
