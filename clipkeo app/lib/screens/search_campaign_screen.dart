@@ -673,8 +673,12 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Gambar campaign mengisi seluruh kartu, bukan hanya area header.
-              _campaignImage(campaign),
+              // Tampilkan gambar campaign secara utuh tanpa memotong rasio aslinya.
+              _campaignImage(
+                campaign,
+                fit: BoxFit.contain,
+                alignment: Alignment.topCenter,
+              ),
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
