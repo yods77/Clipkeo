@@ -15,6 +15,11 @@ class WithdrawSuccessScreen extends StatefulWidget {
   final int? withdrawalId;
   final String? withdrawalStatus;
   final DateTime? requestedAt;
+  final String? failureReason;
+  final String? transferReference;
+  final DateTime? processedAt;
+  final bool refundConfirmed;
+  final DateTime? refundedAt;
 
   const WithdrawSuccessScreen({
     super.key,
@@ -26,6 +31,11 @@ class WithdrawSuccessScreen extends StatefulWidget {
     this.withdrawalId,
     this.withdrawalStatus,
     this.requestedAt,
+    this.failureReason,
+    this.transferReference,
+    this.processedAt,
+    this.refundConfirmed = false,
+    this.refundedAt,
   });
 
   @override
@@ -97,9 +107,17 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
     return 'WD-' + id.toString().padLeft(8, '0');
   }
 
-  bool get _isRejected => widget.withdrawalStatus == 'rejected';
-  bool get _isCompleted => widget.withdrawalStatus == 'completed';
-  bool get _isProcessing => widget.withdrawalStatus == 'processing';
+  String get _normalizedStatus =>
+      (widget.withdrawalStatus ?? 'pending').toLowerCase();
+
+  bool get _isRejected =>
+      _normalizedStatus == 'rejected' || _normalizedStatus == 'failed';
+  bool get _isCompleted =>
+      _normalizedStatus == 'completed' || _normalizedStatus == 'success';
+  bool get _isProcessing =>
+      _normalizedStatus == 'processing' ||
+      _normalizedStatus == 'in_progress' ||
+      _normalizedStatus == 'in-transit';
 
   Color get _statusColor {
     if (_isRejected) return const Color(0xFFFF626B);
@@ -131,15 +149,39 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
   String get _statusDescription {
     final netAmount = _formatCurrency(widget.finalAmount);
     if (_isRejected) {
-      return 'Permintaan penarikan belum dapat diproses. Periksa riwayat transaksi dan saldo Anda untuk melihat informasi lebih lanjut.';
+      final reason = widget.failureReason?.trim();
+      final reasonText = reason == null || reason.isEmpty
+          ? ''
+          : ' Alasan: $reason.';
+      final refundText = widget.refundConfirmed
+          ? ' Dana telah dikembalikan ke saldo Clipkeo.'
+          : ' Status pengembalian dana sedang diverifikasi.';
+      return 'Penarikan sebesar $netAmount gagal diproses.$reasonText$refundText';
     }
     if (_isCompleted) {
-      return 'Penarikan sebesar $netAmount telah berhasil diselesaikan.';
+      return 'Dana bersih sebesar $netAmount telah berhasil dikirim ke rekening tujuan.';
     }
     if (_isProcessing) {
-      return 'Permintaan penarikan sebesar $netAmount sedang diproses oleh penyedia pembayaran.';
+      return 'Penarikan sebesar $netAmount telah disetujui dan sedang diproses ke rekening tujuan.';
     }
     return 'Permintaan penarikan sebesar $netAmount sudah tercatat dan menunggu persetujuan Admin. Dana belum dikirim ke rekening.';
+  }
+
+  String _formatTimelineDate(DateTime? date) {
+    if (date == null) return '';
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    ];
+    return date.day.toString().padLeft(2, '0') +
+        ' ' +
+        months[date.month - 1] +
+        ' ' +
+        date.year.toString() +
+        ' • ' +
+        date.hour.toString().padLeft(2, '0') +
+        ':' +
+        date.minute.toString().padLeft(2, '0');
   }
 
   String get _requestedAtText {
@@ -303,6 +345,8 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
                         _buildStatusCard(),
                         SizedBox(height: 8.h),
                         _buildTransactionCard(),
+                        SizedBox(height: 10.h),
+                        _buildTimeline(),
                         SizedBox(height: 8.h),
                         const Spacer(),
                         _buildBottomActions(),
@@ -583,7 +627,210 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
                     tooltip: 'Salin kode',
                   ),
           ),
+          if (widget.transferReference != null &&
+              widget.transferReference!.trim().isNotEmpty)
+            _detailRow(
+              'Referensi Transfer',
+              widget.transferReference!,
+              valueColor: _neon,
+              leadingValueIcon: IconButton(
+                onPressed: () => _copyText(
+                  widget.transferReference!,
+                  'Referensi transfer berhasil disalin',
+                ),
+                padding: EdgeInsets.zero,
+                constraints: BoxConstraints.tightFor(width: 22.w, height: 22.h),
+                icon: Icon(Icons.copy_rounded, color: _neon, size: 13.sp),
+                tooltip: 'Salin referensi transfer',
+              ),
+            ),
           _detailRow('Waktu Pengajuan', _requestedAtText),
+        ],
+      ),
+    );
+  }
+
+
+  Widget _buildTimeline() {
+    final steps = <Map<String, dynamic>>[
+      {
+        'title': 'Permintaan diterima',
+        'subtitle': _requestedAtText,
+        'state': 'done',
+      },
+    ];
+
+    if (_isRejected) {
+      final reason = widget.failureReason?.trim();
+      steps.add({
+        'title': 'Penarikan gagal',
+        'subtitle': reason == null || reason.isEmpty
+            ? 'Permintaan tidak dapat diproses.'
+            : reason,
+        'state': 'failed',
+      });
+      steps.add({
+        'title': 'Pengembalian saldo',
+        'subtitle': widget.refundConfirmed
+            ? 'Dana telah dikembalikan ke saldo Clipkeo${widget.refundedAt == null ? '' : ' • ${_formatTimelineDate(widget.refundedAt)}'}'
+            : 'Pengembalian dana belum terkonfirmasi.',
+        'state': widget.refundConfirmed ? 'done' : 'active',
+      });
+    } else {
+      steps.add({
+        'title': 'Verifikasi Admin',
+        'subtitle': _isProcessing || _isCompleted
+            ? 'Permintaan telah disetujui.'
+            : 'Menunggu persetujuan Admin.',
+        'state': _isProcessing || _isCompleted ? 'done' : 'active',
+      });
+      steps.add({
+        'title': 'Dana dikirim ke rekening',
+        'subtitle': _isCompleted
+            ? 'Transfer berhasil dikonfirmasi${widget.processedAt == null ? '' : ' • ${_formatTimelineDate(widget.processedAt)}'}'
+            : _isProcessing
+                ? 'Sedang diproses oleh penyedia pembayaran.'
+                : 'Dana belum dikirim ke rekening.',
+        'state': _isCompleted
+            ? 'done'
+            : _isProcessing
+                ? 'active'
+                : 'waiting',
+      });
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.timeline_rounded, color: _neon, size: 13.sp),
+            SizedBox(width: 6.w),
+            Text(
+              'PROSES PENARIKAN',
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 8.sp,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.85,
+              ),
+            ),
+            const Spacer(),
+            Text(
+              _isRejected
+                  ? 'PERLU PERHATIAN'
+                  : _isCompleted
+                      ? 'SELESAI'
+                      : _isProcessing
+                          ? 'DALAM PROSES'
+                          : 'TAHAP 1 DARI 3',
+              style: TextStyle(
+                color: _isRejected ? const Color(0xFFFF626B) : _statusColor,
+                fontSize: 7.sp,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.45,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 7.h),
+        ...List.generate(steps.length, (index) {
+          final step = steps[index];
+          return _buildTimelineStep(
+            title: step['title'] as String,
+            subtitle: step['subtitle'] as String,
+            state: step['state'] as String,
+            isLast: index == steps.length - 1,
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildTimelineStep({
+    required String title,
+    required String subtitle,
+    required String state,
+    required bool isLast,
+  }) {
+    final color = state == 'failed'
+        ? const Color(0xFFFF626B)
+        : state == 'waiting'
+            ? Colors.white30
+            : state == 'active'
+                ? _statusColor
+                : _neon;
+    final icon = state == 'done'
+        ? Icons.check_rounded
+        : state == 'failed'
+            ? Icons.close_rounded
+            : state == 'active'
+                ? Icons.more_horiz_rounded
+                : Icons.circle_outlined;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: isLast ? 0 : 4.h),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 16.w,
+            child: Column(
+              children: [
+                Container(
+                  width: 15.w,
+                  height: 15.w,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color.withValues(alpha: 0.13),
+                    border: Border.all(
+                      color: color.withValues(alpha: 0.55),
+                      width: 0.8,
+                    ),
+                  ),
+                  child: Icon(icon, color: color, size: 9.sp),
+                ),
+                if (!isLast)
+                  Container(
+                    width: 1,
+                    height: 18.h,
+                    color: Colors.white.withValues(alpha: 0.12),
+                  ),
+              ],
+            ),
+          ),
+          SizedBox(width: 8.w),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(top: 1.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: state == 'waiting' ? Colors.white54 : Colors.white,
+                      fontSize: 8.8.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: 1.h),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white54,
+                      fontSize: 7.8.sp,
+                      height: 1.25,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
