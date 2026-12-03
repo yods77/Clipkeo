@@ -111,9 +111,14 @@ class FinancialStatusNotification extends Notification
         elseif ($this->type === 'withdrawal') {
             if ($this->status === 'pending') {
                 $title = 'Penarikan Dana Sedang Diproses';
-                $message = "Withdrawal sebesar $amount sedang diproses.";
+                $message = "Withdrawal sebesar $amount sedang menunggu persetujuan Admin.";
                 $icon = 'clock';
                 $color = 'amber';
+            } elseif ($this->status === 'processing') {
+                $title = 'Penarikan Dana Diproses';
+                $message = "Penarikan sebesar $amount telah disetujui dan sedang diproses ke rekening tujuan.";
+                $icon = 'clock';
+                $color = 'blue';
             } elseif ($this->status === 'success') {
                 $title = 'Penarikan Dana Berhasil';
                 $message = "Dana sebesar $amount berhasil dikirim.";
@@ -134,6 +139,9 @@ class FinancialStatusNotification extends Notification
                 [
                     'type' => $this->type, // 'deposit' atau 'withdrawal'
                     'status' => $this->status,
+                    'withdrawal_id' => $this->type === 'withdrawal'
+                        ? (string) $this->transaction->id
+                        : '',
                     'refresh_ui' => true,
                 ]
             );
@@ -146,6 +154,9 @@ class FinancialStatusNotification extends Notification
             'icon' => $icon,
             'color' => $color,
             'amount' => $amountRaw,
+            'data_id' => $this->type === 'withdrawal'
+                ? (int) $this->transaction->id
+                : null,
             'url' => route('wallet.index'),
             'timestamp' => now()
         ];
@@ -158,6 +169,8 @@ class FinancialStatusNotification extends Notification
             return 'Deposit Berhasil';
         if ($this->type == 'withdrawal' && $this->status == 'success')
             return 'Penarikan Berhasil';
+        if ($this->type == 'withdrawal' && $this->status == 'processing')
+            return 'Penarikan Sedang Diproses';
         if ($this->status == 'rejected')
             return 'Transaksi Ditolak';
         return 'Info Transaksi';
