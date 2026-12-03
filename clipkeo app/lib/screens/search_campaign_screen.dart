@@ -1747,6 +1747,8 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
   }
 
   Widget _buildCampaignResults() {
+    if (widget.isHome) return _buildHomeCampaignResults();
+
     if (_isLoading && _campaigns.isEmpty) {
       return _buildLoadingState(compact: true);
     }
