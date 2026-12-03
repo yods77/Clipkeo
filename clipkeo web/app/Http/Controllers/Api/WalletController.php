@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use App\Models\WithdrawalRequest;
+use App\Models\Transaction;
 use App\Models\PayoutMethod;
 use App\Notifications\AdminActivityNotification;
 use App\Notifications\FinancialStatusNotification;
@@ -236,4 +237,72 @@ class WalletController extends Controller
             ], 500);
         }
     }
+    /**
+     * Return the authenticated user's withdrawal receipt and latest ledger state.
+     */
+    public function showWithdrawal(Request $request, int $id)
+    {
+        $withdrawal = WithdrawalRequest::with(['payoutMethod', 'transaction'])
+            ->where('user_id', $request->user()->id)
+            ->findOrFail($id);
+
+        $transaction = $withdrawal->transaction;
+        if (!$transaction) {
+            $transaction = Transaction::query()
+                ->where('user_id', $request->user()->id)
+                ->where('type', Transaction::TYPE_WITHDRAWAL)
+                ->where(function ($query) use ($withdrawal) {
+                    $query->where('reference_id', 'WD-' . $withdrawal->id)
+                        ->orWhere('reference_id', 'like', 'WD-%-' . $withdrawal->id);
+                })
+                ->latest('id')
+                ->first();
+        }
+
+        $refund = Transaction::query()
+            ->where('user_id', $request->user()->id)
+            ->where('type', Transaction::TYPE_WITHDRAWAL_REFUND)
+            ->where('reference_id', 'WRF-WD-' . $withdrawal->id)
+            ->first();
+
+        $method = $withdrawal->payoutMethod;
+        $bankName = $method?->bank_name;
+        $accountNumber = $method?->account_number;
+        $accountName = $method?->account_name;
+
+        // bank_info is the request-time snapshot and remains useful if the
+        // user later removes or edits the payout method.
+        if ($withdrawal->bank_info && (!$bankName || !$accountNumber || !$accountName)) {
+            if (preg_match('/^(.+?)\\s+\\(([^)]+)\\)\\s+a\\/n\\s+(.+)$/i', $withdrawal->bank_info, $matches)) {
+                $bankName = $bankName ?: trim($matches[1]);
+                $accountNumber = $accountNumber ?: trim($matches[2]);
+                $accountName = $accountName ?: trim($matches[3]);
+            }
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'wd_id' => (int) $withdrawal->id,
+                'status' => $withdrawal->status,
+                'amount_requested' => (int) $withdrawal->amount_requested,
+                'admin_fee' => (int) $withdrawal->admin_fee,
+                'amount_final' => (int) $withdrawal->amount_final,
+                'bank_name' => $bankName,
+                'account_number' => $accountNumber,
+                'account_name' => $accountName,
+                'bank_info' => $withdrawal->bank_info,
+                'requested_at' => $withdrawal->created_at,
+                'processed_at' => $transaction?->paid_at,
+                'transaction_status' => $transaction?->status,
+                'reference_id' => $transaction?->reference_id,
+                'external_ref' => $transaction?->external_ref,
+                'rejection_reason' => $withdrawal->rejection_reason,
+                'refund_confirmed' => $refund !== null && $refund->status === 'success',
+                'refunded_at' => $refund?->created_at,
+                'updated_at' => $withdrawal->updated_at,
+            ],
+        ]);
+    }
+
 }
