@@ -143,7 +143,6 @@ class _WalletScreenState extends State<WalletScreen> {
     final withdrawalTransactions = transactions.where((transaction) {
       final type = (transaction['type'] ?? '').toString();
       return type == 'withdrawal' ||
-          type == 'platform_fee' ||
           type == 'withdrawal_refund';
     }).toList();
 
