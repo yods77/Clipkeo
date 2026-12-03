@@ -147,9 +147,7 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
   }
 
   String get _summaryAmount {
-    return _isRejected && widget.refundConfirmed
-        ? widget.amount
-        : widget.finalAmount;
+    return _isRejected ? widget.amount : widget.finalAmount;
   }
 
   String get _summaryCaption {
