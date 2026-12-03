@@ -669,7 +669,6 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
               ),
           ],
         ),
-      ),
     );
   }
 }
