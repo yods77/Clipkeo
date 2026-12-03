@@ -29,6 +29,9 @@ return Application::configure(basePath: dirname(__DIR__))
     */
     ->withMiddleware(function (Middleware $middleware) {
 
+        // Trust Vercel's reverse proxy so Laravel detects the original HTTPS request.
+        $middleware->trustProxies(at: '*');
+
         // [FUNGSI 1] LOCALIZATION (BAHASA)
         // Menambahkan middleware untuk mendeteksi bahasa (ID/EN) pada grup 'web'.
         $middleware->web(append: [
