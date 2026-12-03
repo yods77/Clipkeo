@@ -246,6 +246,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
             Route::get('/users', [AdminController::class, 'usersIndex'])->name('users.index');
             Route::delete('/users/{id}', [AdminController::class, 'userDestroy'])->name('users.destroy');
+            Route::get('/campaigns/bulk', [AdminBulkCampaignController::class, 'index'])->name('campaigns.bulk.index');
+            Route::get('/campaigns/bulk/create', [AdminBulkCampaignController::class, 'create'])->name('campaigns.bulk.create');
+            Route::post('/campaigns/bulk', [AdminBulkCampaignController::class, 'store'])->name('campaigns.bulk.store');
+            Route::get('/campaigns/bulk/{batch}', [AdminBulkCampaignController::class, 'show'])->name('campaigns.bulk.show');
             Route::get('/monitor', [AdminMonitorController::class, 'index'])->name('monitor.index');
             Route::get('/moderation', [AdminBountyController::class, 'index'])->name('bounties.review');
             Route::post('/moderation/{id}/approve', [AdminBountyController::class, 'approve'])->name('bounties.approve');
