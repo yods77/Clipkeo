@@ -1,68 +1,73 @@
 class AppConfig {
-  // Set this to the OAuth 2.0 Web Client ID using --dart-define.
+  // Google OAuth Web Client ID is supplied at build time.
   static const String googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
   );
-  // 🔥 GANTI IP DI SINI SAJA (JIKA GANTI WIFI/MODEM) 🔥
-  static const String ipAddress = "192.168.18.3";
+
+  // API Laravel production (Vercel).
+  // Untuk development lokal, override dengan --dart-define=API_BASE_URL=http://IP-LAPTOP:8000/api
+  static const String apiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://clipkeo-demo.vercel.app/api',
+  );
+
+  // Base URL tanpa /api untuk URL aset lokal/relatif.
+  static const String rawBaseUrl = String.fromEnvironment(
+    'APP_BASE_URL',
+    defaultValue: 'https://clipkeo-demo.vercel.app',
+  );
+
+  // Dipakai oleh seluruh service Flutter.
+  static const String baseUrl = apiBaseUrl;
 
   // URL Video Tutorial
   static const String videoTutorialUrl =
-      "https://res.cloudinary.com/daopl1ji6/video/upload/v1770652956/tutorial_analytics_ifwcu9.mp4";
+      'https://res.cloudinary.com/daopl1ji6/video/upload/v1770652956/tutorial_analytics_ifwcu9.mp4';
 
-  // Jika API kamu juga di dalam folder yang sama, pastikan base API-nya juga benar
-  static const String apiBaseUrl = "$baseUrl/clipsquad/public/api";
-
-  // Port Laravel (Jangan diubah kecuali pakai port lain)
-  static const String port = "8000";
-
-  // URL untuk API (Login, Register, Data)
-  static const String baseUrl = "http://$ipAddress:$port/api";
-
-  // URL untuk Gambar/Storage (Tanpa /api)
-  static const String rawBaseUrl = "http://$ipAddress:$port";
-
-  // --- FUNGSI PINTAR PERBAIKI GAMBAR ---
-  // Fungsi ini otomatis mengubah localhost/127.0.0.1 menjadi IP Laptop
-
-  // Fungsi untuk memperbaiki URL gambar campaign
+  // Normalisasi URL gambar:
+  // - URL Cloudinary/HTTPS eksternal dipertahankan.
+  // - URL lokal lama diarahkan ke domain hosting.
+  // - Path relatif diarahkan ke domain hosting.
   static String fixImageUrl(String? url) {
-    if (url == null || url.trim().isEmpty) return "";
+    if (url == null || url.trim().isEmpty) return '';
 
-    final value = url.trim().replaceAll(r'\', '/');
+    final value = url.trim().replaceAll(r'\\', '/');
+    final uri = Uri.tryParse(value);
 
-    // Tangani URL absolut
-    if (value.startsWith("http://") || value.startsWith("https://")) {
-      final uri = Uri.tryParse(value);
-
-      if (uri == null) return "";
-
+    if (uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty) {
       const localHosts = {
-        "localhost",
-        "127.0.0.1",
-        "clipsquad.test",
-        "192.168.1.102",
-        "192.168.1.110",
-        "192.168.18.3",
+        'localhost',
+        '127.0.0.1',
+        'clipsquad.test',
+        '192.168.1.102',
+        '192.168.1.110',
+        '192.168.18.3',
       };
 
       if (localHosts.contains(uri.host.toLowerCase())) {
-        return uri
-            .replace(scheme: "http", host: ipAddress, port: int.parse(port))
-            .toString();
+        final productionUri = Uri.parse(rawBaseUrl);
+        return Uri(
+          scheme: productionUri.scheme,
+          host: productionUri.host,
+          port: productionUri.hasPort ? productionUri.port : null,
+          path: uri.path,
+          query: uri.hasQuery ? uri.query : null,
+          fragment: uri.hasFragment ? uri.fragment : null,
+        ).toString();
       }
 
-      // URL eksternal seperti Cloudinary tetap dipertahankan
+      // Cloudinary dan URL HTTPS eksternal tidak diubah.
       return uri.toString();
     }
 
-    // Tangani URL relatif
-    final path = value.replaceFirst(RegExp(r'^/+'), '');
+    final relativePath = value.replaceFirst(RegExp(r'^/+'), '');
 
-    if (path.startsWith("storage/")) {
-      return "$rawBaseUrl/$path";
+    if (relativePath.startsWith('storage/')) {
+      return '$rawBaseUrl/$relativePath';
     }
 
-    return "$rawBaseUrl/storage/$path";
+    return '$rawBaseUrl/storage/$relativePath';
   }
 }
