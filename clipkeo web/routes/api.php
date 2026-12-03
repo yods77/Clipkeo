@@ -433,7 +433,7 @@ Route::get('/wallet/dashboard', function (Request $request) {
     $user = $request->user();
     $user->load('payoutMethods');
 
-    $transactions = \\App\\Models\\Transaction::where('user_id', $user->id)
+    $transactions = \App\Models\Transaction::where('user_id', $user->id)
         ->orderBy('created_at', 'desc')
         ->limit(20)
         ->get();
@@ -441,14 +441,14 @@ Route::get('/wallet/dashboard', function (Request $request) {
     // Total penghasilan clipper berasal dari reward yang berhasil dibayarkan.
     // Untuk publisher, kartu di aplikasi berlabel Total Deposit.
     $incomeType = $user->role === 'publisher' ? 'deposit' : 'reward';
-    $totalIncome = \\App\\Models\\Transaction::where('user_id', $user->id)
+    $totalIncome = \App\Models\Transaction::where('user_id', $user->id)
         ->where('type', $incomeType)
         ->whereIn('status', ['success', 'completed'])
         ->sum('amount');
 
     // Hanya hitung dana penarikan yang benar-benar berhasil ditransfer.
     // Pengajuan pending, penolakan, dan pengembalian dana tidak dihitung.
-    $totalWithdrawal = \\App\\Models\\Transaction::where('user_id', $user->id)
+    $totalWithdrawal = \App\Models\Transaction::where('user_id', $user->id)
         ->where('type', 'withdrawal')
         ->whereIn('status', ['success', 'completed'])
         ->sum('amount');
