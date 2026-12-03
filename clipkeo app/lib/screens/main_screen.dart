@@ -12,6 +12,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'dashboard_screen.dart';
 import 'wallet_screen.dart';
 import 'notification_screen.dart';
+import 'withdrawal_detail_screen.dart';
 import 'profile_screen.dart';
 import 'withdraw_input_screen.dart'; // 🔥 Pastikan jalurnya benar sesuai folder lo
 import 'leaderboard_screen.dart';
@@ -34,6 +35,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
 
   // Variabel untuk menyimpan 'Kuping' Notifikasi
   StreamSubscription<RemoteMessage>? _notifSubscription;
+  StreamSubscription<RemoteMessage>? _openedNotificationSubscription;
 
   // Daftar halaman
 
@@ -46,6 +48,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     );
 
     _setupNotificationListener();
+    _setupNotificationOpenListener();
 
     // PREVIEW POPUP: hanya muncul saat debug, tidak berjalan di versi release.
     if (kDebugMode) {
@@ -148,6 +151,43 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     }
   }
 
+  // Handle notification taps from the Android notification tray.
+  void _setupNotificationOpenListener() {
+    _openedNotificationSubscription?.cancel();
+    _openedNotificationSubscription =
+        FirebaseMessaging.onMessageOpenedApp.listen(_handleOpenedNotification);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+      if (!mounted || initialMessage == null) return;
+      _handleOpenedNotification(initialMessage);
+    });
+  }
+
+  void _handleOpenedNotification(RemoteMessage message) {
+    final type = (message.data['type'] ?? '').toString().toLowerCase();
+    final withdrawalId = int.tryParse(
+      message.data['withdrawal_id']?.toString() ??
+          message.data['data_id']?.toString() ??
+          '',
+    );
+
+    if (type.contains('withdrawal') && withdrawalId != null) {
+      _openWithdrawalDetail(withdrawalId);
+    } else {
+      _onItemTapped(7);
+    }
+  }
+
+  void _openWithdrawalDetail(int withdrawalId) {
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WithdrawalDetailScreen(withdrawalId: withdrawalId),
+      ),
+    );
+  }
+
   // --- LISTENER NOTIFIKASI ---
   void _setupNotificationListener() {
     _notifSubscription?.cancel();
@@ -157,9 +197,14 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     ) {
       if (!mounted || message.notification == null) return;
 
+      final withdrawalId = int.tryParse(
+        message.data['withdrawal_id']?.toString() ?? '',
+      );
+
       _showNotificationPopup(
         title: message.notification!.title ?? "Notifikasi",
         body: message.notification!.body ?? "Ada pesan baru masuk.",
+        withdrawalId: withdrawalId,
       );
     });
   }
@@ -168,6 +213,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
   void _showNotificationPopup({
     required String title,
     required String body,
+    int? withdrawalId,
   }) {
     if (!mounted) return;
 
@@ -349,30 +395,59 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
               SizedBox(height: 11.h),
               Align(
                 alignment: Alignment.centerRight,
-                child: SizedBox(
-                  height: 32.h,
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.of(dialogContext).pop(),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: neonGreen,
-                      foregroundColor: const Color(0xFF11150A),
-                      elevation: 0,
-                      padding: EdgeInsets.symmetric(horizontal: 18.w),
-                      minimumSize: Size(0, 32.h),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(9.r),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (withdrawalId != null) ...[
+                      SizedBox(
+                        height: 32.h,
+                        child: TextButton(
+                          onPressed: () {
+                            Navigator.of(dialogContext).pop();
+                            _openWithdrawalDetail(withdrawalId);
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: neonGreen,
+                            padding: EdgeInsets.symmetric(horizontal: 10.w),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            'Lihat Detail',
+                            style: TextStyle(
+                              fontSize: 9.5.sp,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 5.w),
+                    ],
+                    SizedBox(
+                      height: 32.h,
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: neonGreen,
+                          foregroundColor: const Color(0xFF11150A),
+                          elevation: 0,
+                          padding: EdgeInsets.symmetric(horizontal: 18.w),
+                          minimumSize: Size(0, 32.h),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(9.r),
+                          ),
+                        ),
+                        child: Text(
+                          "Tutup",
+                          style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.1,
+                          ),
+                        ),
                       ),
                     ),
-                    child: Text(
-                      "Tutup",
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.1,
-                      ),
-                    ),
-                  ),
+                  ],
                 ),
               ),
             ],
@@ -385,6 +460,7 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
   @override
   void dispose() {
     _notifSubscription?.cancel();
+    _openedNotificationSubscription?.cancel();
     _logoAnimationController.dispose();
     super.dispose();
   }
