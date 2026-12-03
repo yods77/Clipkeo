@@ -97,14 +97,14 @@ Route::get('/wallet/withdrawals/{id}', function (Request $request, $id) {
     $user = $request->user();
 
     // Pastikan detail penarikan hanya dapat dilihat oleh pemiliknya.
-    $withdrawal = \\App\\Models\\WithdrawalRequest::where('id', $id)
+    $withdrawal = \App\\Models\\WithdrawalRequest::where('id', $id)
         ->where('user_id', $user->id)
         ->with('payoutMethod')
         ->firstOrFail();
 
     // Referensi transaksi memiliki dua format lama:
     // WD-{withdrawal_id}-{random} dan WD-{timestamp}-{withdrawal_id}.
-    $transaction = \\App\\Models\\Transaction::where('user_id', $user->id)
+    $transaction = \App\\Models\\Transaction::where('user_id', $user->id)
         ->whereIn('type', ['withdrawal', 'withdrawal_refund'])
         ->where(function ($query) use ($id) {
             $query->where('reference_id', 'like', "WD-{$id}-%")
@@ -488,7 +488,7 @@ Route::get('/wallet/dashboard', function (Request $request) {
     // Penghasilan clipper dihitung dari akumulasi hadiah pada submission yang disetujui.
     // Ini mengikuti sumber perhitungan total_earned yang dipakai dashboard admin.
     if ($user->role === 'publisher') {
-        $totalIncome = \\App\\Models\\Transaction::where('user_id', $user->id)
+        $totalIncome = \App\\Models\\Transaction::where('user_id', $user->id)
             ->where('type', 'deposit')
             ->whereIn('status', ['success', 'completed'])
             ->sum('amount');
