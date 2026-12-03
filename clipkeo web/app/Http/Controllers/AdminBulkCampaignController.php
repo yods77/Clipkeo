@@ -280,12 +280,16 @@ class AdminBulkCampaignController extends Controller
         foreach ($createdBounties as $bounty) {
             try {
                 $publisher->notify(new MissionActivityNotification($bounty, 'bounty_pending_review'));
-
-                foreach ($admins as $admin) {
-                    $admin->notify(new AdminActivityNotification($bounty, 'bounty_pending_review'));
-                }
             } catch (\Throwable $exception) {
                 report($exception);
+            }
+
+            foreach ($admins as $admin) {
+                try {
+                    $admin->notify(new AdminActivityNotification($bounty, 'bounty_pending_review'));
+                } catch (\Throwable $exception) {
+                    report($exception);
+                }
             }
         }
 
