@@ -307,7 +307,7 @@ class AdminBulkCampaignController extends Controller
             foreach ($campaigns as $campaign) {
                 $imagePath = $campaign['image']->store('bounty-images', 'public');
                 if (!$imagePath) {
-                    throw new \\RuntimeException('Gagal menyimpan salah satu banner campaign.');
+                    throw new \RuntimeException('Gagal menyimpan salah satu banner campaign.');
                 }
                 $storedPaths[] = $imagePath;
             }
