@@ -84,6 +84,10 @@
                             @endif
                         </x-nav-link-custom>
 
+                        <x-nav-link-custom :href="route('admin.campaigns.bulk.index')" :active="request()->routeIs('admin.campaigns.bulk.*')" icon="plus">
+                            Campaign Massal
+                        </x-nav-link-custom>
+
                         {{-- 3. Monitor --}}
                         <x-nav-link-custom :href="route('admin.monitor.index')" :active="request()->routeIs('admin.monitor.index')" icon="activity">
                             {{-- 1. Wrapper RELATIVE: Agar badge bisa nempel di pojok teks ini --}}
@@ -423,6 +427,9 @@
                             class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{{ $pendingBounties }}</span>
                     @endif
                 </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('admin.campaigns.bulk.index')" :active="request()->routeIs('admin.campaigns.bulk.*')"
+                    class="text-gray-300 hover:bg-white/5 hover:text-white border-red-500">{{ __('Campaign Massal') }}</x-responsive-nav-link>
 
                 <x-responsive-nav-link :href="route('wallet.index')" :active="request()->routeIs('wallet.index')"
                     class="text-gray-300 hover:bg-white/5 hover:text-white border-red-500">{{ __('Keuangan') }}</x-responsive-nav-link>
