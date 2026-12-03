@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'screens/video_splash_screen.dart';
 import 'package:firebase_core/firebase_core.dart'; // 1. Import ini
 import 'package:firebase_messaging/firebase_messaging.dart'; // 2. Import ini
+import 'package:shared_preferences/shared_preferences.dart';
+import 'screens/withdrawal_detail_screen.dart';
 import 'package:provider/provider.dart'; // 🔥 Import Provider
 import 'providers/user_provider.dart'; // 🔥 Import UserProvider yang kita buat tadi
 
@@ -77,11 +79,62 @@ class _MyAppState extends State<MyApp> {
       MethodChannel('com.clipkeo/app_lifecycle');
 
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  StreamSubscription<RemoteMessage>? _notificationOpenSubscription;
 
   @override
   void initState() {
     super.initState();
     _androidLifecycleChannel.setMethodCallHandler(_handleAndroidLifecycle);
+    _setupNotificationOpenHandling();
+  }
+
+  void _setupNotificationOpenHandling() {
+    _notificationOpenSubscription?.cancel();
+    _notificationOpenSubscription =
+        FirebaseMessaging.onMessageOpenedApp.listen(_handleOpenedPushNotification);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
+      if (initialMessage != null) {
+        _handleOpenedPushNotification(initialMessage);
+      }
+    });
+  }
+
+  void _handleOpenedPushNotification(RemoteMessage message) {
+    final type = (message.data['type'] ?? '').toString().toLowerCase();
+    final withdrawalId = int.tryParse(
+      message.data['withdrawal_id']?.toString() ??
+          message.data['data_id']?.toString() ??
+          '',
+    );
+
+    if (!type.contains('withdrawal') || withdrawalId == null) return;
+    unawaited(_openWithdrawalAfterSplash(withdrawalId));
+  }
+
+  Future<void> _openWithdrawalAfterSplash(int withdrawalId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token');
+      if (token == null || token.isEmpty) return;
+
+      // The app replays its branded splash when Android resumes. Wait until
+      // that transition has returned the authenticated user to MainScreen.
+      await Future<void>.delayed(const Duration(milliseconds: 3600));
+      if (!mounted) return;
+
+      final navigator = _navigatorKey.currentState;
+      if (navigator == null) return;
+
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => WithdrawalDetailScreen(withdrawalId: withdrawalId),
+        ),
+      );
+    } catch (error) {
+      debugPrint('Tidak dapat membuka detail penarikan dari push: $error');
+    }
   }
 
   Future<void> _handleAndroidLifecycle(MethodCall call) async {
@@ -125,6 +178,7 @@ class _MyAppState extends State<MyApp> {
   @override
   void dispose() {
     _androidLifecycleChannel.setMethodCallHandler(null);
+    _notificationOpenSubscription?.cancel();
     super.dispose();
   }
 
