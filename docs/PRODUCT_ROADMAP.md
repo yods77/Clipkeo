@@ -1365,3 +1365,9 @@ Added shared ClipkeoBrandLockup widget using the exact clipkeo_splash_mark.svg a
 ## 40. Apply splash branding to the Wallet balance card — 2026-12-02
 
 Owner clarified that only the Home upper-left content header, Profile upper-left content header, and logo inside the Wallet balance card should use the splash logo and wordmark. The floating center logo button and bottom navigation must remain unchanged. Updated WalletScreen._buildBalanceCard() to use the shared ClipkeoBrandLockup (mark 42.w × 26.h, wordmark 78.w × 26.h, gap 5.w), and switched its faint background watermark to clipkeo_splash_mark.svg. No wallet logic or navigation changed. Commit 2bae182. No merge to main.
+
+## Update 2026-12-03 — Bulk Campaign
+
+Implementasi Bulk Campaign pada branch `feat/admin-bulk-campaigns` menambahkan alur Admin untuk membuat hingga enam campaign atas nama satu Publisher, dengan budget berbeda per campaign dan batas batch Rp10.000.000. Halaman form telah diberi enam preset campaign jasa, source link, reward tiers, deadline, platform, dan hashtag. Banner tetap diunggah oleh Admin pada form.
+
+Setelah submit, sistem menahan total budget dari saldo Publisher, membuat batch, dan menempatkan seluruh campaign pada antrean moderasi (`pending_review`). Fitur ini belum dianggap tervalidasi end-to-end sampai migration, upload banner, saldo Publisher, pembuatan batch, transaksi hold, dan moderasi diuji pada environment target. Tidak ada perubahan yang di-merge ke `main`.
