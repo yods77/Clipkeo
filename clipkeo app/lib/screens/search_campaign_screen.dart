@@ -1621,7 +1621,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     final totalBudget = _toDouble(campaign['reward_amount']);
     final remainingBudget = _toDouble(campaign['remaining_budget']);
     final remainingRatio = totalBudget > 0
-        ? (remainingBudget / totalBudget).clamp(0.0, 1.0)
+        ? (remainingBudget / totalBudget).clamp(0.0, 1.0).toDouble()
         : 0.0;
 
     return Material(
