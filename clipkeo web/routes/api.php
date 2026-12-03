@@ -37,6 +37,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/wallet/check-pin', [WalletController::class, 'cekPin']);
     Route::post('/wallet/setup-pin', [WalletController::class, 'setupPin']);
     Route::post('/wallet/withdraw', [WalletController::class, 'withdraw'])->middleware('throttle:5,1');
+    Route::get('/wallet/withdrawals/{id}', [WalletController::class, 'showWithdrawal']);
     Route::post('/wallet/validate-pin', [ProfileController::class, 'validatePin'])->middleware('throttle:5,1');
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::get('/user', [ProfileController::class, 'index']);
@@ -69,6 +70,8 @@ Route::middleware('auth:sanctum')->group(function () {
                     'is_read' => $n->read_at !== null,
                     'created_at' => $n->created_at->diffForHumans(), // "5 menit yang lalu"
                     'data_id' => $n->data['data_id'] ?? null,
+                    'status' => $n->data['status'] ?? null,
+                    'amount' => $n->data['amount'] ?? null,
                 ];
             });
 
