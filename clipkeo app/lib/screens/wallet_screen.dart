@@ -12,6 +12,7 @@ import '../config.dart';
 import '../services/wallet_service.dart';
 import '../widgets/clipkeo_brand_lockup.dart';
 import 'notification_screen.dart';
+import 'withdrawal_detail_screen.dart';
 
 class WalletScreen extends StatefulWidget {
   final VoidCallback onShowWithdraw;
@@ -552,12 +553,44 @@ class _WalletScreenState extends State<WalletScreen> {
     );
   }
 
+  int? _withdrawalIdFor(Map transaction) {
+    final type = (transaction['type'] ?? '').toString();
+    if (!['withdrawal', 'platform_fee', 'withdrawal_refund'].contains(type)) {
+      return null;
+    }
+
+    final linkedId = int.tryParse(
+      transaction['withdrawal_request_id']?.toString() ?? '',
+    );
+    if (linkedId != null) return linkedId;
+
+    final reference = (transaction['reference_id'] ?? '').toString();
+    final hasWithdrawalReference = type == 'withdrawal'
+        ? reference.startsWith('WD-')
+        : type == 'platform_fee'
+            ? reference.startsWith('FEE-WD-')
+            : reference.startsWith('WRF-WD-');
+
+    if (!hasWithdrawalReference) return null;
+    return int.tryParse(reference.split('-').last);
+  }
+
+  Future<void> _openWithdrawalDetail(int withdrawalId) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WithdrawalDetailScreen(withdrawalId: withdrawalId),
+      ),
+    );
+    if (mounted) await _fetchWalletData();
+  }
+
   Widget _buildWithdrawalItem(Map transaction) {
     final type = (transaction['type'] ?? '').toString();
     final status = (transaction['status'] ?? 'pending').toString();
     final isRefund = type == 'withdrawal_refund';
     final isFee = type == 'platform_fee';
     final amount = _asDouble(transaction['amount']);
+    final withdrawalId = _withdrawalIdFor(transaction);
 
     final title = isFee
         ? 'Biaya admin penarikan'
@@ -565,96 +598,122 @@ class _WalletScreenState extends State<WalletScreen> {
             ? 'Pengembalian dana penarikan'
             : (transaction['description'] ?? 'Penarikan saldo').toString();
 
-    final amountColor = isRefund
+    final isSuccess = status == 'success';
+    final isFailed = status == 'failed';
+    final amountColor = isRefund || isSuccess
         ? const Color(0xFF75D99A)
-        : const Color(0xFFFF7777);
-
-    final statusColor = status == 'success'
-        ? const Color(0xFF75D99A)
-        : status == 'failed'
+        : isFailed
             ? const Color(0xFFFF7777)
             : _accent;
 
-    final statusLabel = status == 'success'
+    final statusColor = isSuccess
+        ? const Color(0xFF75D99A)
+        : isFailed
+            ? const Color(0xFFFF7777)
+            : _accent;
+
+    final statusLabel = isSuccess
         ? 'BERHASIL'
-        : status == 'failed'
+        : isFailed
             ? 'GAGAL'
-            : 'DIPROSES';
+            : status == 'processing'
+                ? 'DIPROSES'
+                : 'MENUNGGU';
 
     return FadeInUp(
       duration: const Duration(milliseconds: 380),
       child: Container(
         margin: EdgeInsets.only(bottom: 8.h),
-        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
         decoration: BoxDecoration(
           color: _surface,
           borderRadius: BorderRadius.circular(13.r),
           border: Border.all(color: Colors.white.withOpacity(0.055)),
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 34.w,
-              height: 34.w,
-              decoration: BoxDecoration(
-                color: amountColor.withOpacity(0.10),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                isRefund
-                    ? Icons.assignment_return_outlined
-                    : Icons.account_balance_wallet_outlined,
-                color: amountColor,
-                size: 16.sp,
-              ),
-            ),
-            SizedBox(width: 8.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(13.r),
+          child: InkWell(
+            onTap: withdrawalId == null
+                ? null
+                : () => _openWithdrawalDetail(withdrawalId),
+            borderRadius: BorderRadius.circular(13.r),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+              child: Row(
                 children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 10.5.sp,
-                      fontWeight: FontWeight.w800,
+                  Container(
+                    width: 34.w,
+                    height: 34.w,
+                    decoration: BoxDecoration(
+                      color: amountColor.withOpacity(0.10),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      isRefund
+                          ? Icons.assignment_return_outlined
+                          : Icons.account_balance_wallet_outlined,
+                      color: amountColor,
+                      size: 16.sp,
                     ),
                   ),
-                  SizedBox(height: 3.h),
-                  Text(
-                    _formatDate(transaction['created_at']),
-                    style: TextStyle(
-                      color: Colors.white54,
-                      fontSize: 9.sp,
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.5.sp,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        SizedBox(height: 3.h),
+                        Text(
+                          _formatDate(transaction['created_at']),
+                          style: TextStyle(
+                            color: Colors.white54,
+                            fontSize: 9.sp,
+                          ),
+                        ),
+                        SizedBox(height: 3.h),
+                        Text(
+                          statusLabel,
+                          style: TextStyle(
+                            color: statusColor,
+                            fontSize: 8.5.sp,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.7,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  SizedBox(height: 3.h),
+                  SizedBox(width: 5.w),
                   Text(
-                    statusLabel,
+                    '${isRefund ? '+' : '-'} ${_money(amount)}',
+                    textAlign: TextAlign.end,
                     style: TextStyle(
-                      color: statusColor,
-                      fontSize: 8.5.sp,
+                      color: amountColor,
+                      fontSize: 9.5.sp,
                       fontWeight: FontWeight.w900,
-                      letterSpacing: 0.7,
                     ),
                   ),
+                  if (withdrawalId != null) ...[
+                    SizedBox(width: 2.w),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white38,
+                      size: 16.sp,
+                    ),
+                  ],
                 ],
               ),
             ),
-            SizedBox(width: 5.w),
-            Text(
-              '${isRefund ? '+' : '-'} ${_money(amount)}',
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                color: isRefund ? const Color(0xFF75D99A) : amountColor,
-                fontSize: 9.5.sp,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
