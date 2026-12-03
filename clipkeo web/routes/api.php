@@ -501,7 +501,7 @@ Route::get('/wallet/dashboard', function (Request $request) {
                 } elseif (str_starts_with($reference, 'WD-REJECT-')) {
                     // Referensi lama menempelkan random suffix langsung setelah ID.
                     $suffix = substr($reference, strlen('WD-REJECT-'));
-                    $candidateIds = \\App\Models\WithdrawalRequest::where('user_id', $user->id)
+                    $candidateIds = \App\Models\WithdrawalRequest::where('user_id', $user->id)
                         ->where('status', 'rejected')
                         ->orderByDesc('id')
                         ->pluck('id');
