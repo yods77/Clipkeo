@@ -108,9 +108,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/wallet/dashboard', function (Request $request) {
         $user = $request->user()->load('payoutMethods');
         $transactions = $user->transactions()
+            ->with('withdrawalRequest:id,status')
             ->orderByDesc('created_at')
             ->limit(20)
-            ->get();
+            ->get()
+            ->map(function ($transaction) {
+                $transaction->setAttribute(
+                    'withdrawal_status',
+                    $transaction->withdrawalRequest?->status
+                );
+                $transaction->unsetRelation('withdrawalRequest');
+                return $transaction;
+            });
 
         // Ringkasan historis untuk kartu saldo. Ini hanya membaca ledger,
         // tidak mengubah proses debit, fee, PIN, atau approval withdrawal.
