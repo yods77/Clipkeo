@@ -114,7 +114,7 @@
                                         <p class="text-[10px] text-gray-400">Detail dan budget campaign ini berdiri sendiri.</p>
                                     </div>
                                 </div>
-                                <button type="button" @click="$root.removeCampaign(item)" x-show="campaigns.length > 1"
+                                <button type="button" @click="removeCampaign(item)" x-show="campaigns.length > 1"
                                     class="rounded-xl px-3 py-2 text-[10px] font-black uppercase tracking-wider text-rose-500 transition hover:bg-rose-50">
                                     <i class="fas fa-trash mr-1"></i> Hapus
                                 </button>
@@ -129,10 +129,10 @@
                                 </div>
                                 <div class="space-y-2">
                                     <label class="block text-[10px] font-black uppercase tracking-widest text-gray-400">Kategori</label>
-                                    <input type="text" :name="'campaigns[' + index + '][category]'" list="campaign-category-options" required
+                                    <input type="text" :name="'campaigns[' + index + '][category]'" :list="'campaign-category-options-' + item" required
                                         placeholder="Contoh: Brand Campaign"
                                         class="input-neumorph-inset w-full rounded-xl border-0 px-4 py-3 text-sm font-bold text-gray-800">
-                                    <datalist id="campaign-category-options">
+                                    <datalist :id="'campaign-category-options-' + item">
                                         <option value="Brand Campaign"></option>
                                         <option value="Stream Clipping"></option>
                                         <option value="Podcast Clipping"></option>
