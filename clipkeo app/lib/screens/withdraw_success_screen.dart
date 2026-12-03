@@ -338,44 +338,52 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
                     padding: EdgeInsets.fromLTRB(18.w, 0, 18.w, 3.h),
                     child: Column(
                       children: [
-                        _buildAnimatedStatusIcon(),
-                        SizedBox(height: 7.h),
-                        Text(
-                          _statusTitle,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 17.sp,
-                            fontWeight: FontWeight.w700,
-                            height: 1.2,
-                          ),
-                        ),
-                        SizedBox(height: 2.h),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8.w),
-                          child: Text(
-                            _statusDescription,
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 9.5.sp,
-                              height: 1.35,
-                              fontWeight: FontWeight.w400,
+                        Expanded(
+                          child: SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            child: Column(
+                              children: [
+                                _buildAnimatedStatusIcon(),
+                                SizedBox(height: 7.h),
+                                Text(
+                                  _statusTitle,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 17.sp,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.2,
+                                  ),
+                                ),
+                                SizedBox(height: 2.h),
+                                Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 8.w),
+                                  child: Text(
+                                    _statusDescription,
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 9.5.sp,
+                                      height: 1.35,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(height: 8.h),
+                                _buildStatusCard(),
+                                SizedBox(height: 8.h),
+                                _buildTransactionCard(),
+                                SizedBox(height: 10.h),
+                                _buildTimeline(),
+                                SizedBox(height: 8.h),
+                              ],
                             ),
                           ),
                         ),
-                        SizedBox(height: 8.h),
-                        _buildStatusCard(),
-                        SizedBox(height: 8.h),
-                        _buildTransactionCard(),
-                        SizedBox(height: 10.h),
-                        _buildTimeline(),
-                        SizedBox(height: 8.h),
-                        const Spacer(),
                         _buildBottomActions(),
                       ],
                     ),
