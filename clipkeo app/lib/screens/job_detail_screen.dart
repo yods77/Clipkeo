@@ -200,7 +200,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
     }
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: const Color(0xFF0D0D0F),
       body: Stack(
         children: [
           // --- 1. GAMBAR (NO OVERLAY) ---
@@ -208,7 +208,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
             top: 0,
             left: 0,
             right: 0,
-            height: 350.h,
+            height: 250.h,
             child: Container(
               color: Colors.grey[900],
               child: Image.network(
@@ -222,7 +222,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                         Icon(
                           Icons.broken_image,
                           color: Colors.grey,
-                          size: 40.sp,
+                          size: 30.sp,
                         ),
                         Text(
                           "Gagal Load Gambar",
@@ -243,22 +243,22 @@ class _JobDetailScreenState extends State<JobDetailScreen>
               physics: const ClampingScrollPhysics(),
               child: Column(
                 children: [
-                  SizedBox(height: 320.h),
+                  SizedBox(height: 226.h),
 
                   // Container Konten Utama
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFF000000),
+                      color: const Color(0xFF0D0D0F),
                       borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(30.r),
+                        top: Radius.circular(22.r),
                       ),
                       border: Border(
                         top: BorderSide(color: Colors.white.withOpacity(0.1)),
                       ),
                     ),
                     padding: EdgeInsets.symmetric(
-                      horizontal: 20.w,
-                      vertical: 20.h,
+                      horizontal: 14.w,
+                      vertical: 14.h,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,19 +266,19 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                         // Kategori Badge
                         Container(
                           padding: EdgeInsets.symmetric(
-                            horizontal: 10.w,
-                            vertical: 6.h,
+                            horizontal: 8.w,
+                            vertical: 4.h,
                           ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFC8FF00),
-                            borderRadius: BorderRadius.circular(8.r),
+                            borderRadius: BorderRadius.circular(7.r),
                           ),
                           child: Text(
                             data['category'] ?? 'Campaign',
                             style: TextStyle(
                               color: Colors.black,
                               fontWeight: FontWeight.bold,
-                              fontSize: 13.sp,
+                              fontSize: 10.sp,
                             ),
                           ),
                         ),
@@ -287,13 +287,16 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                         // Judul
                         Text(
                           data['title'] ?? 'Loading...',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 24.sp,
+                            fontSize: 20.sp,
+                            height: 1.15,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        SizedBox(height: 8.h),
+                        SizedBox(height: 6.h),
 
                         Builder(
                           builder: (context) {
@@ -313,32 +316,36 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                                 Icon(
                                   SolarIconsOutline.calendar,
                                   color: const Color(0xFFC8FF00),
-                                  size: 16.sp,
+                                  size: 13.sp,
                                 ),
-                                SizedBox(width: 6.w),
-                                Text(
-                                  (deadline != null &&
-                                          deadline != "-" &&
-                                          deadline != "null")
-                                      ? "Berakhir: $deadline"
-                                      : "Berakhir: Segera Habis",
-                                  style: TextStyle(
-                                    color: Colors.grey[400],
-                                    fontSize: 14.sp,
+                                SizedBox(width: 5.w),
+                                Expanded(
+                                  child: Text(
+                                    (deadline != null &&
+                                            deadline != "-" &&
+                                            deadline != "null")
+                                        ? "Berakhir: $deadline"
+                                        : "Berakhir: Segera Habis",
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: Colors.grey[400],
+                                      fontSize: 11.5.sp,
+                                    ),
                                   ),
                                 ),
                               ],
                             );
                           },
                         ),
-                        SizedBox(height: 30.h),
+                        SizedBox(height: 18.h),
 
                         // --- STATS CARD (UPDATED) ---
                         Container(
-                          padding: EdgeInsets.all(18.w),
+                          padding: EdgeInsets.all(13.w),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF252525),
-                            borderRadius: BorderRadius.circular(16.r),
+                            color: const Color(0xFF17181C),
+                            borderRadius: BorderRadius.circular(14.r),
                             border: Border.all(
                               color: Colors.white.withOpacity(0.1),
                             ),
@@ -365,7 +372,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                                   ),
                                 ],
                               ),
-                              SizedBox(height: 16.h),
+                              SizedBox(height: 10.h),
 
                               // 🔥 UPDATE 2: Tambah Label Persentase agar informatif
                               Row(
@@ -398,7 +405,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                                 child: LinearProgressIndicator(
                                   value:
                                       progress, // Rumus: Sisa / Total (Otomatis memendek jika dana terpakai)
-                                  minHeight: 6.h,
+                                  minHeight: 4.h,
                                   backgroundColor: Colors.grey[800],
                                   color: const Color(0xFFC8FF00),
                                 ),
@@ -406,25 +413,35 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                             ],
                           ),
                         ),
-                        SizedBox(height: 30.h),
+                        SizedBox(height: 18.h),
 
                         // Tabs
                         TabBar(
                           controller: _tabController,
                           labelColor: const Color(0xFFC8FF00),
                           unselectedLabelColor: Colors.grey[600],
+                          labelStyle: TextStyle(
+                            fontSize: 12.5.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          unselectedLabelStyle: TextStyle(
+                            fontSize: 12.5.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          labelPadding: EdgeInsets.symmetric(horizontal: 7.w),
                           indicatorColor: const Color(0xFFC8FF00),
+                          indicatorWeight: 2.5,
                           tabs: const [
                             Tab(text: "Deskripsi"),
                             Tab(text: "Syarat"),
                             Tab(text: "Reward"),
                           ],
                         ),
-                        SizedBox(height: 20.h),
+                        SizedBox(height: 12.h),
 
                         // --- ISI TABS (Area Scrollable Khusus) ---
                         SizedBox(
-                          height: 300.h, // Tinggi area tab tetap segini
+                          height: 260.h, // Area tab ringkas, konten tetap dapat di-scroll
                           child: TabBarView(
                             controller: _tabController,
                             children: [
@@ -440,7 +457,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                           ),
                         ),
 
-                        SizedBox(height: 80.h), // Extra space di bawah
+                        SizedBox(height: 68.h), // Ruang untuk tombol aksi bawah
                       ],
                     ),
                   ),
@@ -451,17 +468,20 @@ class _JobDetailScreenState extends State<JobDetailScreen>
 
           // --- 3. TOMBOL KEMBALI ---
           Positioned(
-            top: 40.h,
-            left: 24.w,
+            top: MediaQuery.of(context).padding.top + 8.h,
+            left: 14.w,
             child: GestureDetector(
               onTap: () => Navigator.pop(context),
               child: Container(
-                padding: EdgeInsets.all(8.w),
+                padding: EdgeInsets.all(7.w),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.5),
+                  color: const Color(0xFF17181C).withValues(alpha: 0.92),
                   shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.10),
+                  ),
                 ),
-                child: Icon(Icons.arrow_back, color: Colors.white, size: 24.sp),
+                child: Icon(Icons.arrow_back, color: Colors.white, size: 19.sp),
               ),
             ),
           ),
@@ -473,30 +493,40 @@ class _JobDetailScreenState extends State<JobDetailScreen>
             right: 0,
             child: Container(
               padding: EdgeInsets.fromLTRB(
-                20.w,
-                15.h,
-                20.w,
-                18.h + MediaQuery.of(context).padding.bottom,
+                14.w,
+                10.h,
+                14.w,
+                10.h + MediaQuery.of(context).padding.bottom,
               ),
-              color: Colors.black,
+              decoration: BoxDecoration(
+                color: const Color(0xFF0D0D0F),
+                border: Border(
+                  top: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.08),
+                  ),
+                ),
+              ),
               child: Row(
                 children: [
                   GestureDetector(
                     onTap: () => _launchDownload(fullDetail?['source_link']),
                     child: Container(
-                      padding: EdgeInsets.all(15.w),
+                      padding: EdgeInsets.all(11.w),
                       decoration: BoxDecoration(
-                        color: Colors.grey[900],
-                        borderRadius: BorderRadius.circular(13.r),
+                        color: const Color(0xFF202126),
+                        borderRadius: BorderRadius.circular(11.r),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.08),
+                        ),
                       ),
                       child: Icon(
                         SolarIconsOutline.fileDownload,
                         color: Colors.white,
-                        size: 24.sp,
+                        size: 19.sp,
                       ),
                     ),
                   ),
-                  SizedBox(width: 16.w),
+                  SizedBox(width: 10.w),
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
@@ -527,16 +557,16 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFC8FF00),
                         foregroundColor: Colors.black,
-                        padding: EdgeInsets.symmetric(vertical: 16.h),
+                        padding: EdgeInsets.symmetric(vertical: 13.h),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(13.r),
+                          borderRadius: BorderRadius.circular(12.r),
                         ),
                       ),
                       child: Text(
                         "Ambil Misi",
                         style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 17.sp,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14.5.sp,
                         ),
                       ),
                     ),
@@ -568,15 +598,15 @@ class _JobDetailScreenState extends State<JobDetailScreen>
             data['description'] ?? "Tidak ada deskripsi detail.",
             style: TextStyle(
               color: Colors.grey[400],
-              height: 1.6,
-              fontSize: 15.sp,
+              height: 1.5,
+              fontSize: 12.5.sp,
             ),
           ),
 
-          SizedBox(height: 20.h),
+          SizedBox(height: 14.h),
 
           // Jarak aman di bawah agar scroll tidak terlalu mepet
-          SizedBox(height: 40.h),
+          SizedBox(height: 24.h),
         ],
       ),
     );
@@ -644,16 +674,16 @@ class _JobDetailScreenState extends State<JobDetailScreen>
             style: TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
-              fontSize: 15.sp,
+              fontSize: 13.sp,
             ),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 8.h),
 
           _buildRequirementRow("Hashtag", displayHashtags),
-          SizedBox(height: 8.h),
+          SizedBox(height: 6.h),
           _buildRequirementRow("Mentions", displayMentions),
 
-          SizedBox(height: 24.h),
+          SizedBox(height: 16.h),
 
           // BAGIAN 2: Platform (BRANDED VERSION)
           Text(
@@ -661,24 +691,22 @@ class _JobDetailScreenState extends State<JobDetailScreen>
             style: TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
-              fontSize: 15.sp,
+              fontSize: 13.sp,
             ),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 8.h),
 
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(12.w),
+            padding: EdgeInsets.all(10.w),
             decoration: BoxDecoration(
               color: const Color(0xFF111111),
-              borderRadius: BorderRadius.circular(
-                12.r,
-              ), // Lebih melengkung biar modern
+              borderRadius: BorderRadius.circular(10.r),
               border: Border.all(color: Colors.grey[900]!),
             ),
             child: Wrap(
-              spacing: 16.w, // Jarak antar logo ke samping
-              runSpacing: 12.h, // Jarak jika platform turun ke baris baru
+              spacing: 10.w,
+              runSpacing: 8.h,
               children: () {
                 List<String> platformList = platforms
                     .split(',')
@@ -690,7 +718,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
             ),
           ),
 
-          SizedBox(height: 24.h),
+          SizedBox(height: 16.h),
 
           // BAGIAN 3: Cara Claim Reward
           Text(
@@ -698,10 +726,10 @@ class _JobDetailScreenState extends State<JobDetailScreen>
             style: TextStyle(
               color: const Color(0xFFC8FF00),
               fontWeight: FontWeight.w900,
-              fontSize: 15.sp,
+              fontSize: 13.sp,
             ),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 8.h),
 
           _buildStepItem(
             "1",
@@ -710,8 +738,8 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                 // Style Default (Abu-abu)
                 style: TextStyle(
                   color: Colors.grey[400],
-                  fontSize: 13.sp,
-                  height: 1.5,
+                  fontSize: 11.5.sp,
+                  height: 1.45,
                 ),
                 children: [
                   const TextSpan(
@@ -745,10 +773,10 @@ class _JobDetailScreenState extends State<JobDetailScreen>
   Widget _buildRequirementRow(String label, String value) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(12.w),
+      padding: EdgeInsets.all(10.w),
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
-        borderRadius: BorderRadius.circular(10.r),
+        color: const Color(0xFF17181C),
+        borderRadius: BorderRadius.circular(9.r),
         border: Border.all(color: Colors.white.withOpacity(0.05)),
       ),
       child: Column(
@@ -756,15 +784,15 @@ class _JobDetailScreenState extends State<JobDetailScreen>
         children: [
           Text(
             label,
-            style: TextStyle(color: Colors.grey[500], fontSize: 12.sp),
+            style: TextStyle(color: Colors.grey[500], fontSize: 10.5.sp),
           ),
-          SizedBox(height: 4.h),
+          SizedBox(height: 3.h),
           Text(
             value,
             style: TextStyle(
               color: const Color(0xFFC8FF00),
               fontWeight: FontWeight.bold,
-              fontSize: 14.sp,
+              fontSize: 12.5.sp,
             ),
           ),
         ],
@@ -775,13 +803,13 @@ class _JobDetailScreenState extends State<JobDetailScreen>
   // Helper Row untuk Langkah Claim
   Widget _buildStepItem(String number, dynamic content) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.only(bottom: 9.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 20.w,
-            height: 20.w,
+            width: 18.w,
+            height: 18.w,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: Colors.grey[800],
@@ -791,20 +819,20 @@ class _JobDetailScreenState extends State<JobDetailScreen>
               number,
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 11.sp,
+                fontSize: 9.5.sp,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: 8.w),
           Expanded(
             child: content is String
                 ? Text(
                     content,
                     style: TextStyle(
                       color: Colors.grey[400],
-                      fontSize: 13.sp,
-                      height: 1.5,
+                      fontSize: 11.5.sp,
+                      height: 1.45,
                     ),
                   )
                 : content,
@@ -838,10 +866,10 @@ class _JobDetailScreenState extends State<JobDetailScreen>
             style: TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
-              fontSize: 17.sp,
+              fontSize: 14.5.sp,
             ),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 6.h),
 
           // Keterangan Dinamis
           Text(
@@ -850,12 +878,12 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                 : "Misi ini menggunakan sistem Performance Tiered. Reward dibayarkan bertahap saat videomu mencapai target views tertentu.",
             style: TextStyle(
               color: Colors.grey[400],
-              fontSize: 13.sp,
-              height: 1.5,
+              fontSize: 11.5.sp,
+              height: 1.45,
             ),
           ),
 
-          SizedBox(height: 20.h),
+          SizedBox(height: 14.h),
 
           // Logika Pemilihan Tampilan
           if (strategy == 'cpm')
@@ -863,14 +891,14 @@ class _JobDetailScreenState extends State<JobDetailScreen>
           else
             _buildTieredView(data), // Tampilan ID 44 & 45
 
-          SizedBox(height: 24.h),
+          SizedBox(height: 16.h),
 
           // Footer Catatan
           Container(
-            padding: EdgeInsets.all(15.w),
+            padding: EdgeInsets.all(11.w),
             decoration: BoxDecoration(
-              color: const Color(0xFF111111),
-              borderRadius: BorderRadius.circular(12.r),
+              color: const Color(0xFF17181C),
+              borderRadius: BorderRadius.circular(10.r),
               border: Border.all(color: Colors.white.withOpacity(0.05)),
             ),
             child: Row(
@@ -879,9 +907,9 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                 Icon(
                   SolarIconsOutline.infoCircle,
                   color: Colors.grey[500],
-                  size: 20.sp,
+                  size: 16.sp,
                 ),
-                SizedBox(width: 12.w),
+                SizedBox(width: 8.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -891,7 +919,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
-                          fontSize: 14.sp,
+                          fontSize: 12.sp,
                         ),
                       ),
                       SizedBox(height: 4.h),
@@ -899,7 +927,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                         "Payout final ditentukan berdasarkan jumlah views valid yang diverifikasi oleh sistem setelah submission disetujui.",
                         style: TextStyle(
                           color: Colors.grey[500],
-                          fontSize: 13.sp,
+                          fontSize: 11.5.sp,
                           height: 1.4,
                         ),
                       ),
@@ -942,7 +970,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
     String formattedViews = NumberFormat.decimalPattern('id').format(minClaim);
 
     return Container(
-      padding: EdgeInsets.all(18.w),
+      padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -952,7 +980,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: const Color(0xFFC8FF00).withOpacity(0.3)),
       ),
       child: Row(
@@ -966,11 +994,11 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                   "RATE PER VIEW",
                   style: TextStyle(
                     color: const Color(0xFFC8FF00),
-                    fontSize: 11.sp,
+                    fontSize: 9.5.sp,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(height: 8.h),
+                SizedBox(height: 5.h),
                 // 🔥 UPDATE: Gunakan FittedBox agar teks tidak kepotong jika terlalu besar
                 FittedBox(
                   alignment: Alignment.centerLeft,
@@ -979,14 +1007,14 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                     "Rp $formattedRate",
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 24.sp,
+                      fontSize: 18.sp,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                 ),
                 Text(
                   "Per 1 views",
-                  style: TextStyle(color: Colors.grey[400], fontSize: 12.sp),
+                  style: TextStyle(color: Colors.grey[400], fontSize: 10.5.sp),
                 ),
               ],
             ),
@@ -994,10 +1022,10 @@ class _JobDetailScreenState extends State<JobDetailScreen>
 
           Container(
             width: 1,
-            height: 50.h,
+            height: 40.h,
             color: Colors.white.withOpacity(0.1),
           ),
-          SizedBox(width: 20.w),
+          SizedBox(width: 12.w),
 
           // Kolom 2: Min Claim
           Expanded(
@@ -1008,22 +1036,22 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                   "MIN. CLAIM",
                   style: TextStyle(
                     color: const Color(0xFFC8FF00),
-                    fontSize: 11.sp,
+                    fontSize: 9.5.sp,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(height: 8.h),
+                SizedBox(height: 5.h),
                 Text(
                   formattedViews,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 24.sp,
+                    fontSize: 18.sp,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 Text(
                   "Total Views Akumulasi",
-                  style: TextStyle(color: Colors.grey[400], fontSize: 12.sp),
+                  style: TextStyle(color: Colors.grey[400], fontSize: 10.5.sp),
                 ),
               ],
             ),
@@ -1061,10 +1089,10 @@ class _JobDetailScreenState extends State<JobDetailScreen>
 
     if (tiers.isEmpty) {
       return Container(
-        padding: EdgeInsets.all(15),
+        padding: EdgeInsets.all(12.w),
         decoration: BoxDecoration(
-          color: const Color(0xFF111111),
-          borderRadius: BorderRadius.circular(14.r),
+          color: const Color(0xFF17181C),
+          borderRadius: BorderRadius.circular(12.r),
         ),
         child: const Text(
           "Detail tier belum tersedia.",
@@ -1075,15 +1103,15 @@ class _JobDetailScreenState extends State<JobDetailScreen>
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
-        borderRadius: BorderRadius.circular(14.r),
+        color: const Color(0xFF17181C),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: Colors.white.withOpacity(0.05)),
       ),
       child: Column(
         children: [
           // Header Tabel
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 12.h),
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 9.h),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1091,7 +1119,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                   "TARGET VIEWS",
                   style: TextStyle(
                     color: Colors.grey[500],
-                    fontSize: 12.sp,
+                    fontSize: 10.5.sp,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -1099,7 +1127,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                   "HADIAH",
                   style: TextStyle(
                     color: Colors.grey[500],
-                    fontSize: 12.sp,
+                    fontSize: 10.5.sp,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -1120,7 +1148,7 @@ class _JobDetailScreenState extends State<JobDetailScreen>
             double reward = double.tryParse(tier['reward'].toString()) ?? 0;
 
             return Container(
-              padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 14.h),
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
               decoration: BoxDecoration(
                 border: isLast
                     ? null
@@ -1133,8 +1161,8 @@ class _JobDetailScreenState extends State<JobDetailScreen>
               child: Row(
                 children: [
                   Container(
-                    width: 24.w,
-                    height: 24.w,
+                    width: 20.w,
+                    height: 20.w,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: const Color(0xFFC8FF00).withOpacity(0.1),
@@ -1149,22 +1177,26 @@ class _JobDetailScreenState extends State<JobDetailScreen>
                       ),
                     ),
                   ),
-                  SizedBox(width: 12.w),
-                  Text(
-                    "${NumberFormat.decimalPattern('id').format(views)} Views",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14.sp,
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: Text(
+                      "${NumberFormat.decimalPattern('id').format(views)} Views",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12.5.sp,
+                      ),
                     ),
                   ),
-                  const Spacer(),
+                  SizedBox(width: 8.w),
                   Text(
                     formatRupiah(reward),
                     style: TextStyle(
                       color: const Color(0xFFC8FF00),
                       fontWeight: FontWeight.w900,
-                      fontSize: 14.sp,
+                      fontSize: 12.5.sp,
                     ),
                   ),
                 ],
@@ -1187,14 +1219,16 @@ class _JobDetailScreenState extends State<JobDetailScreen>
       children: [
         Text(
           label,
-          style: TextStyle(color: Colors.grey[600], fontSize: 13.sp),
+          style: TextStyle(color: Colors.grey[500], fontSize: 10.5.sp),
         ),
         Text(
           value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: color,
             fontWeight: FontWeight.bold,
-            fontSize: 17.sp,
+            fontSize: 14.5.sp,
           ),
         ),
       ],
@@ -1226,24 +1260,22 @@ class _JobDetailScreenState extends State<JobDetailScreen>
       children: [
         // --- LOGO YANG DIBUAT TUMPUL ---
         ClipRRect(
-          borderRadius: BorderRadius.circular(
-            8.r,
-          ), // 🔥 Ini yang bikin LOGO-nya tumpul
+          borderRadius: BorderRadius.circular(5.r),
           child: Image.asset(
             assetPath,
-            width: 22.w, // Sedikit diperbesar agar detail tumpulnya kelihatan
-            height: 22.w,
-            fit: BoxFit.cover, // PENTING: Agar gambar memenuhi area tumpul
+            width: 18.w,
+            height: 18.w,
+            fit: BoxFit.cover,
           ),
         ),
-        SizedBox(width: 10.w),
+        SizedBox(width: 6.w),
         // Teks Nama Platform
         Text(
           displayName,
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
-            fontSize: 14.sp,
+            fontSize: 11.5.sp,
           ),
         ),
       ],
