@@ -401,7 +401,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
 
   String? _platformAsset(String platform) {
     final normalized = platform.toLowerCase().replaceAll(
-      RegExp(r'[\\s_-]+'),
+      RegExp(r'[\s_-]+'),
       '',
     );
 
@@ -413,7 +413,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
 
   String _platformDisplayName(String platform) {
     final normalized = platform.toLowerCase().replaceAll(
-      RegExp(r'[\\s_-]+'),
+      RegExp(r'[\s_-]+'),
       '',
     );
 
