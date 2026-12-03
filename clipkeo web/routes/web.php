@@ -30,6 +30,7 @@ use App\Http\Controllers\WebhookController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\SecurityPinController;
 use App\Http\Controllers\AdminBountyController;
+use App\Http\Controllers\AdminBulkCampaignController;
 use App\Http\Controllers\Auth\PasswordResetController;
 
 /*
