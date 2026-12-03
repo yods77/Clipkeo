@@ -18,6 +18,7 @@ class Bounty extends Model
 
     protected $fillable = [
         'publisher_id',
+        'campaign_batch_id',
         'title',
         'category',
         'slug',
@@ -61,6 +62,11 @@ class Bounty extends Model
     public function publisher()
     {
         return $this->belongsTo(User::class, 'publisher_id');
+    }
+
+    public function campaignBatch()
+    {
+        return $this->belongsTo(CampaignBatch::class, 'campaign_batch_id');
     }
 
     public function submissions()
