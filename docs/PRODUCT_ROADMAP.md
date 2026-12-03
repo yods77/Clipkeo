@@ -5,8 +5,9 @@
 > **Tanggal baseline:** 2026-11-27  
 > **Repository:** https://github.com/yods77/Clipkeo  
 > **Branch acuan untuk pembaruan Android UI/UX:** `feat/notification-screen-redesign` (checkpoint Android UI/UX terbaru; tidak di-merge ke `main`)  
-> **Branch integrasi backend/security:** `fix/security-authentication`  
-> **Pembaruan terakhir:** 2026-12-03 — checkpoint UI/UX Android diperbarui pada `feat/notification-screen-redesign`; Detail Campaign mendapat penyempurnaan ukuran komponen dan segmented tabs; tahap berikutnya adalah audit UI website pada branch terpisah
+> **Branch backend production/deployment:** `deploy/vercel-laravel`  
+> **Branch security historis:** `fix/security-authentication`  
+> **Pembaruan terakhir:** 2026-12-03 — checkpoint UI/UX Android tetap dipertahankan; backend Laravel berhasil dideploy melalui `deploy/vercel-laravel` ke Vercel dengan TiDB Cloud, Google OAuth, Cloudinary, dan perbaikan Wallet/detail transaksi; tahap berikutnya tetap audit UI website pada branch terpisah
 > **Baseline kode Android terakhir yang ditinjau:** commit `ea9dd2f50347c12fa7a0b76c53ae1f8528cec5b7` — Refine campaign detail sizing and match segmented tab style
 > **Penting:** item roadmap adalah rekomendasi/temuan audit, bukan klaim bahwa fitur sudah tersedia atau sudah diuji. Verifikasi ulang kode dan perilaku aktual sebelum implementasi.
 
@@ -314,7 +315,7 @@ Saat percakapan baru dimulai, AI harus:
 
 ### Prompt untuk percakapan baru
 
-> Lanjutkan Clipkeo dari repository https://github.com/yods77/Clipkeo. Baca `docs/PROJECT_HANDOFF.md` dan `docs/PRODUCT_ROADMAP.md` pada branch `fix/security-authentication`. Audit branch dan perubahan lokal terbaru sebelum mengubah kode. Lanjutkan pekerjaan terakhir, tetapi tetap bertindak sebagai partner product engineering: evaluasi UX Clipper, Publisher, Admin, keamanan, keuangan, skalabilitas, dan rekomendasikan prioritas pengembangan berikutnya. Bedakan fitur yang sudah ada, yang sudah diuji, dan yang baru berupa rekomendasi. Jangan merge ke `main`, jangan menghapus perubahan lokal, dan jangan mengubah kebijakan finansial tanpa persetujuan.
+> Lanjutkan Clipkeo dari repository https://github.com/yods77/Clipkeo. Baca `docs/PROJECT_HANDOFF.md` dan `docs/PRODUCT_ROADMAP.md` pada branch `feat/notification-screen-redesign`; periksa backend production pada branch `deploy/vercel-laravel`. Audit branch dan perubahan lokal terbaru sebelum mengubah kode. Lanjutkan pekerjaan terakhir, tetapi tetap bertindak sebagai partner product engineering: evaluasi UX Clipper, Publisher, Admin, keamanan, keuangan, skalabilitas, dan rekomendasikan prioritas pengembangan berikutnya. Bedakan fitur yang sudah ada, yang sudah diuji, dan yang baru berupa rekomendasi. Jangan merge ke `main`, jangan menghapus perubahan lokal, dan jangan mengubah kebijakan finansial tanpa persetujuan.
 
 ---
 
@@ -328,6 +329,7 @@ Tambahkan entri terbaru di bawah ini setiap kali roadmap berubah atau keputusan 
 | 2026-11-27 | Financial/security hardening committed: canonical ledger types, atomic campaign refund and web/API withdrawal debits, server-side withdrawal PIN, webhook idempotency, route hardening, and regression tests. | Code committed to `fix/security-authentication`; tests and Flutter analysis not yet executed. Next: Xendit approval idempotency and one withdrawal-ledger lifecycle. |
 | 2026-11-27 | Added per-user API withdrawal idempotency, persisted Flutter retry keys, pending-attempt recovery across token renewal/logout, current withdrawal status in result UI, and backend/mobile regression tests. | Committed to `fix/security-authentication`; implementation tests pending local execution. API now requires `Idempotency-Key`, so backend and updated mobile app must be released together. |
 | 2026-11-28 | Manual end-to-end Admin Takeover test with a second Clipper account: submission stayed pending for at least 5 minutes, appeared in Admin Review & Takeover, was approved, and balance/reward/ledger were checked for duplicate payout. | All 6 steps reported successful by the user. Exact submission ID and monetary figures were not included; detailed financial reconciliation evidence should be retained for future regression checks. |
+| 2026-12-03 | Production backend deployment milestone: Laravel deployed on Vercel with TiDB Cloud; Google OAuth login confirmed; Xendit Test/Save changed from HTTP 401 to HTTP 200 after redeploy; 10 campaign images migrated to Cloudinary; Wallet totals/history and withdrawal transaction detail verified by the owner. | Manual smoke tests confirmed the listed flows. HTTP 200 Test/Save is not proof of a complete Xendit disbursement/webhook lifecycle; full payment regression, latest Laravel test suite, and CI remain separate verification gates. No website UI redesign or merge to main was performed. |
 
 
 ## 12. Progress Tracker — 2026-11-27
