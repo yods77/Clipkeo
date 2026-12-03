@@ -170,6 +170,15 @@ class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateM
     });
   }
 
+  void _openWithdrawalDetail(int withdrawalId) {
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => WithdrawalDetailScreen(withdrawalId: withdrawalId),
+      ),
+    );
+  }
+
   // Popup yang sama digunakan untuk notifikasi asli dan preview lokal.
   void _showNotificationPopup({
     required String title,
