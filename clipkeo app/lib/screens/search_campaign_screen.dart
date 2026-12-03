@@ -431,6 +431,30 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     );
   }
 
+  String? _platformAsset(String platform) {
+    final normalized = platform.toLowerCase().replaceAll(
+      RegExp(r'[\s_-]+'),
+      '',
+    );
+
+    if (normalized.contains('tiktok')) return 'assets/icons/tiktok.png';
+    if (normalized.contains('instagram')) return 'assets/icons/instagram.png';
+    if (normalized.contains('youtube')) return 'assets/icons/youtube.png';
+    return null;
+  }
+
+  String _platformDisplayName(String platform) {
+    final normalized = platform.toLowerCase().replaceAll(
+      RegExp(r'[\s_-]+'),
+      '',
+    );
+
+    if (normalized.contains('tiktok')) return 'TikTok';
+    if (normalized.contains('instagram')) return 'Instagram Reels';
+    if (normalized.contains('youtube')) return 'YouTube Shorts';
+    return platform.isEmpty ? 'Platform' : platform;
+  }
+
   Widget _platformChips(
     Map<String, dynamic> campaign, {
     bool compact = false,
@@ -439,29 +463,44 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     final platforms = _platforms(campaign);
     if (platforms.isEmpty) return const SizedBox.shrink();
 
+    final iconSize = dense
+        ? (compact ? 11.5.w : 13.w)
+        : (compact ? 13.w : 15.w);
+
     return Wrap(
-      spacing: 6.w,
-      runSpacing: 6.h,
+      spacing: dense ? 5.w : 7.w,
+      runSpacing: dense ? 3.h : 4.h,
       children: platforms.map((platform) {
-        final label = platform.isEmpty
-            ? 'Platform'
-            : platform[0].toUpperCase() + platform.substring(1);
-        return Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? 7.w : 9.w,
-            vertical: compact ? 4.h : 5.h,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: _secondaryText,
-              fontSize: dense ? 8.5.sp : compact ? 9.sp : 10.sp,
-              fontWeight: FontWeight.w600,
+        final asset = _platformAsset(platform);
+        final label = _platformDisplayName(platform);
+
+        return Tooltip(
+          message: label,
+          child: Semantics(
+            label: label,
+            child: SizedBox(
+              width: iconSize,
+              height: iconSize,
+              child: asset == null
+                  ? Icon(
+                      Icons.public_rounded,
+                      color: Colors.white70,
+                      size: iconSize,
+                    )
+                  : ClipRRect(
+                      borderRadius: BorderRadius.circular(2.5.r),
+                      child: Image.asset(
+                        asset,
+                        width: iconSize,
+                        height: iconSize,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => Icon(
+                          Icons.public_rounded,
+                          color: Colors.white70,
+                          size: iconSize,
+                        ),
+                      ),
+                    ),
             ),
           ),
         );
