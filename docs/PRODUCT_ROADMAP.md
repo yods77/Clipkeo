@@ -4,10 +4,10 @@
 >
 > **Tanggal baseline:** 2026-11-27  
 > **Repository:** https://github.com/yods77/Clipkeo  
-> **Branch acuan untuk pembaruan Android UI/UX:** `feat/android-ui-ux-refresh`  
+> **Branch acuan untuk pembaruan Android UI/UX:** `feat/notification-screen-redesign` (checkpoint Android UI/UX terbaru; tidak di-merge ke `main`)  
 > **Branch integrasi backend/security:** `fix/security-authentication`  
-> **Pembaruan terakhir:** 2026-11-30 — Inter diterapkan secara global; kartu Submission diperbarui dengan hierarki campaign, platform, views, reward/payout, alasan penolakan, tanggal, dan kode referensi
-> **Baseline kode Android yang ditinjau:** commit `53a0633ced6140da6059c08c03ff67123740851b` — Submission card refinement
+> **Pembaruan terakhir:** 2026-12-03 — checkpoint UI/UX Android diperbarui pada `feat/notification-screen-redesign`; Detail Campaign mendapat penyempurnaan ukuran komponen dan segmented tabs; tahap berikutnya adalah audit UI website pada branch terpisah
+> **Baseline kode Android terakhir yang ditinjau:** commit `ea9dd2f50347c12fa7a0b76c53ae1f8528cec5b7` — Refine campaign detail sizing and match segmented tab style
 > **Penting:** item roadmap adalah rekomendasi/temuan audit, bukan klaim bahwa fitur sudah tersedia atau sudah diuji. Verifikasi ulang kode dan perilaku aktual sebelum implementasi.
 
 ---
@@ -1365,3 +1365,81 @@ Added shared ClipkeoBrandLockup widget using the exact clipkeo_splash_mark.svg a
 ## 40. Apply splash branding to the Wallet balance card — 2026-12-02
 
 Owner clarified that only the Home upper-left content header, Profile upper-left content header, and logo inside the Wallet balance card should use the splash logo and wordmark. The floating center logo button and bottom navigation must remain unchanged. Updated WalletScreen._buildBalanceCard() to use the shared ClipkeoBrandLockup (mark 42.w × 26.h, wordmark 78.w × 26.h, gap 5.w), and switched its faint background watermark to clipkeo_splash_mark.svg. No wallet logic or navigation changed. Commit 2bae182. No merge to main.
+
+---
+
+## 41. Android UI/UX Progress Checkpoint Before Website UI/UX — 2026-12-03
+
+### Branch dan batas pencatatan
+- Repository: `yods77/Clipkeo` (monorepo Flutter + Laravel).
+- Branch checkpoint Android: `feat/notification-screen-redesign`.
+- Commit kode Android terakhir yang ditinjau: `ea9dd2f50347c12fa7a0b76c53ae1f8528cec5b7` — `Refine campaign detail sizing and match segmented tab style`.
+- Commit tersebut mengubah `clipkeo app/lib/screens/job_detail_screen.dart`; pembaruan dokumen ini tidak mengubah kode aplikasi.
+- Branch ini mempertahankan pekerjaan UI Android sebelumnya, termasuk pekerjaan Home Campaign Hero. Tidak ada merge ke `main`.
+- Catatan ini membedakan implementasi yang sudah tercatat di branch dari pengujian visual/CI yang masih harus dikonfirmasi. Keberadaan kode tidak otomatis berarti seluruh acceptance test sudah lulus.
+
+### Ringkasan progres per layar
+
+#### 1. Notification
+- Halaman inbox notifikasi menggunakan header khusus, filter Semua/Submission/Saldo/Kampanye/Info, badge unread, kartu notifikasi ringkas, loading skeleton, empty state, pull-to-refresh, dan status baca per item.
+- Aksi tandai semua dibaca menggunakan endpoint read-all; aksi hapus semua menampilkan konfirmasi dan menggunakan route API DELETE `/notifications` yang ditambahkan pada pekerjaan sebelumnya.
+- Aksen oranye diganti ke hijau neon `#C8FF00`; ukuran kartu, ikon, filter, dan tipografi dipadatkan.
+- Bottom navigation dan center search FAB disembunyikan ketika halaman notifikasi aktif.
+- Batasan yang masih perlu diingat: API belum menyediakan sender/source dan payload deep-link untuk membuka setiap objek notifikasi. Route hapus semua tetap perlu diuji dengan akun terautentikasi sebelum digunakan pada data nyata.
+
+#### 2. Home / Beranda
+- Hero campaign terbaru dipadatkan menjadi sekitar `320.h`; grid campaign sekitar `285.h` pada lebar reguler dan `255.h` pada layar sempit; thumbnail list sekitar `88.w × 100.h`.
+- Header brand, tagline, search field, tombol sort/filter, kategori, judul section, kontrol grid/list, dan tipografi dibuat lebih ringkas.
+- Heading terpisah Campaign Pilihan dan tombol Lihat Detail pada hero dihapus. Ikon info yang sempat dicoba juga dihapus setelah umpan balik; hero card tetap dapat diketuk untuk membuka detail campaign.
+- Ringkasan reward dipertahankan agar tampil lengkap dan dapat membungkus ke dua baris; tidak menggunakan ellipsis untuk memotong nominal.
+- Mode compact diterapkan khusus untuk Home; halaman pencarian Campaign non-Home tetap memakai ukuran default melalui parameter opsional.
+
+#### 3. Campaign Marketplace / Search Campaign
+- Dasar marketplace mencakup pencarian, pengurutan, filter kategori/platform, tampilan grid/list, kartu campaign, dan navigasi ke detail campaign.
+- Halaman Campaign menjadi salah satu acuan visual untuk konsistensi kartu dan hero. Umpan balik pemilik proyek sebelumnya menyatakan tampilan halaman Campaign sudah sesuai; perubahan compact Home tidak otomatis mengubah ukuran halaman pencarian Campaign.
+
+#### 4. Detail Campaign
+- Commit terakhir `ea9dd2f50347c12fa7a0b76c53ae1f8528cec5b7` memadatkan banner/badge, judul dan metadata, kartu statistik/budget, progress bar, deskripsi, persyaratan, panel reward, ikon platform, dan area tombol bawah.
+- Judul campaign diperkecil dari `20.sp` menjadi `18.sp`; metadata dari `11.5.sp` menjadi `10.5.sp`; padding kartu statistik dari `13.w` menjadi `11.w`; progress bar dari `4.h` menjadi `3.5.h`.
+- Tab Deskripsi/Syarat/Reward diubah menjadi segmented tab dengan wadah rounded, indikator hijau neon, dan tinggi sekitar `42.h`.
+- Tombol Ambil Misi dan kontrol download dibuat lebih proporsional.
+- Perubahan ini adalah commit kode terbaru yang perlu diuji di perangkat untuk memastikan tidak ada teks terpotong atau overflow. Jangan menganggap tes visual final sudah selesai hanya berdasarkan commit.
+
+#### 5. Profile
+- Halaman Profile dipadatkan mengikuti ritme Home: header brand, avatar sekitar `56.r`, nama `19.sp`, kartu statistik, progress level, section cards, baris akun sosial, informasi pribadi, aktivitas, menu pembayaran, dan tombol logout.
+- Alur upload avatar, edit profil, edit akun sosial, edit bank/payment, refresh, notifikasi, dan logout dipertahankan.
+- Layout bottom sheet edit profil/akun sosial/bank tidak termasuk dalam pass compact tersebut.
+
+#### 6. Wallet
+- Halaman Wallet dipadatkan: heading, kontrol notifikasi, kartu saldo, ringkasan saldo, tombol withdrawal, heading riwayat, dan baris transaksi.
+- Fetch saldo/profil, refresh, logika minimum withdrawal, filter transaksi, dan callback withdrawal dipertahankan.
+- Brand lockup pada kartu saldo menggunakan aset logo/wordmark yang sama dengan splash; floating center logo button dan bottom navigation tidak diubah.
+
+#### 7. Submission dan Misi
+- Form Submission dipadatkan pada app bar, step indicator, aturan/checklist, platform chips, warning akun sosial, field, caption/hashtag, area upload video, checklist pra-submit, dropdown akun, dan tombol submit.
+- Navigasi langkah, validasi, pemilihan akun, video picker/size guard, copy caption, multipart submission, dan dialog hasil dipertahankan.
+- Kartu daftar Misi memadatkan tile Views dilaporkan dan Status reward: tinggi minimum sekitar `74.h`, ikon/label/nilai lebih kecil, dan permukaan sedikit transparan agar gambar campaign tetap terlihat.
+
+#### 8. Splash dan identitas brand
+- Splash menggunakan aset mark dan wordmark Clipkeo asli dalam komposisi terpisah; mark berputar/berdenyut dan wordmark masuk dengan animasi slide/fade.
+- Ukuran dan viewport komposisi telah beberapa kali disesuaikan untuk menghindari overflow serta clipping saat rotasi.
+- Deteksi lifecycle diperluas untuk menangani resume, Recent Apps, dan launcher relaunch setelah Back/force-close. Implementasi dan test helper sudah dicatat, tetapi verifikasi fisik pada perangkat pemilik tetap diperlukan untuk skenario cold launch, Home-resume, Back, dan Recent Apps.
+- Shared brand lockup dipakai pada header Home, header Profile, dan kartu saldo Wallet. Floating center logo button dan bottom navigation tetap dipertahankan.
+
+### Design direction yang disepakati
+- Identitas utama: near-black `#0D0D0F`, permukaan card charcoal sekitar `#17181C`, aksen hijau neon `#C8FF00`, teks utama putih, dan teks pendukung abu-abu.
+- Gaya: dark premium, ringkas, hierarki jelas, card rounded, ikon proporsional, padding konsisten, dan ornamen seperlunya.
+- Perubahan UI harus mempertahankan fungsi bisnis, API, validasi, navigasi, serta alur transaksi/submission kecuali perubahan fungsi memang diminta secara eksplisit.
+
+### Validasi yang belum boleh diasumsikan selesai
+- Periksa status GitHub Actions terbaru untuk analyze, test, dan Android debug build; dokumen ini tidak menyatakan CI lulus tanpa pemeriksaan run terakhir.
+- Uji fisik Detail Campaign setelah commit terbaru: judul panjang, deskripsi, tab, tabel reward, CTA, dan layar sempit.
+- Uji Notification: filter/unread count, read/read-all persistence, konfirmasi delete-all, respons API, refresh, dan akun uji terautentikasi.
+- Uji Home, Profile, Wallet, Submission, dan Misi pada perangkat untuk overflow, keterbacaan, dan tap target.
+- Uji ulang splash setelah cold launch, kembali dari Home, Back/force-close, dan Recent Apps.
+
+### Peralihan ke pekerjaan website
+- Checkpoint ini menutup sementara pekerjaan UI Android; branch `feat/notification-screen-redesign` dipertahankan sebagai referensi dan tidak dipakai untuk mencampur perubahan UI website.
+- Sebelum mengubah tampilan website, buat branch web UI/UX terpisah dari checkpoint yang disepakati. Jangan merge ke `main` tanpa instruksi pemilik proyek.
+- Tahap pertama website adalah audit layout Blade, route, controller, view, asset/CSS/JS, serta role Publisher/Admin/Clipper yang benar-benar ada. Setelah audit, tetapkan halaman prioritas dan design direction sebelum mengubah kode.
+- Pada saat checkpoint ini ditulis, belum ada perubahan UI website yang dibuat sebagai bagian dari rangkuman ini.
