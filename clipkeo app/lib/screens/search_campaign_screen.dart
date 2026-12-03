@@ -415,6 +415,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
   Widget _campaignImage(
     Map<String, dynamic> campaign, {
     BoxFit fit = BoxFit.cover,
+    Alignment alignment = Alignment.center,
   }) {
     final url = _imageUrl(campaign);
     if (url == null || url.isEmpty) return _imageFallback();
@@ -422,6 +423,7 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
     return CachedNetworkImage(
       imageUrl: url,
       fit: fit,
+      alignment: alignment,
       placeholder: (context, url) => Shimmer.fromColors(
         baseColor: _surfaceElevated,
         highlightColor: const Color(0xFF34363D),
@@ -1678,7 +1680,11 @@ class _SearchCampaignScreenState extends State<SearchCampaignScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              _campaignImage(campaign, fit: BoxFit.cover),
+              _campaignImage(
+                campaign,
+                fit: BoxFit.contain,
+                alignment: Alignment.topCenter,
+              ),
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
