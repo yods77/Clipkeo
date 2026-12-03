@@ -433,7 +433,7 @@ Route::get('/wallet/dashboard', function (Request $request) {
     $user = $request->user();
     $user->load('payoutMethods');
 
-    $transactions = App\\Models\\Transaction::where('user_id', $user->id)
+    $transactions = \App\Models\Transaction::where('user_id', $user->id)
         ->orderBy('created_at', 'desc')
         ->limit(20)
         ->get();
