@@ -491,16 +491,17 @@ Route::get('/wallet/dashboard', function (Request $request) {
             $withdrawalId = null;
 
             if ($type === 'withdrawal') {
-                if (preg_match('/^WD-(\d+)-/', $reference, $matches)) {
+                // Web reference: WD-{timestamp}-{id}; mobile reference: WD-{id}-{random}.
+                if (preg_match('/^WD-(\\d+)-(\\d+)$/', $reference, $matches) && strlen($matches[1]) >= 8) {
+                    $withdrawalId = (int) $matches[2];
+                } elseif (preg_match('/^WD-(\\d+)-/', $reference, $matches)) {
                     $withdrawalId = (int) $matches[1];
-                } elseif (preg_match('/^WD-\d+-(\d+)$/', $reference, $matches)) {
-                    $withdrawalId = (int) $matches[1];
-                } elseif (preg_match('/^WD-REJECT-(\d+)-/', $reference, $matches)) {
+                } elseif (preg_match('/^WD-REJECT-(\\d+)-/', $reference, $matches)) {
                     $withdrawalId = (int) $matches[1];
                 } elseif (str_starts_with($reference, 'WD-REJECT-')) {
                     // Referensi lama menempelkan random suffix langsung setelah ID.
                     $suffix = substr($reference, strlen('WD-REJECT-'));
-                    $candidateIds = \App\Models\WithdrawalRequest::where('user_id', $user->id)
+                    $candidateIds = \\App\\Models\\WithdrawalRequest::where('user_id', $user->id)
                         ->where('status', 'rejected')
                         ->orderByDesc('id')
                         ->pluck('id');
@@ -511,16 +512,19 @@ Route::get('/wallet/dashboard', function (Request $request) {
                         }
                     }
                 }
-            } elseif ($type === 'platform_fee' && preg_match('/^FEE-WD-\d+-(\d+)$/', $reference, $matches)) {
-                $withdrawalId = (int) $matches[1];
-            } elseif ($type === 'withdrawal_refund') {
-                if (preg_match('/^WRF-WD-(\d+)-/', $reference, $matches)) {
+            } elseif ($type === 'platform_fee') {
+                if (preg_match('/^FEE-WD-(\\d+)-(\\d+)$/', $reference, $matches) && strlen($matches[1]) >= 8) {
+                    $withdrawalId = (int) $matches[2];
+                } elseif (preg_match('/^FEE-WD-(\\d+)-/', $reference, $matches)) {
                     $withdrawalId = (int) $matches[1];
-                } elseif (preg_match('/^WRF-WD-\d+-(\d+)$/', $reference, $matches)) {
+                }
+            } elseif ($type === 'withdrawal_refund') {
+                if (preg_match('/^WRF-WD-(\\d+)-(\\d+)$/', $reference, $matches) && strlen($matches[1]) >= 8) {
+                    $withdrawalId = (int) $matches[2];
+                } elseif (preg_match('/^WRF-WD-(\\d+)-/', $reference, $matches)) {
                     $withdrawalId = (int) $matches[1];
                 }
             }
-
             if ($withdrawalId !== null) {
                 $withdrawal = \App\Models\WithdrawalRequest::where('id', $withdrawalId)
                     ->where('user_id', $user->id)
