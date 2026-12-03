@@ -803,7 +803,9 @@ class _WithdrawSuccessScreenState extends State<WithdrawSuccessScreen>
         : state == 'waiting'
             ? Colors.white30
             : state == 'active'
-                ? _statusColor
+                ? _isRejected
+                    ? const Color(0xFFFFC857)
+                    : _statusColor
                 : _neon;
     final icon = state == 'done'
         ? Icons.check_rounded
