@@ -102,7 +102,7 @@
                             </div>
                             <div class="progress-track rounded-2xl p-4">
                                 <p class="text-[9px] font-black uppercase tracking-widest text-gray-400">Total Budget Campaign</p>
-                                <p class="mt-1 text-lg font-black text-emerald-600" x-text="'Rp' + formatMoney(totalBudget)">Rp0</p>
+                                <p class="mt-1 text-lg font-black text-emerald-600" x-text="'Rp' + formatMoney(totalBudget)">Rp10.000.000</p>
                             </div>
                             <div class="progress-track rounded-2xl p-4">
                                 <p class="text-[9px] font-black uppercase tracking-widest text-gray-400">Sisa dari Batas Batch</p>
@@ -287,7 +287,7 @@
                         <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
                             <div>
                                 <p class="text-[9px] font-black uppercase tracking-widest text-gray-400">Jumlah Campaign</p>
-                                <p class="mt-1 text-2xl font-black text-gray-900" x-text="campaigns.length">5</p>
+                                <p class="mt-1 text-2xl font-black text-gray-900" x-text="campaigns.length">6</p>
                             </div>
                             <div>
                                 <p class="text-[9px] font-black uppercase tracking-widest text-gray-400">Total Budget</p>
@@ -304,12 +304,13 @@
                         <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                             <a href="{{ route('admin.campaigns.bulk.index') }}" class="rounded-xl border border-gray-300 px-6 py-3 text-center text-xs font-black text-gray-600 transition hover:bg-white">Batal</a>
                             <button type="submit"
-                                :disabled="totalBudget > maxBudget"
+                                :disabled="totalBudget > maxBudget || walletBalance < totalBudget"
                                 class="rounded-xl bg-[#d8ff15] px-7 py-3 text-xs font-black uppercase tracking-widest text-gray-900 shadow-lg shadow-lime-200/60 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40">
                                 <i class="fas fa-layer-group mr-2"></i> Buat Semua Campaign
                             </button>
                         </div>
                         <p x-show="totalBudget > maxBudget" class="mt-3 text-right text-xs font-bold text-rose-600">Total budget melebihi batas Rp10.000.000.</p>
+                        <p x-show="walletBalance > 0 && walletBalance < totalBudget" class="mt-2 text-right text-xs font-bold text-rose-600">Saldo Publisher belum mencukupi total budget batch.</p>
                     </section>
                 </form>
             @endif
