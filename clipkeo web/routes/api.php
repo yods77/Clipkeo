@@ -93,6 +93,53 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 });
 
+Route::get('/wallet/withdrawals/{id}', function (Request $request, $id) {
+    $user = $request->user();
+
+    // Pastikan detail penarikan hanya dapat dilihat oleh pemiliknya.
+    $withdrawal = \\App\\Models\\WithdrawalRequest::where('id', $id)
+        ->where('user_id', $user->id)
+        ->with('payoutMethod')
+        ->firstOrFail();
+
+    // Referensi transaksi memiliki dua format lama:
+    // WD-{withdrawal_id}-{random} dan WD-{timestamp}-{withdrawal_id}.
+    $transaction = \\App\\Models\\Transaction::where('user_id', $user->id)
+        ->whereIn('type', ['withdrawal', 'withdrawal_refund'])
+        ->where(function ($query) use ($id) {
+            $query->where('reference_id', 'like', "WD-{$id}-%")
+                ->orWhere('reference_id', 'like', "WRF-WD-{$id}-%")
+                ->orWhere('reference_id', 'like', "%-{$id}");
+        })
+        ->latest('created_at')
+        ->first();
+
+    $status = (string) $withdrawal->status;
+    $isRefunded = $status === 'rejected';
+    $processedAt = $transaction?->paid_at
+        ?? (in_array($status, ['completed', 'rejected'], true) ? $withdrawal->updated_at : null);
+
+    return response()->json([
+        'status' => 'success',
+        'data' => [
+            'wd_id' => (int) $withdrawal->id,
+            'amount_requested' => (int) $withdrawal->amount_requested,
+            'amount_final' => (int) $withdrawal->amount_final,
+            'bank_name' => $withdrawal->payoutMethod?->bank_name ?? $withdrawal->bank_info ?? 'Bank',
+            'account_name' => $withdrawal->payoutMethod?->account_name ?? '-',
+            'account_number' => $withdrawal->payoutMethod?->account_number ?? '-',
+            'status' => $status,
+            'requested_at' => $withdrawal->created_at?->toIso8601String(),
+            'rejection_reason' => $withdrawal->rejection_reason,
+            'external_ref' => $transaction?->external_ref ?? $transaction?->reference_id,
+            'processed_at' => $processedAt?->toIso8601String(),
+            'refund_confirmed' => $isRefunded,
+            'refunded_at' => $isRefunded ? $withdrawal->updated_at?->toIso8601String() : null,
+        ],
+    ]);
+})->middleware('auth:sanctum');
+
+
 Route::get('/campaigns', function () {
     try {
         // 1. Ambil data Bounty yang statusnya 'active'
@@ -438,13 +485,18 @@ Route::get('/wallet/dashboard', function (Request $request) {
         ->limit(20)
         ->get();
 
-    // Total penghasilan clipper berasal dari reward yang berhasil dibayarkan.
-    // Untuk publisher, kartu di aplikasi berlabel Total Deposit.
-    $incomeType = $user->role === 'publisher' ? 'deposit' : 'reward';
-    $totalIncome = \App\Models\Transaction::where('user_id', $user->id)
-        ->where('type', $incomeType)
-        ->whereIn('status', ['success', 'completed'])
-        ->sum('amount');
+    // Penghasilan clipper dihitung dari akumulasi hadiah pada submission yang disetujui.
+    // Ini mengikuti sumber perhitungan total_earned yang dipakai dashboard admin.
+    if ($user->role === 'publisher') {
+        $totalIncome = \\App\\Models\\Transaction::where('user_id', $user->id)
+            ->where('type', 'deposit')
+            ->whereIn('status', ['success', 'completed'])
+            ->sum('amount');
+    } else {
+        $totalIncome = Submission::where('clipper_id', $user->id)
+            ->where('status', 'approved')
+            ->sum('prize_amount');
+    }
 
     // Hanya hitung dana penarikan yang benar-benar berhasil ditransfer.
     // Pengajuan pending, penolakan, dan pengembalian dana tidak dihitung.
