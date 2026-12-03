@@ -112,7 +112,7 @@ Route::get('/campaigns', function () {
 
                     // Buat URL Gambar Lengkap (http://...)
                     // Ganti 'storage/' jika folder simpannya beda
-                    'thumbnail_url' => $bounty->image_path ? asset('storage/' . $bounty->image_path) : null,
+                    'thumbnail_url' => $bounty->image_url,
 
                     'brand_name' => $bounty->publisher ? $bounty->publisher->name : 'Unknown Brand',
                     'brand_avatar' => $bounty->publisher ? $bounty->publisher->avatar : null, // Sesuaikan nama kolom avatar di tabel user
@@ -157,7 +157,7 @@ Route::get('/campaigns/{id}', function ($id) {
             'company_avatar' => $bounty->publisher ? $bounty->publisher->avatar : null,
             'category' => $bounty->category,
             'platform' => $bounty->platform, // Array: ['tiktok', 'instagram']
-            'thumbnail' => $bounty->image_path ? asset('storage/' . $bounty->image_path) : null,
+            'thumbnail' => $bounty->image_url,
             'source_link' => $bounty->source_link,
             'deadline' => $bounty->deadline_at ? $bounty->deadline_at->format('d M Y') : '-',
             'published_at' => $bounty->created_at->diffForHumans(),

@@ -39,7 +39,7 @@ class BountyController extends Controller
                 'id' => $item->id,
                 'title' => $item->title,
                 'category' => $item->category,
-                'image_url' => $item->image_path ? asset('storage/' . $item->image_path) : null,
+                'image_url' => $item->image_url,
                 'reward_amount' => (int) $item->reward_amount, // Cast ke integer
                 'remaining_budget' => (int) $item->remaining_budget,
                 'platform' => $item->platform, // Array
@@ -106,7 +106,7 @@ class BountyController extends Controller
             'description' => $bounty->description, // Penting untuk tab Deskripsi
             
             // Gambar: Pastikan logic-nya sama dengan index
-            'image_url' => $bounty->image_path ? asset('storage/' . $bounty->image_path) : null,
+            'image_url' => $bounty->image_url,
             'image_path' => $bounty->image_path, // Cadangan untuk Flutter
             
             'company_name' => $bounty->publisher->name ?? 'Unknown Brand',
