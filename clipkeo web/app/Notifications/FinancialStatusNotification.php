@@ -125,8 +125,8 @@ class FinancialStatusNotification extends Notification
                 $icon = 'check-circle';
                 $color = 'green';
             } elseif ($this->status === 'rejected') {
-                $title = 'Penarikan Dana Ditolak';
-                $message = "Withdrawal ditolak. Alasan: " . ($this->reason ?? '-');
+                $title = 'Penarikan Dana Gagal';
+                $message = "Penarikan sebesar $amount gagal diproses. Alasan: " . ($this->reason ?? '-');
                 $icon = 'x-circle';
                 $color = 'red';
             }
