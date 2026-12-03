@@ -1,6 +1,9 @@
 FROM dunglas/frankenphp:1-php8.4-bookworm AS base
 
-RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates libcap2-bin \
+    && rm -rf /var/lib/apt/lists/* \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && install-php-extensions bcmath curl exif gd intl mbstring opcache pcntl pdo_mysql zip
 
 WORKDIR /app
@@ -60,7 +63,8 @@ ENV PORT=80 \
     CACHE_STORE=database \
     SESSION_DRIVER=database \
     SESSION_SECURE_COOKIE=true \
-    QUEUE_CONNECTION=sync
+    QUEUE_CONNECTION=sync \
+    MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt
 
 USER www-data
 
