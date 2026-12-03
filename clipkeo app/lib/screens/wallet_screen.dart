@@ -586,7 +586,10 @@ class _WalletScreenState extends State<WalletScreen> {
 
   Widget _buildWithdrawalItem(Map transaction) {
     final type = (transaction['type'] ?? '').toString();
-    final status = (transaction['status'] ?? 'pending').toString();
+    final status = (transaction['withdrawal_status'] ??
+            transaction['status'] ??
+            'pending')
+        .toString();
     final isRefund = type == 'withdrawal_refund';
     final isFee = type == 'platform_fee';
     final amount = _asDouble(transaction['amount']);
@@ -598,8 +601,8 @@ class _WalletScreenState extends State<WalletScreen> {
             ? 'Pengembalian dana penarikan'
             : (transaction['description'] ?? 'Penarikan saldo').toString();
 
-    final isSuccess = status == 'success';
-    final isFailed = status == 'failed';
+    final isSuccess = status == 'success' || status == 'completed';
+    final isFailed = status == 'failed' || status == 'rejected';
     final amountColor = isRefund || isSuccess
         ? const Color(0xFF75D99A)
         : isFailed
