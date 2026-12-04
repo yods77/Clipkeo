@@ -42,12 +42,18 @@ class WithdrawalController extends Controller
         // A. Validasi Input (Saya tambahkan 'pin' harus 6 digit angka)
         $request->validate([
             'amount' => 'required|numeric|min:50000',
-            'payout_method_id' => 'required|exists:payout_methods,id',
+            'payout_method_id' => 'required|exists:user_payment_methods,id',
             'pin' => 'required|digits:6',
         ]);
 
         $user = auth()->user();
-        $method = \App\Models\PayoutMethod::find($request->payout_method_id);
+        $method = PayoutMethod::whereKey($request->payout_method_id)
+            ->where('user_id', $user->id)
+            ->first();
+
+        if (!$method) {
+            return back()->with('error', 'Rekening tujuan tidak ditemukan pada akun Anda.');
+        }
 
         // B. Cek Kecukupan Saldo
         if ($user->wallet_balance < $request->amount) {
