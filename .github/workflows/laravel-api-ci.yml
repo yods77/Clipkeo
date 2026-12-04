@@ -1,0 +1,54 @@
+name: Laravel API CI
+
+on:
+  push:
+    branches:
+      - fix/api-user-payment-methods
+    paths:
+      - "clipkeo web/**"
+      - ".github/workflows/laravel-api-ci.yml"
+  pull_request:
+    branches:
+      - fix/admin-dashboard-db-timeout
+    paths:
+      - "clipkeo web/**"
+      - ".github/workflows/laravel-api-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: laravel-api-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-tests:
+    name: Laravel API feature tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: clipkeo web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: bcmath, gd, intl, mbstring, pdo_sqlite, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Generate application key
+        run: php artisan key:generate
+
+      - name: Run payment-method and submission API tests
+        run: php artisan test --filter="UserPaymentMethodApiTest|SubmissionApiAuthenticationTest"
