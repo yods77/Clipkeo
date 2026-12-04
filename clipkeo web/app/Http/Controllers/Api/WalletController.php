@@ -47,10 +47,18 @@ class WalletController extends Controller
 
         $user = $request->user();
         
-        // Simpan PIN dengan Enkripsi
-        $user->update([
-            'security_pin' => Hash::make($request->pin)
-        ]);
+        // Initial setup must not bypass the existing PIN change/reset flow.
+        // A conditional update makes concurrent first-setup requests safe.
+        $updated = User::whereKey($user->id)
+            ->whereNull('security_pin')
+            ->update(['security_pin' => Hash::make($request->input('pin'))]);
+
+        if ($updated !== 1) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'PIN sudah dibuat. Gunakan fitur ubah atau lupa PIN.',
+            ], 409);
+        }
 
         return response()->json([
             'status' => 'success', 

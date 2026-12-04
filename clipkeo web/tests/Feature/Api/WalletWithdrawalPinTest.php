@@ -81,4 +81,72 @@ class WalletWithdrawalPinTest extends TestCase
 
         $this->assertSame(50000.0, (float) $user->fresh()->wallet_balance);
     }
+
+    public function test_api_pin_setup_is_allowed_only_once(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'clipper',
+            'security_pin' => null,
+        ]);
+        $headers = [
+            'Authorization' => 'Bearer ' . $user->createToken('pin-setup-test')->plainTextToken,
+        ];
+
+        $this->postJson('/api/wallet/setup-pin', [
+            'pin' => '123456',
+            'pin_confirmation' => '123456',
+        ], $headers)->assertOk()->assertJsonPath('status', 'success');
+
+        $originalHash = $user->fresh()->security_pin;
+        $this->assertTrue(Hash::check('123456', $originalHash));
+
+        $this->postJson('/api/wallet/setup-pin', [
+            'pin' => '654321',
+            'pin_confirmation' => '654321',
+        ], $headers)->assertStatus(409)->assertJsonPath('status', 'error');
+
+        $this->assertSame($originalHash, $user->fresh()->security_pin);
+    }
+
+    public function test_api_pin_setup_requires_authentication(): void
+    {
+        $this->postJson('/api/wallet/setup-pin', [
+            'pin' => '123456',
+            'pin_confirmation' => '123456',
+        ])->assertUnauthorized();
+    }
+
+    public function test_web_pin_setup_cannot_replace_an_existing_pin(): void
+    {
+        $originalHash = Hash::make('123456');
+        $user = User::factory()->create([
+            'role' => 'clipper',
+            'security_pin' => $originalHash,
+        ]);
+
+        $this->actingAs($user)->get(route('pin.setup'))
+            ->assertRedirect(route('dashboard'));
+
+        $this->post(route('pin.store'), [
+            'pin' => '654321',
+            'pin_confirmation' => '654321',
+        ])->assertRedirect(route('dashboard'))->assertSessionHas('error');
+
+        $this->assertSame($originalHash, $user->fresh()->security_pin);
+    }
+
+    public function test_web_initial_pin_setup_remains_available(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'clipper',
+            'security_pin' => null,
+        ]);
+
+        $this->actingAs($user)->post(route('pin.store'), [
+            'pin' => '123456',
+            'pin_confirmation' => '123456',
+        ])->assertRedirect(route('dashboard'))->assertSessionHas('success');
+
+        $this->assertTrue(Hash::check('123456', $user->fresh()->security_pin));
+    }
 }

@@ -2178,3 +2178,13 @@ The earlier assumption that the live source was `user_payment_methods` was incor
 - No production database changes have been made.
 - Before a live Android withdrawal test, verify the `user_id` on the two payout rows matches the authenticated Android user's ID. Aggregate counts and foreign-key joins do not establish which account owns each bank row.
 - Keep `main` unchanged. Do not merge or deploy until CI is green and the payout-row ownership check is complete.
+
+
+## 51. Guard initial transaction PIN setup (2026-12-04)
+
+- Continued on `fix/android-api-connectivity` from `3f55527`; no merge to main or deployment.
+- Verified prior GitHub Actions Laravel run 47263695742 and Flutter run 47248392843 both completed successfully. These are historical results, not validation of the new changes.
+- API and web initial PIN setup previously allowed an authenticated user to overwrite an existing transaction PIN without the designated change/reset flow. Both now use an atomic conditional update only when security_pin is NULL. API returns HTTP 409 on a repeated setup; web redirects to dashboard with an error, and the setup page redirects already-configured users. Existing PIN reset/change flows are unchanged.
+- Added four regression tests in WalletWithdrawalPinTest for first setup, repeat setup, unauthenticated API setup, and web setup. The existing MySQL API CI filter includes this test class; check the new run before claiming tests passed.
+- No schema, payout fees, ledger, balance, or deployment changes. The production payout-row ownership check and live controlled regression remain outstanding.
+- Deployment branch and integration branch have diverged; do not deploy the integration branch wholesale or merge automatically. Compare and reconcile production fixes individually (including the withdrawal detail endpoint and paid_at cast) before rollout.
