@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Schema\Blueprint;
 use Tests\TestCase;
 
@@ -106,6 +107,7 @@ class UserPaymentMethodApiTest extends TestCase
         $this->postJson('/api/wallet/withdraw', [
             'amount' => 50000,
             'payout_method_id' => $foreignMethod->id,
+            'pin' => '123456',
         ], $this->authenticatedHeaders($user))
             ->assertStatus(400)
             ->assertJsonPath('status', 'error');
@@ -113,4 +115,40 @@ class UserPaymentMethodApiTest extends TestCase
         $this->assertSame(100000.0, (float) $user->fresh()->wallet_balance);
         $this->assertDatabaseCount('withdrawal_requests', 0);
     }
+
+    public function test_withdrawal_verifies_the_pin_again_on_the_server(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'clipper',
+            'wallet_balance' => 100000,
+            'security_pin' => Hash::make('123456'),
+        ]);
+
+        $method = $user->payoutMethods()->create([
+            'bank_name' => 'BCA',
+            'account_number' => '1234567890',
+            'account_name' => 'Owner Account',
+            'is_primary' => true,
+        ]);
+
+        $headers = $this->authenticatedHeaders($user);
+        $payload = [
+            'amount' => 50000,
+            'payout_method_id' => $method->id,
+        ];
+
+        $this->postJson('/api/wallet/withdraw', $payload + ['pin' => '000000'], $headers)
+            ->assertUnauthorized();
+
+        $this->assertSame(100000.0, (float) $user->fresh()->wallet_balance);
+        $this->assertDatabaseCount('withdrawal_requests', 0);
+
+        $this->postJson('/api/wallet/withdraw', $payload + ['pin' => '123456'], $headers)
+            ->assertOk()
+            ->assertJsonPath('status', 'success');
+
+        $this->assertSame(50000.0, (float) $user->fresh()->wallet_balance);
+        $this->assertDatabaseCount('withdrawal_requests', 1);
+    }
+
 }
