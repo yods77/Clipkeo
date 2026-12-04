@@ -9,6 +9,9 @@ class PayoutMethod extends Model
 {
     use HasFactory;
 
+    // Production bank records are stored in user_payment_methods.
+    protected $table = 'user_payment_methods';
+
     // Pastikan user_id ada di sini
     protected $fillable = [
         'user_id',
