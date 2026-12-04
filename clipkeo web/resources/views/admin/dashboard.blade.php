@@ -1,4 +1,250 @@
 <x-app-layout>
+@push('styles')
+<style>
+    /* Clipkeo dark-premium admin theme — scoped to this page only. */
+    body.is-dashboard:has(#admin-dashboard),
+    body.is-dashboard:has(#admin-dashboard) .min-h-screen,
+    body.is-dashboard:has(#admin-dashboard) main {
+        background: #0D0D0F !important;
+        color: #F4F4F5;
+    }
+
+    body.is-dashboard:has(#admin-dashboard) nav {
+        background: rgba(13, 13, 15, .94) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, .08) !important;
+        box-shadow: 0 14px 40px rgba(0, 0, 0, .24);
+        backdrop-filter: blur(18px);
+    }
+
+    body.is-dashboard:has(#admin-dashboard) nav a[href="/"] img[alt="Clipkeo"] {
+        background: #F4F4F5;
+        border-radius: 16px;
+        padding: 4px;
+    }
+
+    body.is-dashboard:has(#admin-dashboard) nav .card-timbul-nav {
+        background: #17181C !important;
+        border: 1px solid rgba(255, 255, 255, .08) !important;
+        box-shadow: none !important;
+    }
+
+    body.is-dashboard:has(#admin-dashboard) nav .nav-item-active {
+        background: #C8FF00 !important;
+        color: #0D0D0F !important;
+        box-shadow: 0 0 24px rgba(200, 255, 0, .12);
+    }
+
+    body.is-dashboard:has(#admin-dashboard) nav .card-timbul-nav a:not(.nav-item-active) {
+        color: #A1A1AA !important;
+    }
+
+    body.is-dashboard:has(#admin-dashboard) nav .card-timbul-nav a:not(.nav-item-active):hover {
+        color: #FFFFFF !important;
+        background: rgba(255, 255, 255, .06);
+    }
+
+    body.is-dashboard:has(#admin-dashboard) nav .btn-neumorph-primary,
+    body.is-dashboard:has(#admin-dashboard) nav .card-neumorphism {
+        background: #1B1D22 !important;
+        color: #D4D4D8 !important;
+        border: 1px solid rgba(255, 255, 255, .08) !important;
+        box-shadow: none !important;
+    }
+
+    body.is-dashboard:has(#admin-dashboard) nav [class*="bg-[#f3f4f6]"] {
+        background: #1E2026 !important;
+    }
+
+    body.is-dashboard:has(#admin-dashboard) nav .text-gray-800 {
+        color: #F4F4F5 !important;
+    }
+
+    body.is-dashboard:has(#admin-dashboard) nav .text-gray-600 {
+        color: #B8BBC4 !important;
+    }
+
+    #admin-dashboard {
+        min-height: calc(100vh - 5rem);
+        background: #0D0D0F !important;
+        color: #F4F4F5;
+    }
+
+    #admin-dashboard > .max-w-7xl {
+        max-width: 1440px;
+    }
+
+    #admin-dashboard .bg-white {
+        background: #17181C !important;
+        border-color: #2B2D34 !important;
+        box-shadow: 0 16px 44px rgba(0, 0, 0, .24) !important;
+    }
+
+    #admin-dashboard .bg-gray-50,
+    #admin-dashboard [class~="bg-gray-50/50"] {
+        background: #1E2026 !important;
+    }
+
+    #admin-dashboard .text-gray-900 {
+        color: #F4F4F5 !important;
+    }
+
+    #admin-dashboard .text-gray-800 {
+        color: #E4E4E7 !important;
+    }
+
+    #admin-dashboard .text-gray-700 {
+        color: #D4D4D8 !important;
+    }
+
+    #admin-dashboard .text-gray-600 {
+        color: #B8BBC4 !important;
+    }
+
+    #admin-dashboard .text-gray-500 {
+        color: #A1A1AA !important;
+    }
+
+    #admin-dashboard .text-gray-400 {
+        color: #858A95 !important;
+    }
+
+    #admin-dashboard .text-gray-300 {
+        color: #C8CBD2 !important;
+    }
+
+    #admin-dashboard .border-gray-100,
+    #admin-dashboard .border-gray-200,
+    #admin-dashboard .divide-gray-100 > * + * {
+        border-color: rgba(255, 255, 255, .08) !important;
+    }
+
+    #admin-dashboard tbody tr {
+        transition: background-color .18s ease;
+    }
+
+    #admin-dashboard tbody tr:hover {
+        background: rgba(255, 255, 255, .035) !important;
+    }
+
+    #admin-dashboard .bg-green-50 {
+        background: rgba(200, 255, 0, .09) !important;
+    }
+
+    #admin-dashboard .bg-green-100 {
+        background: rgba(200, 255, 0, .14) !important;
+    }
+
+    #admin-dashboard .text-green-500,
+    #admin-dashboard .text-green-600,
+    #admin-dashboard .text-green-700,
+    #admin-dashboard .text-emerald-500 {
+        color: #C8FF00 !important;
+    }
+
+    #admin-dashboard .bg-green-500,
+    #admin-dashboard .bg-emerald-500 {
+        background: #C8FF00 !important;
+        color: #0D0D0F !important;
+    }
+
+    #admin-dashboard .border-green-100 {
+        border-color: rgba(200, 255, 0, .2) !important;
+    }
+
+    #admin-dashboard .bg-amber-50 {
+        background: rgba(245, 158, 11, .1) !important;
+    }
+
+    #admin-dashboard .bg-blue-50 {
+        background: rgba(96, 165, 250, .1) !important;
+    }
+
+    #admin-dashboard .bg-purple-50 {
+        background: rgba(192, 132, 252, .1) !important;
+    }
+
+    #admin-dashboard .bg-indigo-50 {
+        background: rgba(129, 140, 248, .1) !important;
+    }
+
+    #admin-dashboard .bg-red-50 {
+        background: rgba(248, 113, 113, .1) !important;
+    }
+
+    #admin-dashboard table {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    #admin-dashboard thead {
+        background: #1E2026 !important;
+    }
+
+    #admin-dashboard input,
+    #admin-dashboard select,
+    #admin-dashboard textarea {
+        background: #101115 !important;
+        color: #F4F4F5 !important;
+        border: 1px solid #34363E !important;
+        border-radius: 12px;
+    }
+
+    #admin-dashboard input::placeholder,
+    #admin-dashboard textarea::placeholder {
+        color: #777D88 !important;
+    }
+
+    #admin-dashboard input:focus,
+    #admin-dashboard select:focus,
+    #admin-dashboard textarea:focus {
+        outline: none;
+        border-color: #C8FF00 !important;
+        box-shadow: 0 0 0 3px rgba(200, 255, 0, .12) !important;
+    }
+
+    #admin-dashboard button:focus-visible,
+    #admin-dashboard a:focus-visible {
+        outline: 2px solid #C8FF00;
+        outline-offset: 3px;
+    }
+
+    #admin-dashboard .custom-scrollbar::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    #admin-dashboard .custom-scrollbar::-webkit-scrollbar-track {
+        background: #121317;
+    }
+
+    #admin-dashboard .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #3A3D46;
+        border-radius: 999px;
+    }
+
+    @media (max-width: 767px) {
+        #admin-dashboard {
+            padding-top: 7rem !important;
+        }
+
+        #admin-dashboard > .max-w-7xl {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #admin-dashboard *,
+        body.is-dashboard:has(#admin-dashboard) nav * {
+            scroll-behavior: auto !important;
+            transition-duration: .01ms !important;
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+        }
+    }
+</style>
+@endpush
+
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
     {{-- ======================================================================= --}}
@@ -91,7 +337,7 @@
     | Halaman utama Dashboard Admin yang memuat statistik, tabel approval, 
     | dan grafik keuangan.
     --}}
-    <div class="min-h-screen pt-32 pb-12 bg-gray-100 relative z-10">
+    <div id="admin-dashboard" class="min-h-screen pt-32 pb-12 bg-gray-100 relative z-10">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8 px-4">
 
             {{-- 
@@ -102,7 +348,7 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
                 <div>
                     <h2 class="font-black text-3xl text-gray-900 tracking-tight">Dashboard Admin</h2>
-                    <p class="text-gray-500 text-sm mt-1">Overview performa platform ClipSquad hari ini.</p>
+                    <p class="text-gray-500 text-sm mt-1">Pusat kendali operasional Clipkeo — pantau transaksi, pengguna, dan campaign dalam satu tempat.</p>
                 </div>
                 <div class="flex items-center gap-3">
                     <span
@@ -112,7 +358,7 @@
                                 class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
                         </span>
-                        Admin Mode Active
+                        ADMIN AKTIF
                     </span>
                 </div>
             </div>
@@ -122,7 +368,7 @@
             | SECTION: STATISTIK UTAMA (GRID 4 CARD)
             |--------------------------------------------------------------------------
             --}}
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
                 {{-- CARD 1: PENDING DEPOSITS --}}
                 <div class="bg-white rounded-[2rem] p-6 border border-gray-100 shadow-lg shadow-gray-500/50 relative overflow-hidden group cursor-pointer hover:-translate-y-1 transition duration-300"
                     onclick="window.location='#deposits'">
@@ -839,7 +1085,7 @@
                     categories: labels,
                     labels: {
                         style: {
-                            colors: '#64748b',
+                            colors: '#A1A1AA',
                             fontSize: '12px',
                             fontWeight: 600
                         }
@@ -854,7 +1100,7 @@
                 yaxis: {
                     labels: {
                         style: {
-                            colors: '#94a3b8'
+                            colors: '#8F949F'
                         },
                         formatter: function(value) {
                             if (value >= 1000000) return (value / 1000000).toFixed(1) + " Jt";
@@ -872,7 +1118,7 @@
                     }
                 },
                 grid: {
-                    borderColor: '#f1f5f9',
+                    borderColor: '#30323A',
                     strokeDashArray: 4,
                     yaxis: {
                         lines: {
