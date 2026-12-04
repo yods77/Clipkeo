@@ -188,4 +188,81 @@ void main() {
       expect(await service.getPendingWithdrawalAttempt(), isNull);
     });
   });
+
+  group('WalletService payout methods API', () {
+    test('loads the authenticated user payout methods from the website API', () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, endsWith('/api/payout-methods'));
+        expect(request.headers['Authorization'], 'Bearer test-api-token');
+
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': [
+              {
+                'id': 12,
+                'bank_name': 'Bank Test',
+                'account_number': '1234567890',
+                'account_name': 'Test User',
+              },
+            ],
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      addTearDown(client.close);
+
+      final service = WalletService(client: client);
+      final methods = await service.getPayoutMethods();
+
+      expect(methods, hasLength(1));
+      expect(methods.first['id'], 12);
+      expect(methods.first['bank_name'], 'Bank Test');
+    });
+
+    test('does not turn an API authorization error into an empty bank list', () async {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({
+            'success': false,
+            'message': 'Unauthenticated.',
+          }),
+          401,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      addTearDown(client.close);
+
+      final service = WalletService(client: client);
+
+      await expectLater(
+        service.getPayoutMethods(),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            'Unauthenticated.',
+          ),
+        ),
+      );
+    });
+
+    test('returns an empty list only when the API successfully returns no methods', () async {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({'success': true, 'data': []}),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      addTearDown(client.close);
+
+      final service = WalletService(client: client);
+
+      expect(await service.getPayoutMethods(), isEmpty);
+    });
+  });
+
 }
