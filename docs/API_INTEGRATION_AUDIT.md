@@ -159,6 +159,11 @@ The intermediate branch `fix/api-user-payment-methods` was built from the incorr
 - Do not alter the existing `withdrawal_requests.payout_method_id` foreign key; the live FK already targets the populated `payout_methods` table.
 - Before the first live app test, verify that the two `payout_methods.user_id` values include the ID of the currently authenticated Android account. The aggregate counts alone do not prove ownership.
 
+### CI results
+
+- Laravel API CI run `47263695742` succeeded on MySQL 8: 8 tests passed, 48 assertions. Covered `PayoutMethodApiTest`, `WalletWithdrawalIdempotencyTest`, and `WalletWithdrawalPinTest`. Tested code/workflow commit: `9ec37bb552fdf6b1d7cd816b0452dc07bb80f730`.
+- Flutter Android CI run `47248392843` succeeded: 8 Flutter tests passed and the Android debug APK was built. No Flutter source changed after that validation.
+
 ### Validation added
 
 - `PayoutMethodApiTest` verifies authenticated-user isolation, confirms the endpoint reads `payout_methods` rather than the empty legacy `user_payout_methods` table, and checks the wallet dashboard bank payload.
