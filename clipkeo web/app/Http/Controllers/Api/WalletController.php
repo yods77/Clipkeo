@@ -65,7 +65,24 @@ class WalletController extends Controller
         $request->validate([
             'amount' => 'required|numeric|min:50000',
             'payout_method_id' => 'required|exists:user_payment_methods,id',
+            'pin' => 'required|digits:6',
         ]);
+
+        // Verifikasi PIN tetap dilakukan di server, meskipun aplikasi sudah
+        // memeriksa PIN melalui endpoint terpisah.
+        if (!$user->security_pin) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Anda belum mengatur PIN transaksi.',
+            ], 422);
+        }
+
+        if (!Hash::check($request->pin, $user->security_pin)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'PIN transaksi tidak valid.',
+            ], 401);
+        }
 
         // 2. Cek Kecukupan Saldo
         if ($user->wallet_balance < $request->amount) {
