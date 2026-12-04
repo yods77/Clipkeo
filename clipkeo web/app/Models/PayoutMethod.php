@@ -9,6 +9,8 @@ class PayoutMethod extends Model
 {
     use HasFactory;
 
+    protected $table = 'payout_methods';
+
     // Pastikan user_id ada di sini
     protected $fillable = [
         'user_id',
