@@ -58,26 +58,26 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         // 1. CATAT LOG (Ini CCTV-nya)
-        \Illuminate\Support\Facades\Log::info('Login Request Masuk:', $request->all());
+        \Illuminate\Support\Facades\Log::info('Mobile login request received.');
 
         // 2. Cek User
         $user = User::where('email', $request->email)->first();
 
         // 3. Cek apakah user ketemu?
         if (!$user) {
-            \Illuminate\Support\Facades\Log::error('Login Gagal: User tidak ditemukan untuk email ' . $request->email);
+            \Illuminate\Support\Facades\Log::notice('Mobile login rejected: account not found.');
             return response()->json(['message' => 'User tidak ditemukan'], 401);
         }
 
         // 4. Cek Password
         if (!Hash::check($request->password, $user->password)) {
-            \Illuminate\Support\Facades\Log::error('Login Gagal: Password salah untuk ' . $request->email);
+            \Illuminate\Support\Facades\Log::notice('Mobile login rejected: password mismatch.');
             return response()->json(['message' => 'Password Salah'], 401);
         }
 
         // 5. Jika lolos semua
         $token = $user->createToken('auth_token')->plainTextToken;
-        \Illuminate\Support\Facades\Log::info('Login Sukses: Token dibuat untuk ' . $request->email);
+        \Illuminate\Support\Facades\Log::info('Mobile login succeeded.');
 
         return response()->json([
             'message' => 'Login berhasil',
