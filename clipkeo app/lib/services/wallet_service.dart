@@ -185,24 +185,44 @@ class WalletService {
 
   // --- 4. GET PAYOUT METHODS ---
   Future<List<dynamic>> getPayoutMethods() async {
-    try {
-      final headers = await _getHeaders();
-      if (!headers.containsKey('Authorization')) return [];
-
-      final response = await _client.get(
-        Uri.parse('$baseUrl/payout-methods'),
-        headers: headers,
-      );
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return data['data'] ?? [];
-      }
-
-      return [];
-    } catch (_) {
-      return [];
+    final headers = await _getHeaders();
+    if (!headers.containsKey('Authorization')) {
+      throw StateError('Sesi login tidak ditemukan. Silakan login kembali.');
     }
+
+    final response = await _client
+        .get(
+          Uri.parse('$baseUrl/payout-methods'),
+          headers: headers,
+        )
+        .timeout(const Duration(seconds: 15));
+
+    Map<String, dynamic> payload = {};
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map<String, dynamic>) payload = decoded;
+    } catch (_) {
+      // Report a safe, actionable message below instead of treating a server
+      // or proxy error page as an empty bank-account list.
+    }
+
+    if (response.statusCode != 200) {
+      final message = payload['message']?.toString();
+      throw StateError(
+        message?.isNotEmpty == true
+            ? message!
+            : 'Gagal memuat rekening (HTTP ${response.statusCode}).',
+      );
+    }
+
+    final data = payload['data'];
+    if (data is! List) {
+      throw const FormatException(
+        'Format respons rekening dari server tidak sesuai.',
+      );
+    }
+
+    return data;
   }
 
   // --- 5. REQUEST WITHDRAW ---
