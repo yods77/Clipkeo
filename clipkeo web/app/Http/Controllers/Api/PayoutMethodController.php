@@ -18,9 +18,21 @@ class PayoutMethodController extends Controller
             ], 401);
         }
 
+        $methods = $user->payoutMethods()
+            ->orderByDesc('is_primary')
+            ->orderByDesc('id')
+            ->get([
+                'id',
+                'user_id',
+                'bank_name',
+                'account_number',
+                'account_name',
+                'is_primary',
+            ]);
+
         return response()->json([
             'success' => true,
-            'data' => $user->payoutMethods()->get(),
+            'data' => $methods,
         ]);
     }
 }
