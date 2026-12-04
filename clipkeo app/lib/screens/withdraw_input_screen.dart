@@ -35,6 +35,7 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
   final WalletService _walletService = WalletService();
   String inputAmount = "0";
   List<dynamic>? _localBankList;
+  String? _bankLoadError;
 
   String _getBankLogoPath(String bankName) {
     String name = bankName.toLowerCase();
@@ -152,37 +153,43 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
   }
 
   // Fungsi untuk mengambil data segar dari API
-  void _fetchBankData() async {
-    // 1. Set jadi null biar Skeleton muncul
+  Future<void> _fetchBankData() async {
+    if (!mounted) return;
+
     setState(() {
       _localBankList = null;
+      _bankLoadError = null;
     });
 
     try {
-      List<dynamic> freshData = await _walletService.getPayoutMethods();
+      final freshData = await _walletService.getPayoutMethods();
       final pendingAttempt =
           await _walletService.getPendingWithdrawalAttempt();
 
-      if (mounted) {
-        setState(() {
-          _localBankList = freshData;
+      if (!mounted) return;
 
-          if (pendingAttempt != null) {
-            _hasPendingWithdrawalAttempt = true;
-            inputAmount = pendingAttempt['amount']?.toString() ?? '0';
-            selectedBankId = int.tryParse(
-              pendingAttempt['payout_method_id']?.toString() ?? '',
-            );
-          } else if (freshData.isNotEmpty) {
-            selectedBankId = int.tryParse(freshData[0]['id'].toString());
-          }
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        // Kalau error, anggap list kosong biar muncul pesan error (atau handling lain)
-        setState(() => _localBankList = []);
-      }
+      setState(() {
+        _localBankList = freshData;
+
+        if (pendingAttempt != null) {
+          _hasPendingWithdrawalAttempt = true;
+          inputAmount = pendingAttempt['amount']?.toString() ?? '0';
+          selectedBankId = int.tryParse(
+            pendingAttempt['payout_method_id']?.toString() ?? '',
+          );
+        } else if (freshData.isNotEmpty) {
+          selectedBankId = int.tryParse(freshData[0]['id'].toString());
+        }
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _localBankList = [];
+        _bankLoadError = error
+            .toString()
+            .replaceFirst(RegExp(r'^(Bad state: |FormatException: )'), '');
+      });
     }
   }
 
@@ -438,6 +445,8 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
     // 2. Kalau List KOSONG (Tapi bukan null), baru tampilkan Error
     // -----------------------------------------------------------
     if (_localBankList!.isEmpty) {
+      final loadFailed = _bankLoadError != null;
+
       return Container(
         padding: EdgeInsets.all(15.w),
         decoration: BoxDecoration(
@@ -445,16 +454,38 @@ class _WithdrawInputScreenState extends State<WithdrawInputScreen> {
           borderRadius: BorderRadius.circular(16.r),
           border: Border.all(color: Colors.redAccent.withOpacity(0.25)),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.error_outline, color: Colors.red),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: Text(
-                "Data Bank Kosong.\nSilahkan isi data bank terlebih dahulu.",
-                style: TextStyle(color: Colors.red[200], fontSize: 13.sp),
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.error_outline, color: Colors.red),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: Text(
+                    loadFailed
+                        ? 'Rekening belum dapat dimuat. $_bankLoadError'
+                        : 'Data bank kosong. Silakan tambahkan rekening terlebih dahulu.',
+                    style: TextStyle(color: Colors.red[200], fontSize: 13.sp),
+                  ),
+                ),
+              ],
             ),
+            if (loadFailed) ...[
+              SizedBox(height: 8.h),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: _isSubmitting ? null : _fetchBankData,
+                  icon: const Icon(Icons.refresh_rounded, size: 16),
+                  label: const Text('Coba lagi'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFFC8FF00),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       );
