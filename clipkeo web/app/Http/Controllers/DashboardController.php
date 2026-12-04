@@ -25,13 +25,6 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
 
-        // 1. Ambil data misi (yang sudah ada sebelumnya)
-        $activeBounties = \App\Models\Bounty::where('status', 'active')->get();
-
-        // 2. TAMBAHKAN INI: Ambil akun sosial milik user ini
-        // Pastikan model LinkedAccount sudah ada
-        $mySocials = \App\Models\LinkedAccount::where('user_id', $user->id)->get();
-
         /*
         |--------------------------------------------------------------------------
         | 1. LOGIKA KHUSUS ADMIN
@@ -102,7 +95,7 @@ class DashboardController extends Controller
                 ->latest()
                 ->get();
 
-            $mySocials = \App\Models\LinkedAccount::where('user_id', $user->id)->get();
+            $mySocials = LinkedAccount::where('user_id', $user->id)->get();
 
             // [UPDATE] Menambahkan 'totalSubmissions' ke view agar bisa dibaca di dashboard blade
             return view('dashboard', compact('withdrawals', 'latestBounties', 'leaderboard', 'totalSubmissions', 'mySocials'));
@@ -167,6 +160,8 @@ class DashboardController extends Controller
         |--------------------------------------------------------------------------
         | Tampilkan data dasar saja jika role belum diset.
         */
+        $mySocials = LinkedAccount::where('user_id', $user->id)->get();
+
         return view('dashboard', compact('latestBounties', 'leaderboard', 'mySocials', 'totalSubmissions'));
     }
 }
