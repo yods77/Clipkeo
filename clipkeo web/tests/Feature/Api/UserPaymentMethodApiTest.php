@@ -94,6 +94,7 @@ class UserPaymentMethodApiTest extends TestCase
         $user = User::factory()->create([
             'role' => 'clipper',
             'wallet_balance' => 100000,
+            'security_pin' => Hash::make('123456'),
         ]);
         $otherUser = User::factory()->create(['role' => 'clipper']);
 
