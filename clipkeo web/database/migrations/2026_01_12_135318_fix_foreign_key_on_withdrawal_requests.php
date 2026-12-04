@@ -13,7 +13,7 @@ return new class extends Migration
 {
     Schema::table('withdrawal_requests', function (Blueprint $table) {
         // 1. Hapus Foreign Key yang salah arah (sesuai nama error kamu)
-        $table->dropForeign('withdrawal_requests_payout_method_id_foreign');
+        $table->dropForeign(['payout_method_id']);
 
         // 2. Pasang Foreign Key baru ke tabel 'payout_methods'
         $table->foreign('payout_method_id')
