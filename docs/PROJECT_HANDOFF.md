@@ -2140,6 +2140,6 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 
 ### Validation status
 - Flutter CI completed successfully on commit `48e181ce70660a002095c8e2e054b940f82c7aaa`: analyzer completed with informational lints only, all 8 Flutter tests passed, and Android debug APK built. Artifact is attached to run `47248392843`.
-- Backend feature tests have been committed but have not yet been run in a Laravel test environment.
+- Backend Laravel API CI completed successfully on commit `fe3c27cfd07569a6aaea4122ae5e31510f8e963c`: 5 feature tests passed with 12 assertions against MySQL.
 - Backend deployment is not yet approved pending schema/foreign-key confirmation.
 - \`main\` remains unchanged; no merge has been performed.
