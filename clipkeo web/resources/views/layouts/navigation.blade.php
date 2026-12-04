@@ -69,17 +69,15 @@
                             Overview
                         </x-nav-link-custom>
 
-                        {{-- 2. Moderasi Campaign (NEW) --}}
-                        {{-- Hitung jumlah Pending Review --}}
-                        @php $pendingCount = \App\Models\Bounty::where('status', 'pending_review')->count(); @endphp
+                        {{-- 2. Moderasi Campaign --}}
 
                         <x-nav-link-custom :href="route('admin.bounties.review')" :active="request()->routeIs('admin.bounties.*')" icon="shield">
                             Moderasi
                             {{-- Tampilkan Badge Merah jika ada pending --}}
-                            @if ($pendingCount > 0)
+                            @if ($pendingBountyCount > 0)
                                 <span
                                     class="ml-1.5 bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full animate-pulse">
-                                    {{ $pendingCount }}
+                                    {{ $pendingBountyCount }}
                                 </span>
                             @endif
                         </x-nav-link-custom>
@@ -414,13 +412,12 @@
                     class="text-gray-300 hover:bg-white/5 hover:text-white border-red-500">{{ __('Overview') }}</x-responsive-nav-link>
 
                 {{-- Menu Moderasi Mobile --}}
-                @php $pendingBounties = \App\Models\Bounty::where('status', 'pending_review')->count(); @endphp
                 <x-responsive-nav-link :href="route('admin.bounties.review')" :active="request()->routeIs('admin.bounties.*')"
                     class="text-gray-300 hover:bg-white/5 hover:text-white border-red-500 flex justify-between items-center">
                     {{ __('Moderasi Campaign') }}
-                    @if ($pendingBounties > 0)
+                    @if ($pendingBountyCount > 0)
                         <span
-                            class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{{ $pendingBounties }}</span>
+                            class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{{ $pendingBountyCount }}</span>
                     @endif
                 </x-responsive-nav-link>
 
