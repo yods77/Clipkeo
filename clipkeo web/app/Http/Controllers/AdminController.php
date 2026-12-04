@@ -39,24 +39,22 @@ class AdminController extends Controller
         $totalEscrowFunds = $totalUserBalances + $totalEscrowBounties;
 
         // --- 2. DATA TABEL ---
-        $latestWithdrawals = WithdrawalRequest::with('user')->where('status', 'pending')->latest()->take(5)->get();
-        $pendingWithdrawals = WithdrawalRequest::with('user')->where('status', 'pending')->latest()->get();
-        $recentTransactions = Transaction::with('user')->latest()->take(10)->get();
-        $pendingDeposits = Deposit::with('user')->where('status', 'pending')->latest()->get();
+        // Dashboard hanya menampilkan 10 permintaan terbaru agar tidak memuat
+        // seluruh antrean pending ke memori pada setiap kunjungan admin.
+        $pendingWithdrawals = WithdrawalRequest::with('user')
+            ->where('status', 'pending')
+            ->latest()
+            ->take(10)
+            ->get();
 
-        // --- 3. DATA CHART (VERSI PHP - ANTI GAGAL) ---
-        // Kita ambil data mentahnya saja, lalu hitung pakai logika PHP
-        $allTransactions = Transaction::select('type', 'amount')->get();
-
-        // Grouping berdasarkan 'type' dan jumlahkan 'amount' (absolute)
-        $groupedData = $allTransactions->groupBy('type')->map(function ($row) {
-            return $row->sum(function ($item) {
-                return abs($item->amount); // Paksa jadi positif biar chart muncul
-            });
-        });
-
-        // Konversi ke format Array untuk Chart
-        $chartData = $groupedData->toArray();
+        // Agregasikan transaksi di database. Jangan memuat seluruh baris transaksi
+        // ke PHP hanya untuk menghitung total per jenis transaksi.
+        $chartData = Transaction::query()
+            ->select('type')
+            ->selectRaw('SUM(ABS(amount)) AS total')
+            ->groupBy('type')
+            ->pluck('total', 'type')
+            ->toArray();
 
         // Pisahkan Label dan Series
         $rawLabels = array_keys($chartData);
@@ -80,9 +78,6 @@ class AdminController extends Controller
             'totalUserBalances', 
             'totalEscrowBounties', 
             'totalEscrowFunds',
-            'latestWithdrawals',
-            'recentTransactions',
-            'pendingDeposits',
             'pendingWithdrawals',
             'chartLabels',
             'chartSeries',
