@@ -2139,7 +2139,7 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - The current production-baseline API still does not enforce the mobile client's persisted idempotency key server-side. Porting the newer ledger/idempotency implementation requires checking whether \`withdrawal_requests.idempotency_key\`, \`transactions.withdrawal_request_id\`, and the \`withdrawal_refund\` enum value already exist in production.
 
 ### Validation status
-- Flutter CI run is in progress; verify analyzer, tests, and Android debug APK build before claiming success.
+- Flutter CI completed successfully on commit `48e181ce70660a002095c8e2e054b940f82c7aaa`: analyzer completed with informational lints only, all 8 Flutter tests passed, and Android debug APK built. Artifact is attached to run `47248392843`.
 - Backend feature tests have been committed but have not yet been run in a Laravel test environment.
 - Backend deployment is not yet approved pending schema/foreign-key confirmation.
 - \`main\` remains unchanged; no merge has been performed.
