@@ -2143,3 +2143,36 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Backend Laravel API CI completed successfully on commit `fe3c27cfd07569a6aaea4122ae5e31510f8e963c`: 5 feature tests passed with 12 assertions against MySQL.
 - Backend deployment is not yet approved pending schema/foreign-key confirmation.
 - \`main\` remains unchanged; no merge has been performed.
+
+## 50. TiDB payout schema verified and withdrawal integration corrected (2026-12-04)
+
+### Correction to the initial bank-table assumption
+The first report referred to `user_payment_methods`. The owner subsequently supplied live TiDB DDL and aggregate counts. The confirmed active source is **`payout_methods`**, not `user_payment_methods`:
+
+- `user_payout_methods`: 0 rows.
+- `payout_methods`: 2 rows.
+- `withdrawal_requests`: 8 rows.
+- Matching withdrawal rows through `user_payout_methods`: 0.
+- Matching withdrawal rows through `payout_methods`: 8.
+- `withdrawal_requests.payout_method_id` references `payout_methods.id`.
+- `payout_methods` stores `user_id`, `bank_name`, `account_number`, `account_name`, and `is_primary`.
+- `withdrawal_requests` has a per-user unique idempotency key.
+- `transactions.withdrawal_request_id` is unique and references the withdrawal request; `withdrawal_refund` is an allowed transaction type.
+
+The earlier assumption that the live source was `user_payment_methods` was incorrect. Do not use that table name for the live payout integration. The existing foreign key is already correct; **no production migration or table alteration is required**.
+
+### Current code direction
+- Continue the Android + payout/withdrawal integration on `fix/android-api-connectivity`.
+- `PayoutMethod` now explicitly maps to `payout_methods`.
+- `PayoutMethodController` reads only the authenticated user's methods, ordered primary-first, and returns the bank fields consumed by Flutter.
+- The API withdrawal uses the same `payout_methods` table, verifies method ownership and PIN server-side, requires a UUID idempotency key, and records the withdrawal ledger through `WithdrawalLedgerService`.
+- The Android service sends the Sanctum bearer token, PIN, and persisted idempotency key. It preserves the same key after an uncertain network result.
+- The web withdrawal and Xendit approval path use the same `PayoutMethod` model.
+- The intermediate branch `fix/api-user-payment-methods` contains the incorrect `user_payment_methods` mapping and a less complete withdrawal path. **Do not deploy it as-is.**
+
+### Tests and safety
+- Added `PayoutMethodApiTest` for authenticated account isolation, the active `payout_methods` source, the empty legacy `user_payout_methods` table, and the wallet dashboard response.
+- Added MySQL 8 CI on `fix/android-api-connectivity` for payout API, withdrawal idempotency, and PIN feature tests.
+- No production database changes have been made.
+- Before a live Android withdrawal test, verify the `user_id` on the two payout rows matches the authenticated Android user's ID. Aggregate counts and foreign-key joins do not establish which account owns each bank row.
+- Keep `main` unchanged. Do not merge or deploy until CI is green and the payout-row ownership check is complete.
