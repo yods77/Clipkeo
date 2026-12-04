@@ -64,7 +64,7 @@ class WalletController extends Controller
         // 1. Validasi Input Dasar
         $request->validate([
             'amount' => 'required|numeric|min:50000',
-            'payout_method_id' => 'required|exists:payout_methods,id',
+            'payout_method_id' => 'required|exists:user_payment_methods,id',
         ]);
 
         // 2. Cek Kecukupan Saldo
