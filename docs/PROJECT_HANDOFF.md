@@ -2170,6 +2170,8 @@ The earlier assumption that the live source was `user_payment_methods` was incor
 - The web withdrawal and Xendit approval path use the same `PayoutMethod` model.
 - The intermediate branch `fix/api-user-payment-methods` contains the incorrect `user_payment_methods` mapping and a less complete withdrawal path. **Do not deploy it as-is.**
 
+- Laravel API CI run `47263695742` succeeded on MySQL 8: 8 tests passed, 48 assertions. Covered `PayoutMethodApiTest`, `WalletWithdrawalIdempotencyTest`, and `WalletWithdrawalPinTest`; tested code/workflow commit `9ec37bb552fdf6b1d7cd816b0452dc07bb80f730`.
+- Flutter Android CI run `47248392843` succeeded: 8 Flutter tests passed and the Android debug APK was built. No Flutter source changed after that validation.
 ### Tests and safety
 - Added `PayoutMethodApiTest` for authenticated account isolation, the active `payout_methods` source, the empty legacy `user_payout_methods` table, and the wallet dashboard response.
 - Added MySQL 8 CI on `fix/android-api-connectivity` for payout API, withdrawal idempotency, and PIN feature tests.
