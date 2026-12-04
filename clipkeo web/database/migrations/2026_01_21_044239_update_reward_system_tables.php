@@ -22,7 +22,9 @@ return new class extends Migration
 
         // Mengubah ENUM strategi reward: Hapus top_3 & equal_time, sisakan performance & cpm
         // Kita pakai Raw SQL agar lebih aman dan kompatibel
-        DB::statement("ALTER TABLE bounties MODIFY COLUMN distribution_strategy ENUM('performance_tiered', 'cpm') NOT NULL DEFAULT 'performance_tiered'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE bounties MODIFY COLUMN distribution_strategy ENUM('performance_tiered', 'cpm') NOT NULL DEFAULT 'performance_tiered'");
+        }
 
 
         // 2. UPDATE TABEL SUBMISSIONS (Setoran Video)
@@ -48,7 +50,9 @@ return new class extends Migration
         });
 
         // Rollback tabel bounties (Kembalikan ke enum lama)
-        DB::statement("ALTER TABLE bounties MODIFY COLUMN distribution_strategy ENUM('performance_tiered', 'top_3_tiered', 'equal_time') NOT NULL DEFAULT 'performance_tiered'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE bounties MODIFY COLUMN distribution_strategy ENUM('performance_tiered', 'top_3_tiered', 'equal_time') NOT NULL DEFAULT 'performance_tiered'");
+        }
         
         Schema::table('bounties', function (Blueprint $table) {
             $table->dropColumn('rate_per_view');
