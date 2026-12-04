@@ -647,7 +647,7 @@ Route::get('/wallet/dashboard', function (Request $request) {
 Route::get('/campaigns', [BountyController::class, 'index']);
 Route::get('/categories', [BountyController::class, 'getCategories']);
 Route::get('/leaderboard', [LeaderboardController::class, 'index']);
-Route::get('/payout-methods', [PayoutMethodController::class, 'index']);
+Route::get('/payout-methods', [PayoutMethodController::class, 'index'])->middleware('auth:sanctum');
 
 Route::get('/cek-koneksi-cloud', function() {
     return response()->json([
