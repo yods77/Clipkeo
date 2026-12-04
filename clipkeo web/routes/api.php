@@ -206,90 +206,7 @@ Route::get('/wallet/withdrawals/{id}', function (Request $request, $id) {
 })->middleware('auth:sanctum');
 
 
-Route::get('/campaigns', function () {
-    try {
-        // 1. Ambil data Bounty yang statusnya 'active'
-        // 2. Gunakan 'with' untuk mengambil data penerbit (publisher)
-        //    PENTING: Pastikan di model Bounty.php ada fungsi 'public function publisher()'
-
-        $campaigns = Bounty::with('publisher')
-            ->where('status', 'active')
-            ->latest() // Urutkan dari yang terbaru
-            ->get()
-            ->map(function ($bounty) {
-                // 3. Modifikasi Data Sedikit agar enak dipakai di Flutter
-                return [
-                    'id' => $bounty->id,
-                    'title' => $bounty->title,
-                    'category' => $bounty->category,
-
-                    // Buat URL Gambar Lengkap (http://...)
-                    // Ganti 'storage/' jika folder simpannya beda
-                    'thumbnail_url' => $bounty->image_url,
-
-                    'brand_name' => $bounty->publisher ? $bounty->publisher->name : 'Unknown Brand',
-                    'brand_avatar' => $bounty->publisher ? $bounty->publisher->avatar : null, // Sesuaikan nama kolom avatar di tabel user
-    
-                    'remaining_budget' => (double) $bounty->remaining_budget,
-                    'total_budget' => (double) $bounty->reward_amount,
-                    'min_views' => $bounty->min_views,
-                    'status' => $bounty->status,
-                    'deadline' => $bounty->deadline_at,
-                    'published_at' => $bounty->created_at->diffForHumans(), // Contoh: "2 hours ago"
-                ];
-            });
-
-        return response()->json([
-            'status' => 'success',
-            'data' => $campaigns
-        ]);
-
-    } catch (\Exception $e) {
-        return response()->json([
-            'status' => 'error',
-            'message' => 'Gagal mengambil data: ' . $e->getMessage()
-        ], 500);
-    }
-});
-
 // --- 1. API GET DETAIL CAMPAIGN (LENGKAP) ---
-Route::get('/campaigns/{id}', function ($id) {
-    try {
-        $bounty = Bounty::with('publisher')->find($id);
-
-        if (!$bounty) {
-            return response()->json(['status' => 'error', 'message' => 'Campaign tidak ditemukan'], 404);
-        }
-
-        // Format data agar mudah dibaca Flutter
-        $data = [
-            'id' => $bounty->id,
-            'title' => $bounty->title,
-            'description' => $bounty->description, // Deskripsi panjang
-            'company' => $bounty->publisher ? $bounty->publisher->name : 'Unknown',
-            'company_avatar' => $bounty->publisher ? $bounty->publisher->avatar : null,
-            'category' => $bounty->category,
-            'platform' => $bounty->platform, // Array: ['tiktok', 'instagram']
-            'thumbnail' => $bounty->image_url,
-            'source_link' => $bounty->source_link,
-            'deadline' => $bounty->deadline_at ? $bounty->deadline_at->format('d M Y') : '-',
-            'published_at' => $bounty->created_at->diffForHumans(),
-            'applicants' => $bounty->submissions->count(), // Jumlah pelamar
-            'total_budget' => (double) $bounty->reward_amount, // Total Awal 
-            'remaining_budget' => (double) $bounty->remaining_budget,
-            'min_views' => $bounty->min_views,
-            'rules' => $bounty->rules, // JSON Tiers (Target Views & Reward)
-            'required_hashtags' => $bounty->required_hashtags ?? "#Clipsquad #Cuan", // <--- TAMBAHAN
-            'verification_code' => "CS-" . rand(1000, 9999),
-            'status' => $bounty->status,
-        ];
-
-        return response()->json(['status' => 'success', 'data' => $data]);
-    } catch (\Exception $e) {
-        return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
-    }
-});
-
 // --- 2. API POST SUBMISSION (UPLOAD BUKTI) ---
 Route::post('/campaigns/{id}/submit', function (Request $request, $id) {
     // 1. FUNGSI PEMBANTU (Helper) untuk Ekstrak ID
@@ -666,6 +583,7 @@ Route::get('/wallet/dashboard', function (Request $request) {
 
 
 Route::get('/campaigns', [BountyController::class, 'index']);
+Route::get('/campaigns/{id}', [BountyController::class, 'show']);
 Route::get('/categories', [BountyController::class, 'getCategories']);
 Route::get('/leaderboard', [LeaderboardController::class, 'index']);
 Route::get('/payout-methods', [PayoutMethodController::class, 'index'])->middleware('auth:sanctum');
