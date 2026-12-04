@@ -2188,3 +2188,12 @@ The earlier assumption that the live source was `user_payment_methods` was incor
 - Added four regression tests in WalletWithdrawalPinTest for first setup, repeat setup, unauthenticated API setup, and web setup. The existing MySQL API CI filter includes this test class; check the new run before claiming tests passed.
 - No schema, payout fees, ledger, balance, or deployment changes. The production payout-row ownership check and live controlled regression remain outstanding.
 - Deployment branch and integration branch have diverged; do not deploy the integration branch wholesale or merge automatically. Compare and reconcile production fixes individually (including the withdrawal detail endpoint and paid_at cast) before rollout.
+
+
+## 52. Payout ownership production-baseline patch and PIN CI correction (2026-12-04)
+
+- Owner clarified that the bank table is `payout_methods`, consistent with section 50. No schema change is needed for the reported bank-list defect.
+- Deployment baseline `fix/admin-dashboard-db-timeout` still requires client query user_id for GET /api/payout-methods despite Android sending a bearer token; the route is public. A separate targeted branch `fix/payout-methods-owner-auth`, commit `0a4e7dd169e4bbde83f3515e0041408f6ae4de66`, fixes the list route with Sanctum authentication and token-owner filtering and adds isolated API tests. The new branch preserves the deployment baseline and is not a wholesale integration merge. Do not deploy without review and controlled regression. This patch alone does not add PIN/idempotency protections to the production withdrawal handler.
+- Previous PIN CI run 47341967754 failed: SecurityPinController::show() used $request without declaring the Request argument. Corrected method signature and retained all regression tests. New CI result must be checked.
+- Live TiDB user ownership has not been verified. Compare the affected Android user's ID with payout_methods.user_id using read-only SQL. Do not share account numbers or bearer tokens.
+- No merge to main, no database change, no production deployment requested.

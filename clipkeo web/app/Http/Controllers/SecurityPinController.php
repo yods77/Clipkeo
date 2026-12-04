@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Hash;
 class SecurityPinController extends Controller
 {
     // Tampilkan Form
-    public function show()
+    public function show(Request $request)
     {
         if ($request->user()->security_pin !== null) {
             return redirect()->route('dashboard');
