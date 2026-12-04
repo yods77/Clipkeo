@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\PinResetController;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 use Cloudinary\Cloudinary;
 
@@ -345,13 +346,27 @@ Route::post('/campaigns/{id}/submit', function (Request $request, $id) {
         return null;
     };
 
+    // Identitas clipper selalu berasal dari Sanctum token, bukan dari payload
+    // yang dapat dimanipulasi oleh client.
+    $user = $request->user();
+    if (!$user) {
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Unauthenticated.',
+        ], 401);
+    }
+
     // 2. VALIDASI AWAL
     $validator = Validator::make($request->all(), [
-        'user_id' => 'required',
         'video_link' => 'required|url',
-        'current_views' => 'required|integer',
+        'current_views' => 'required|integer|min:0',
         'analytics_file' => 'required|file|max:102400',
-        'linked_account_id' => 'required|exists:linked_accounts,id',
+        'linked_account_id' => [
+            'required',
+            'integer',
+            Rule::exists('linked_accounts', 'id')
+                ->where(fn ($query) => $query->where('user_id', $user->id)),
+        ],
     ]);
 
     if ($validator->fails()) {
@@ -359,7 +374,13 @@ Route::post('/campaigns/{id}/submit', function (Request $request, $id) {
     }
 
     try {
-        $bounty = Bounty::find($id);
+        $bounty = Bounty::where('status', 'active')->find($id);
+        if (!$bounty) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Campaign tidak ditemukan atau sudah tidak aktif.',
+            ], 404);
+        }
 
         // 3. PANGGIL POLISI (Gunakan variabel $extractId)
         $result = $extractId($request->video_link);
@@ -414,7 +435,7 @@ Route::post('/campaigns/{id}/submit', function (Request $request, $id) {
 
         if ($existing) {
             // JIKA PEMILIK BEDA -> BLOKIR (ANTI-TIKUNG)
-            if ($existing->clipper_id != $request->user_id) {
+            if ($existing->clipper_id != $user->id) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Link video ini sudah diklaim clipper lain. Gunakan video original milikmu sendiri!'
@@ -472,7 +493,7 @@ if ($request->hasFile('analytics_file')) {
         $submission = Submission::updateOrCreate(
             [
                 'video_id' => $videoId, // Cari berdasarkan ID ini
-                'clipper_id' => $request->user_id
+                'clipper_id' => $user->id
             ],
             [
                 'bounty_id' => $id,
@@ -507,7 +528,7 @@ if ($request->hasFile('analytics_file')) {
         Log::error("GAGAL SUBMIT: " . $e->getMessage());
         return response()->json(['status' => 'error', 'message' => 'Server Crash: ' . $e->getMessage()], 500);
     }
-});
+})->middleware('auth:sanctum');
 
 Route::get('/cek-config', function () {
     return response()->json([
