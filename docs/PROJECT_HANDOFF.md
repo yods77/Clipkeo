@@ -2090,3 +2090,56 @@ After installing the responsive-size update, the owner confirmed the overflow wa
 - Updated `.github/workflows/flutter-android-ci.yml` to pin Flutter 3.38.7 to match the project's recorded toolchain. A fresh CI run is expected from this workflow update; verify its final status before reporting APK build success.
 - Physical-device visual review remains required for background crop, contrast, small-screen layout, long campaign titles, missing images, reward/minimum-view text, budget progress, and the detail action.
 
+
+
+## 49. Android–Website API Connectivity Audit and Withdrawal Bank Fix (2026-12-04)
+
+### Owner request
+- Connect the Android application pages consistently to the deployed Laravel website/API.
+- First reported defect: withdrawal screen says bank data is missing even though the owner can see records in the database table \`user_payment_methods\`.
+- Keep all work off \`main\`; do not merge without explicit approval.
+
+### Findings
+- Android's previous \`AppConfig\` pointed to the developer LAN address \`192.168.18.3:8000\`, not the deployed HTTPS website.
+- Android requests \`GET /payout-methods\` with a Sanctum bearer token and does not send a \`user_id\` query parameter.
+- The production-baseline API controller required a \`user_id\` query parameter and read \`payout_methods\`.
+- The API withdrawal validator also checked \`payout_methods\`.
+- The withdrawal page previously converted every API failure into an empty bank list, hiding 401/400/500 responses as "Data Bank Kosong".
+- Campaign submission sent no \`user_id\` from Flutter, while the API required and trusted a client-supplied \`user_id\`; the route was not protected by Sanctum.
+- The API file declared duplicate legacy campaign list/detail handlers with response fields that did not match the Flutter campaign contract.
+- Login request logging included the full request payload, including the password.
+
+### Android implementation branch
+- Branch: \`fix/android-api-connectivity\`.
+- \`AppConfig\` now defaults to \`https://clipkeo-demo.vercel.app/api\` and uses \`https://clipkeo-demo.vercel.app\` for website/storage URLs.
+- Local development remains possible using \`CLIPKEO_API_BASE_URL\` and \`CLIPKEO_WEB_BASE_URL\` Dart defines.
+- \`WalletService.getPayoutMethods()\` now throws an actionable error on non-200, malformed, or unauthenticated responses instead of silently returning an empty list.
+- Withdrawal screen distinguishes a genuine empty bank list from an API loading failure and includes a retry action.
+- Added payout API tests to \`wallet_service_test.dart\`.
+- Flutter CI workflow now also runs on \`fix/android-api-connectivity\`.
+- Added \`docs/API_INTEGRATION_AUDIT.md\` with the endpoint inventory and integration findings.
+
+### Backend implementation branch
+- Branch: \`fix/api-user-payment-methods\`, based on the deployed admin-timeout fix branch.
+- \`PayoutMethod\` now explicitly maps to \`user_payment_methods\`.
+- \`GET /payout-methods\` now requires Sanctum and resolves records using the authenticated user, not a query-string \`user_id\`.
+- API and web withdrawal validators now check \`user_payment_methods\`.
+- Web withdrawal checks that the selected payment method belongs to the authenticated user.
+- API withdrawal verifies the six-digit PIN server-side and is rate-limited.
+- Campaign submission now requires Sanctum, derives clipper identity from the authenticated user, validates that the linked account belongs to that user, and rejects missing/inactive campaigns.
+- Campaign list/detail routes now use \`Api\\BountyController@index\` and \`Api\\BountyController@show\` with one route per endpoint.
+- Login logging no longer records request payloads, email addresses, passwords, or tokens.
+- Added feature tests for payout-method ownership, wallet response, PIN verification, and submission authentication.
+
+### Critical deployment gate — database schema confirmation
+- The live owner-reported table is named \`user_payment_methods\`, but repository history contains older references to \`user_payout_methods\` and \`payout_methods\`.
+- The historical \`withdrawal_requests.payout_method_id\` foreign key was also changed in a migration to reference \`payout_methods\`.
+- Before deploying the backend branch, confirm the actual columns in \`user_payment_methods\` and the live foreign-key target for \`withdrawal_requests.payout_method_id\`.
+- Do not run a migration or alter existing bank/withdrawal rows until this is confirmed.
+- The current production-baseline API still does not enforce the mobile client's persisted idempotency key server-side. Porting the newer ledger/idempotency implementation requires checking whether \`withdrawal_requests.idempotency_key\`, \`transactions.withdrawal_request_id\`, and the \`withdrawal_refund\` enum value already exist in production.
+
+### Validation status
+- Flutter CI run is in progress; verify analyzer, tests, and Android debug APK build before claiming success.
+- Backend feature tests have been committed but have not yet been run in a Laravel test environment.
+- Backend deployment is not yet approved pending schema/foreign-key confirmation.
+- \`main\` remains unchanged; no merge has been performed.
