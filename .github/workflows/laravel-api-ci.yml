@@ -1,0 +1,83 @@
+name: Laravel API CI
+
+on:
+  push:
+    branches:
+      - fix/android-api-connectivity
+    paths:
+      - "clipkeo web/**"
+      - ".github/workflows/laravel-api-ci.yml"
+  pull_request:
+    branches:
+      - fix/android-api-connectivity
+    paths:
+      - "clipkeo web/**"
+      - ".github/workflows/laravel-api-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: laravel-api-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wallet-api-tests:
+    name: Payout and withdrawal API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: secret
+          MYSQL_DATABASE: clipkeo_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -psecret"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    defaults:
+      run:
+        working-directory: clipkeo web
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: clipkeo_test
+      DB_USERNAME: root
+      DB_PASSWORD: secret
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, gd, intl, mbstring, pdo_mysql, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Prepare test environment
+        run: cp .env.example .env
+
+      - name: Generate application key
+        run: php artisan key:generate
+
+      - name: Run payout and withdrawal API tests
+        run: php artisan test --filter="PayoutMethodApiTest|WalletWithdrawalIdempotencyTest|WalletWithdrawalPinTest"
