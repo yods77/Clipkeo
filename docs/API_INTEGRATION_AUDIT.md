@@ -114,3 +114,52 @@ Changed on \`fix/api-user-payment-methods\`:
 - Backend feature tests were added but have not yet been executed against a local Laravel test environment.
 - Backend deployment is pending confirmation of the live payment-method table structure and foreign-key relationship.
 - Do not merge either branch to \`main\` without review and owner approval.
+
+## 7. TiDB production schema confirmation — 2026-12-04
+
+This section supersedes the earlier assumption in section 1 that the live bank records were in `user_payment_methods`.
+
+The owner supplied live TiDB `SHOW CREATE TABLE` output and count/join results:
+
+| Check | Result |
+|---|---:|
+| `user_payout_methods` rows | 0 |
+| `payout_methods` rows | 2 |
+| `withdrawal_requests` rows | 8 |
+| Withdrawals matching `user_payout_methods` | 0 |
+| Withdrawals matching `payout_methods` | 8 |
+
+The live DDL confirms:
+
+- `payout_methods` columns include `id`, `user_id`, `bank_name`, `account_number`, `account_name`, and `is_primary`.
+- `withdrawal_requests.payout_method_id` has a foreign key to `payout_methods.id` with `ON DELETE CASCADE`.
+- `withdrawal_requests` contains `idempotency_key` and a unique key on (`user_id`, `idempotency_key`).
+- `transactions.withdrawal_request_id` is unique and references `withdrawal_requests.id` with `ON DELETE SET NULL`.
+- The `transactions.type` enum includes `withdrawal_refund`.
+
+**Confirmed source of truth:** `payout_methods`. The earlier `user_payment_methods` assumption was incorrect; `user_payout_methods` exists but has zero rows in the supplied count result.
+
+### Code alignment
+
+Continue the payout/withdrawal integration on `fix/android-api-connectivity`:
+
+- `PayoutMethod` explicitly maps to `payout_methods`.
+- `GET /payout-methods` reads through the authenticated user's `payoutMethods` relationship and returns only the bank fields required by Android.
+- The API withdrawal validates `exists:payout_methods,id`, verifies ownership against the authenticated user, verifies the PIN server-side, and requires a UUID `Idempotency-Key`.
+- The API withdrawal uses a row lock and `WithdrawalLedgerService` so an ambiguous retry cannot debit the same request twice.
+- The web withdrawal form and Xendit approval path use the same `PayoutMethod` model/table.
+- The Android wallet service sends the bearer token, PIN, and persisted idempotency key; it reuses the key after an uncertain response.
+
+The intermediate branch `fix/api-user-payment-methods` was built from the incorrect `user_payment_methods` assumption and does not contain the same server-side ledger/idempotency implementation. **Do not deploy that branch as-is.**
+
+### Database safety
+
+- No TiDB schema change is required based on the supplied DDL.
+- Do not create, rename, drop, or copy payout tables.
+- Do not alter the existing `withdrawal_requests.payout_method_id` foreign key; the live FK already targets the populated `payout_methods` table.
+- Before the first live app test, verify that the two `payout_methods.user_id` values include the ID of the currently authenticated Android account. The aggregate counts alone do not prove ownership.
+
+### Validation added
+
+- `PayoutMethodApiTest` verifies authenticated-user isolation, confirms the endpoint reads `payout_methods` rather than the empty legacy `user_payout_methods` table, and checks the wallet dashboard bank payload.
+- A MySQL 8 GitHub Actions workflow now runs `PayoutMethodApiTest`, `WalletWithdrawalIdempotencyTest`, and `WalletWithdrawalPinTest` on `fix/android-api-connectivity`.
