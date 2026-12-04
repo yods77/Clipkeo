@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/android-ui-ux-refresh
+      - fix/android-api-connectivity
     paths:
       - "clipkeo app/**"
       - ".github/workflows/flutter-android-ci.yml"
