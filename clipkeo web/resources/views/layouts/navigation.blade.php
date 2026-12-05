@@ -17,8 +17,7 @@
             <div class="flex-shrink-0 flex items-center">
                 <a href="{{ url('/') }}" class="flex items-center gap-3 group">
                     {{-- Logo Image --}}
-                    <img src="{{ asset('images/logo_black.png') }}" alt="Clipkeo"
-                        class="w-20 h-20 object-contain drop-shadow-[0_0_15px_rgba(216,255,21,0.4)] group-hover:drop-shadow-[0_0_25px_rgba(216,255,21,0.8)] transition-all duration-500 group-hover:scale-110">
+                    <x-clipkeo-brand :tone="request()->routeIs('admin.dashboard') ? 'light' : 'dark'" size="nav" />
                 </a>
             </div>
 

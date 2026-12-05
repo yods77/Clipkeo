@@ -9,7 +9,6 @@ body:has(#ck-admin-dashboard) nav .card-timbul-nav { background:#252c38!importan
 body:has(#ck-admin-dashboard) nav .nav-item-active { background:#c7fa36!important; color:#141922!important; box-shadow:none!important; }
 body:has(#ck-admin-dashboard) nav .card-timbul-nav a:not(.nav-item-active) { color:#c1c9d3!important; }
 body:has(#ck-admin-dashboard) nav .card-timbul-nav a { padding-left:16px;padding-right:16px;letter-spacing:.02em; }
-body:has(#ck-admin-dashboard) nav img[alt="Clipkeo"] { background:#fff;border-radius:14px;width:56px;height:56px;padding:5px;filter:none!important; }
 #ck-admin-dashboard { --ck-ink:#eff3f8;--ck-muted:#a6afbd;--ck-lime:#c7fa36; color:var(--ck-ink); min-height:100vh;padding:112px 24px 44px;background:radial-gradient(ellipse at 12% 0%,#263140 0,transparent 48%),#141922;font-family:inherit; }
 #ck-admin-dashboard * { box-sizing:border-box; }
 #ck-admin-dashboard .ck-admin-inner { max-width:1480px;margin:auto;display:grid;gap:18px; }

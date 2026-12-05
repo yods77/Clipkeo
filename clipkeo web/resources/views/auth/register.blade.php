@@ -2,6 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
 
 <head>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand/clipkeo-mark.svg') }}">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Daftar - ClipSquad</title>
@@ -227,6 +228,7 @@
 
             <div class="w-full max-w-md px-8 py-12 relative z-10">
                 <div class="mb-8">
+                    <a href="{{ url('/') }}" class="inline-flex mb-6"><x-clipkeo-brand tone="light" size="auth" /></a>
                     <h2 class="text-3xl font-bold text-white mb-2">Create Account</h2>
                     <p class="text-sm text-gray-400">Pilih peran dan mulai perjalananmu.</p>
                 </div>

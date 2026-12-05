@@ -2,6 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand/clipkeo-mark.svg') }}">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Pilih Role - ClipSquad</title>
@@ -59,10 +60,7 @@
         {{-- Fake Navbar --}}
         <div class="max-w-7xl mx-auto px-6 h-24 flex justify-between items-center opacity-50">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-gradient-to-br from-red-600 to-red-800 rounded-xl flex items-center justify-center border border-red-500/20">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                </div>
-                <span class="font-bold text-2xl tracking-tight text-white">Clipkeo</span>
+                <x-clipkeo-brand tone="light" size="nav" />
             </div>
         </div>
 
@@ -100,6 +98,7 @@
                 
                 {{-- Modal Header (Compact) --}}
                 <div class="text-center mb-6">
+                    <div class="flex justify-center mb-5"><x-clipkeo-brand tone="light" size="auth" /></div>
                     <h2 class="text-2xl md:text-3xl font-black text-white tracking-tight mb-2">Final Step: Who are you?</h2>
                     <p class="text-sm text-gray-400">Pilih peran utama Anda untuk menyesuaikan dashboard.</p>
                 </div>

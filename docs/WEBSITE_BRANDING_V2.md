@@ -1,0 +1,5 @@
+# Website branding update — 2026-12-05
+
+User supplied Teks.svg (wordmark), clipkeo_logo.svg (mark), and clipkeo.svg (combined composition reference). Used existing verified Git blobs from the Android UI branch matching the submitted mark exactly except final newline (68dad432d4eca38104640e296793deac9265e935) and wordmark exactly except cropped root viewport (95b7ced1c53664063ed46a980e5258c5c903b52d). The original symbol is unchanged; the white wordmark is rendered dark on light backgrounds. The large combined SVG contains embedded raster data and is not needed for responsive web lockups.
+
+Shared Blade brand component covers landing navigation/footer, shared authenticated navigation/footer for all roles, guest layouts, direct login/register, role selection and PIN setup. Favicon uses the SVG symbol. Existing bank, social platform and partner logos are not replaced; external email artwork is outside the website scope. No changes to Android, business logic, database, or production. Verify visual layout on mobile and desktop across roles using preview before release.

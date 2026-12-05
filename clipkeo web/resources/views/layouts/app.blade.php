@@ -2,6 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand/clipkeo-mark.svg') }}">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -164,8 +165,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
                     <div class="col-span-1 md:col-span-2">
                         <div class="flex items-center gap-3">
-                            <img src="{{ asset('images/logo.png') }}" alt="Clipkeo Logo"
-                                class="w-20 h-20 object-contain drop-shadow-[0_0_15px_rgba(216,255,21,0.5)]">
+                            <x-clipkeo-brand tone="light" size="footer" />
                         </div>
                         <p class="text-gray-400 text-sm max-w-xs leading-relaxed font-light">
                             Platform terbaik untuk menghubungkan Brand dan Clipper kreatif untuk konten viral di seluruh

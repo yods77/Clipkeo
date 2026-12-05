@@ -6,9 +6,7 @@
         {{-- 1. LOGO KIRI ATAS                                --}}
         {{-- ================================================= --}}
         <div class="absolute top-6 left-6 z-50 flex items-center gap-3">
-            <img src="{{ asset('images/logo.png') }}" 
-                 alt="Logo" 
-                 class="w-20 h-20 object-contain drop-shadow-[0_0_15px_rgba(216,255,21,0.6)]">
+            <x-clipkeo-brand tone="light" size="nav" />
         </div>
 
         {{-- ================================================= --}}

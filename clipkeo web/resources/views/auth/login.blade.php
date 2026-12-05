@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand/clipkeo-mark.svg') }}">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk - ClipSquad</title>
@@ -31,7 +32,7 @@
 
             <div class="relative z-10 text-center px-12">
                 <div class="mb-8 inline-flex p-4 bg-white/10 backdrop-blur-lg rounded-[2rem] shadow-2xl border border-white/20">
-                    <svg class="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    <x-clipkeo-brand tone="light" size="auth" />
                 </div>
                 <h2 class="text-4xl font-black text-white mb-4 tracking-tight">Craft Your Viral.</h2>
                 <p class="text-indigo-100 text-lg leading-relaxed font-light">
@@ -56,6 +57,7 @@
             <div class="w-full max-w-md space-y-8">
                 
                 <div class="text-center lg:text-left">
+                    <a href="{{ url('/') }}" class="inline-flex mb-6 lg:hidden"><x-clipkeo-brand tone="dark" size="auth" /></a>
                     <h2 class="text-3xl font-black text-gray-900 tracking-tight">Selamat Datang! 👋</h2>
                     <p class="text-gray-500 mt-2">Masuk untuk mengelola misi dan saldo Anda.</p>
                 </div>

@@ -2,6 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 
 <head>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand/clipkeo-mark.svg') }}">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name', 'ClipSquad') }} - The Future of Viral Marketing</title>
@@ -170,8 +171,7 @@
                 <div class="flex items-center gap-3">
                     {{-- LOGO IMAGE --}}
                     {{-- Pastikan file ada di folder: public/images/logo.png --}}
-                    <img src="{{ asset('images/logo.png') }}" alt="Clipkeo Logo"
-                        class="w-20 h-20 object-contain drop-shadow-[0_0_15px_rgba(216,255,21,0.5)]">
+                    <x-clipkeo-brand tone="light" size="nav" />
                 </div>
 
                 <div class="hidden md:flex items-center gap-8">
@@ -1771,8 +1771,7 @@
                     <div class="flex items-center gap-3">
                         {{-- LOGO IMAGE --}}
                         {{-- Pastikan file ada di folder: public/images/logo.png --}}
-                        <img src="{{ asset('images/logo.png') }}" alt="Clipkeo Logo"
-                            class="w-20 h-20 object-contain drop-shadow-[0_0_15px_rgba(216,255,21,0.5)]">
+                        <x-clipkeo-brand tone="light" size="footer" />
                     </div>
                     <p class="text-gray-400 text-sm leading-relaxed max-w-sm">
                         Platform ekosistem konten kreator #1 di Indonesia. Kami menghubungkan brand dengan ribuan
