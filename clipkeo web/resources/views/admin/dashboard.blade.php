@@ -1,75 +1,5 @@
 <x-app-layout>
-@push('styles')
-<style>
-/* Admin overview only; keep shared navigation and transaction dialogs functional. */
-body:has(#ck-admin-dashboard), body:has(#ck-admin-dashboard) > .min-h-screen,
-body:has(#ck-admin-dashboard) main { background:#141922 !important; }
-body:has(#ck-admin-dashboard) nav { background:#161c26 !important; border-color:#303946 !important; box-shadow:none!important; }
-body:has(#ck-admin-dashboard) nav .card-timbul-nav { background:#252c38!important; box-shadow:none!important; border:1px solid #39404b!important; }
-body:has(#ck-admin-dashboard) nav .nav-item-active { background:#c7fa36!important; color:#141922!important; box-shadow:none!important; }
-body:has(#ck-admin-dashboard) nav .card-timbul-nav a:not(.nav-item-active) { color:#c1c9d3!important; }
-body:has(#ck-admin-dashboard) nav .card-timbul-nav a { padding-left:16px;padding-right:16px;letter-spacing:.02em; }
-#ck-admin-dashboard { --ck-ink:#eff3f8;--ck-muted:#a6afbd;--ck-lime:#c7fa36; color:var(--ck-ink); min-height:100vh;padding:112px 24px 44px;background:radial-gradient(ellipse at 12% 0%,#263140 0,transparent 48%),#141922;font-family:inherit; }
-#ck-admin-dashboard * { box-sizing:border-box; }
-#ck-admin-dashboard .ck-admin-inner { max-width:1480px;margin:auto;display:grid;gap:18px; }
-#ck-admin-dashboard .ck-heading,#ck-admin-dashboard .ck-ops-title { display:flex;justify-content:space-between;align-items:flex-end;gap:16px; }
-#ck-admin-dashboard h1 { font-size:clamp(29px,3.2vw,43px);font-weight:600;letter-spacing:-.045em;line-height:1.15;margin:7px 0; }
-#ck-admin-dashboard .ck-eyebrow { color:var(--ck-muted);font-size:10px;letter-spacing:.13em;font-weight:700;display:flex;align-items:center;gap:7px; }
-#ck-admin-dashboard .ck-dot { width:7px;height:7px;border-radius:50%;background:var(--ck-lime); }
-#ck-admin-dashboard .ck-subtitle { color:var(--ck-muted);font-size:13px;line-height:1.5; }
-#ck-admin-dashboard .ck-heading-actions { display:flex;gap:10px;align-items:center;flex-wrap:wrap; }
-#ck-admin-dashboard .ck-date,#ck-admin-dashboard .ck-meta { color:var(--ck-muted);font-size:11px; }
-#ck-admin-dashboard .ck-pill { display:inline-flex;align-items:center;justify-content:center;gap:16px;padding:10px 15px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none; }
-#ck-admin-dashboard .ck-primary { background:var(--ck-lime);color:#152008; }
-#ck-admin-dashboard .ck-primary:hover { background:#dbff77; }
-#ck-admin-dashboard .ck-panel { min-width:0;border-radius:22px;background:#242b37;border:1px solid #353d49;box-shadow:0 8px 20px #080b1222; }
-#ck-admin-dashboard .ck-finance { display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:14px; }
-#ck-admin-dashboard .ck-funds,#ck-admin-dashboard .ck-revenue { padding:22px; }
-#ck-admin-dashboard .ck-panel-top { display:flex;align-items:center;justify-content:space-between;color:#d3dbe5;font-size:13px;font-weight:600;margin-bottom:20px; }
-#ck-admin-dashboard .ck-funds-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px; }
-#ck-admin-dashboard .ck-funds-grid p,#ck-admin-dashboard .ck-metric p { color:var(--ck-muted);font-size:12px; }
-#ck-admin-dashboard .ck-funds-grid strong,#ck-admin-dashboard .ck-revenue strong { display:block;font-size:clamp(17px,2vw,27px);font-weight:600;letter-spacing:-.04em;margin:6px 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums; }
-#ck-admin-dashboard .ck-funds-grid small { color:var(--ck-muted);font-size:10px; }
-#ck-admin-dashboard .ck-fund-track { height:7px;display:flex;overflow:hidden;border-radius:99px;background:#3a4452;margin:24px 0 10px; }
-#ck-admin-dashboard .ck-fund-track span:first-child { background:var(--ck-lime); }
-#ck-admin-dashboard .ck-fund-track span:nth-child(2) { background:#8b9bb0; }
-#ck-admin-dashboard .ck-legend { display:flex;gap:18px;flex-wrap:wrap;color:var(--ck-muted);font-size:11px; }
-#ck-admin-dashboard .ck-legend span { display:flex;align-items:center;gap:6px; }
-#ck-admin-dashboard .ck-legend i { width:8px;height:8px;border-radius:50%;background:var(--ck-lime); }
-#ck-admin-dashboard .ck-legend span+span i { background:#8b9bb0; }
-#ck-admin-dashboard .ck-revenue { background:linear-gradient(140deg,#303a44,#222a35);display:flex;flex-direction:column;align-items:flex-start; }
-#ck-admin-dashboard .ck-revenue .ck-panel-top { width:100%; }
-#ck-admin-dashboard .ck-revenue strong { color:var(--ck-lime);font-size:clamp(22px,2.6vw,34px); }
-#ck-admin-dashboard .ck-revenue p { color:var(--ck-muted);font-size:12px;margin-bottom:20px; }
-#ck-admin-dashboard .ck-revenue .ck-pill { margin-top:auto; }
-#ck-admin-dashboard .ck-metrics { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
-#ck-admin-dashboard .ck-metric { display:flex;gap:12px;align-items:center;padding:15px;text-decoration:none;color:var(--ck-ink); }
-#ck-admin-dashboard a.ck-metric:hover { border-color:#a7cc40; }
-#ck-admin-dashboard .ck-metric-icon { display:grid;place-items:center;width:38px;height:38px;flex:none;background:#343e46;color:var(--ck-lime);border-radius:12px;font-size:21px; }
-#ck-admin-dashboard .ck-metric-icon svg { width:22px;height:22px; }
-#ck-admin-dashboard .ck-metric strong { font-size:24px;font-weight:600;font-variant-numeric:tabular-nums; }
-#ck-admin-dashboard .ck-metric .ck-meta { margin-left:auto; }
-#ck-admin-dashboard .ck-ops-title h2 { font-size:23px;font-weight:600;letter-spacing:-.035em; }
-#ck-admin-dashboard .ck-operations { display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;scroll-margin-top:96px; }
-#ck-admin-dashboard .ck-paper { background:#f7f8f8;color:#151c26;border-radius:22px;min-width:0;border:1px solid #fff; }
-#ck-admin-dashboard .ck-paper > div:first-child { background:#fff;padding:17px 20px; }
-#ck-admin-dashboard .ck-paper table { min-width:445px; }
-#ck-admin-dashboard .ck-paper th,#ck-admin-dashboard .ck-paper td { padding-left:14px;padding-right:14px; }
-#ck-admin-dashboard .ck-paper thead { color:#526070; }
-#ck-admin-dashboard .ck-paper .text-gray-400 { color:#657180; }
-#ck-admin-dashboard .ck-paper button { box-shadow:none!important; }
-#ck-admin-dashboard .ck-paper button[title="Setujui & Transfer Uang"] { background:#c7fa36;color:#19250e; }
-#ck-admin-dashboard .ck-paper button[title="Setujui & Transfer Uang"]:hover { background:#b0e51c;color:#152008; }
-#ck-admin-dashboard .ck-count { background:#e8f0d8;color:#344812;border-radius:100px;padding:6px 10px;font-size:11px;font-weight:700;white-space:nowrap; }
-#ck-admin-dashboard .ck-chart { padding:24px; }
-#ck-admin-dashboard .ck-section-title { font-size:20px;font-weight:600;letter-spacing:-.025em; }
-#ck-admin-dashboard #ledgerChart { scroll-margin-top:100px; }
-#ck-admin-dashboard a:focus-visible,#ck-admin-dashboard button:focus-visible { outline:2px solid #78a116;outline-offset:3px; }
-@media(max-width:1100px){ #ck-admin-dashboard .ck-metrics{grid-template-columns:repeat(2,minmax(0,1fr))} #ck-admin-dashboard .ck-operations{grid-template-columns:1fr} }
-@media(max-width:760px){ #ck-admin-dashboard{padding:100px 12px 30px} #ck-admin-dashboard .ck-finance{grid-template-columns:1fr} #ck-admin-dashboard .ck-heading,#ck-admin-dashboard .ck-ops-title{align-items:flex-start;flex-direction:column} #ck-admin-dashboard .ck-funds-grid{grid-template-columns:1fr} #ck-admin-dashboard .ck-funds,#ck-admin-dashboard .ck-revenue,#ck-admin-dashboard .ck-chart{padding:17px} #ck-admin-dashboard .ck-metric{padding:12px;gap:8px} #ck-admin-dashboard .ck-metric .ck-meta{display:none} }
-@media(max-width:360px){#ck-admin-dashboard .ck-metrics{grid-template-columns:1fr}}
-</style>
-@endpush
+
 
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
@@ -177,6 +107,13 @@ body:has(#ck-admin-dashboard) nav .card-timbul-nav a { padding-left:16px;padding
                 </div>
             </header>
 
+            <section class="ck-metrics" aria-label="Statistik operasional">
+                <x-workspace-stat label="Penarikan pending" :value="$pendingWithdrawalsCount" icon="fa-arrow-up-right-from-square" variant="amber" href="#withdrawals" />
+                <x-workspace-stat label="Deposit pending" :value="$pendingDepositsCount" icon="fa-arrow-down" variant="green" />
+                <x-workspace-stat label="Total pengguna" :value="$totalUsers" icon="fa-users" variant="violet" :href="route('admin.users.index')" />
+                <x-workspace-stat label="Campaign aktif" :value="$activeBounties" icon="fa-bullhorn" variant="blue" :href="route('bounties.index')" />
+            </section>
+
             <section class="ck-finance" aria-label="Ringkasan keuangan">
                 <div class="ck-panel ck-funds">
                     <div class="ck-panel-top"><span>Ringkasan dana</span><span class="ck-meta">IDR</span></div>
@@ -189,13 +126,14 @@ body:has(#ck-admin-dashboard) nav .card-timbul-nav a { padding-left:16px;padding
                         $fundTotal = max(0, (float) $totalUserBalances) + max(0, (float) $totalEscrowBounties);
                         $walletShare = $fundTotal > 0 ? max(0, (float) $totalUserBalances) / $fundTotal * 100 : 0;
                     @endphp
-                    <div class="ck-fund-track" role="img" aria-label="Komposisi saldo pengguna dan escrow campaign">
+                    <div class="ck-composition"><div class="ck-donut" style="--ck-share: {{ $walletShare }}%; --ck-has-funds: {{ $fundTotal > 0 ? 1 : 0 }}" role="img" aria-label="{{ $fundTotal > 0 ? 'Saldo pengguna '.round($walletShare).'% dan escrow '.round(100-$walletShare).'%' : 'Tidak ada dana' }}"><span>{{ $fundTotal > 0 ? round($walletShare).'%' : '—' }}<small>Saldo user</small></span></div><div class="ck-composition-detail">
+                    <div class="ck-fund-track" aria-hidden="true">
                         @if ($fundTotal > 0)
                             <span style="width: {{ $walletShare }}%"></span>
                             <span style="width: {{ 100 - $walletShare }}%"></span>
                         @endif
                     </div>
-                    <div class="ck-legend"><span><i></i> Saldo pengguna</span><span><i></i> Escrow campaign</span></div>
+                    <div class="ck-legend"><span><i></i> Saldo pengguna</span><span><i></i> Escrow campaign</span></div></div></div>
                 </div>
                 <div class="ck-panel ck-revenue">
                     <div class="ck-panel-top"><span>Revenue platform</span><span aria-hidden="true">↗</span></div>
@@ -205,12 +143,36 @@ body:has(#ck-admin-dashboard) nav .card-timbul-nav a { padding-left:16px;padding
                 </div>
             </section>
 
-            <section class="ck-metrics" aria-label="Statistik operasional">
-                <a class="ck-panel ck-metric" href="#withdrawals"><span class="ck-metric-icon">↗</span><div><p>Penarikan pending</p><strong>{{ number_format($pendingWithdrawalsCount, 0, ',', '.') }}</strong></div><span class="ck-meta">Antrian</span></a>
-                <div class="ck-panel ck-metric"><span class="ck-metric-icon">↓</span><div><p>Deposit pending</p><strong>{{ number_format($pendingDepositsCount, 0, ',', '.') }}</strong></div></div>
-                <a class="ck-panel ck-metric" href="{{ route('admin.users.index') }}"><span class="ck-metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span><div><p>Total pengguna</p><strong>{{ number_format($totalUsers, 0, ',', '.') }}</strong></div><span class="ck-meta">↗</span></a>
-                <a class="ck-panel ck-metric" href="{{ route('bounties.index') }}"><span class="ck-metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 13h4l3 7 3-16 3 9h3"/></svg></span><div><p>Campaign aktif</p><strong>{{ number_format($activeBounties, 0, ',', '.') }}</strong></div><span class="ck-meta">↗</span></a>
-            </section>
+
+
+            {{-- CHART LEDGER --}}
+            <div class="ck-panel ck-chart">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="ck-section-title">Statistik Arus Kas (Ledger)</h3>
+                    <span class="ck-meta">Seluruh riwayat · per jenis</span>
+                </div>
+
+                <div id="ledgerChart" class="w-full min-w-0"></div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 border-t border-white/10 pt-6">
+                    <div class="text-center">
+                        <p class="text-[10px] text-gray-300 uppercase font-bold tracking-wider">Withdraw</p>
+                        <h4 class="text-red-500 font-bold text-sm">Outflow</h4>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-[10px] text-gray-300 uppercase font-bold tracking-wider">Fee</p>
+                        <h4 class="text-green-500 font-bold text-sm">Profit</h4>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-[10px] text-gray-300 uppercase font-bold tracking-wider">Reward</p>
+                        <h4 class="text-amber-500 font-bold text-sm">Distribusi</h4>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-[10px] text-gray-300 uppercase font-bold tracking-wider">Deposit</p>
+                        <h4 class="text-blue-500 font-bold text-sm">Inflow</h4>
+                    </div>
+                </div>
+            </div>
 
             <div class="ck-ops-title"><div><p class="ck-eyebrow">OPERASIONAL</p><h2>Aktivitas terbaru</h2></div><p class="ck-subtitle">Maks. 10 penarikan &amp; 5 pesan terbaru</p></div>
             <div class="ck-operations" id="withdrawals">
@@ -402,34 +364,6 @@ body:has(#ck-admin-dashboard) nav .card-timbul-nav a { padding-left:16px;padding
                 </div>
             </div>
 
-            {{-- CHART LEDGER --}}
-            <div class="ck-panel ck-chart">
-                <div class="flex justify-between items-center mb-6">
-                    <h3 class="ck-section-title">Statistik Arus Kas (Ledger)</h3>
-                    <span class="ck-meta">Seluruh riwayat · per jenis</span>
-                </div>
-
-                <div id="ledgerChart" class="w-full min-w-0"></div>
-
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 border-t border-white/10 pt-6">
-                    <div class="text-center">
-                        <p class="text-[10px] text-gray-300 uppercase font-bold tracking-wider">Withdraw</p>
-                        <h4 class="text-red-500 font-bold text-sm">Outflow</h4>
-                    </div>
-                    <div class="text-center">
-                        <p class="text-[10px] text-gray-300 uppercase font-bold tracking-wider">Fee</p>
-                        <h4 class="text-green-500 font-bold text-sm">Profit</h4>
-                    </div>
-                    <div class="text-center">
-                        <p class="text-[10px] text-gray-300 uppercase font-bold tracking-wider">Reward</p>
-                        <h4 class="text-amber-500 font-bold text-sm">Distribusi</h4>
-                    </div>
-                    <div class="text-center">
-                        <p class="text-[10px] text-gray-300 uppercase font-bold tracking-wider">Deposit</p>
-                        <h4 class="text-blue-500 font-bold text-sm">Inflow</h4>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -725,15 +659,23 @@ body:has(#ck-admin-dashboard) nav .card-timbul-nav a { padding-left:16px;padding
 
             // === CHART LOGIC (TIDAK BERUBAH) ===
             var labels = @json($chartLabels);
+            const chartPalette = () => {
+                const light = document.documentElement.dataset.ckTheme === 'light';
+                return { text: light ? '#536174' : '#a6afbd', grid: light ? '#e3e7ed' : '#343645', mode: light ? 'light' : 'dark' };
+            };
+            const initialPalette = chartPalette();
             var series = @json($chartSeries);
             var colorMap = {
                 'Deposit': '#3b82f6',
                 'Bounty Hold': '#a855f7',
-                'Platform Fee': '#22c55e',
+                'Platform Fee': '#a3d940',
                 'Payout': '#1e40af',
                 'Reward': '#f59e0b',
                 'Withdraw': '#ef4444',
-                'Withdrawal': '#ef4444'
+                'Withdrawal': '#ef4444',
+                'Bounty Prize': '#f59e0b',
+                'Bounty Refund': '#a855f7',
+                'Withdrawal Refund': '#60a5fa'
             };
             var dynamicColors = labels.map(label => colorMap[label] || '#94a3b8');
 
@@ -750,7 +692,7 @@ body:has(#ck-admin-dashboard) nav .card-timbul-nav a { padding-left:16px;padding
                         show: false
                     },
                     fontFamily: 'Inter, sans-serif',
-                    foreColor: '#a6afbd'
+                    foreColor: initialPalette.text
                 },
                 colors: dynamicColors,
                 plotOptions: {
@@ -767,7 +709,7 @@ body:has(#ck-admin-dashboard) nav .card-timbul-nav a { padding-left:16px;padding
                     categories: labels,
                     labels: {
                         style: {
-                            colors: '#b8c2cf',
+                            colors: initialPalette.text,
                             fontSize: '12px',
                             fontWeight: 600
                         }
@@ -782,7 +724,7 @@ body:has(#ck-admin-dashboard) nav .card-timbul-nav a { padding-left:16px;padding
                 yaxis: {
                     labels: {
                         style: {
-                            colors: '#a6afbd'
+                            colors: initialPalette.text
                         },
                         formatter: function(value) {
                             if (value >= 1000000) return (value / 1000000).toFixed(1) + " Jt";
@@ -792,7 +734,7 @@ body:has(#ck-admin-dashboard) nav .card-timbul-nav a { padding-left:16px;padding
                     }
                 },
                 tooltip: {
-                    theme: 'dark',
+                    theme: initialPalette.mode,
                     y: {
                         formatter: function(val) {
                             return "Rp " + val.toLocaleString('id-ID');
@@ -800,7 +742,7 @@ body:has(#ck-admin-dashboard) nav .card-timbul-nav a { padding-left:16px;padding
                     }
                 },
                 grid: {
-                    borderColor: '#3a4452',
+                    borderColor: initialPalette.grid,
                     strokeDashArray: 4,
                     yaxis: {
                         lines: {
@@ -815,6 +757,10 @@ body:has(#ck-admin-dashboard) nav .card-timbul-nav a { padding-left:16px;padding
 
             var chart = new ApexCharts(document.querySelector("#ledgerChart"), options);
             chart.render();
+            window.addEventListener('ck-theme-change', function () {
+                const p = chartPalette();
+                chart.updateOptions({ chart: { foreColor: p.text }, xaxis: { labels: { style: { colors: p.text } } }, yaxis: { labels: { style: { colors: p.text } } }, tooltip: { theme: p.mode }, grid: { borderColor: p.grid } });
+            });
         });
     </script>
 </x-app-layout>

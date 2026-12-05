@@ -1,7 +1,19 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
+@php
+    $useAdminWorkspace = auth()->check() && auth()->user()->role === 'admin' && request()->routeIs('admin.dashboard');
+@endphp
 <head>
+    @if ($useAdminWorkspace)
+        <script>
+            (function () {
+                let theme = 'dark';
+                try { const saved = localStorage.getItem('clipkeo-workspace-theme'); if (saved === 'light' || saved === 'dark') theme = saved; } catch (_) {}
+                document.documentElement.dataset.ckTheme = theme;
+            })();
+        </script>
+    @endif
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/brand/clipkeo-mark.svg') }}">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +36,8 @@
     @stack('styles')
 </head>
 
-<body class="is-dashboard antialiased custom-scrollbar text-gray-900">
+<body class="is-dashboard antialiased custom-scrollbar text-gray-900 {{ $useAdminWorkspace ? 'ck-workspace' : '' }}"
+    @if ($useAdminWorkspace) x-data="{ sidebarOpen: false, theme: document.documentElement.dataset.ckTheme || 'dark', toggleTheme() { this.theme = this.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.ckTheme = this.theme; try { localStorage.setItem('clipkeo-workspace-theme', this.theme); } catch (_) {} window.dispatchEvent(new CustomEvent('ck-theme-change')); } }" @keydown.escape.window="sidebarOpen = false" @endif>
 
     {{-- 
     |--------------------------------------------------------------------------
@@ -119,14 +132,19 @@
 </div>
 
 
-    <div class="min-h-screen flex flex-col bg-gray-100">
+    <div class="min-h-screen flex flex-col bg-gray-100 {{ $useAdminWorkspace ? 'ck-workspace-frame' : '' }}">
 
         {{-- 
         |--------------------------------------------------------------------------
         | BAGIAN 2: NAVIGATION BAR
         |--------------------------------------------------------------------------
         --}}
-        @include('layouts.navigation')
+        @if ($useAdminWorkspace)
+            @include('layouts.workspace-sidebar')
+            @include('layouts.workspace-topbar')
+        @else
+            @include('layouts.navigation')
+        @endif
 
         {{-- 
         |--------------------------------------------------------------------------
@@ -155,6 +173,7 @@
         | BAGIAN 5: FOOTER (DARK THEME + GIANT WATERMARK)
         |--------------------------------------------------------------------------
         --}}
+        @unless ($useAdminWorkspace)
         <footer class="bg-[#09090b] border-t border-white/10 mt-12 relative overflow-hidden">
             <div
                 class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full text-center pointer-events-none select-none z-0">
@@ -206,6 +225,7 @@
                 </div>
             </div>
         </footer>
+        @endunless
     </div>
 
     {{-- 
