@@ -1,575 +1,124 @@
 <x-app-layout>
-    {{-- 
-    |--------------------------------------------------------------------------
-    | HALAMAN MODERASI CAMPAIGN (ADMIN) - UPDATED
-    |--------------------------------------------------------------------------
-    | Fitur Baru: 
-    | 1. Deskripsi lebih rapi (Preserve Newlines).
-    | 2. Penambahan Info: Deadline, Hashtag, Mention, Skema Reward.
-    --}}
-
-    <div class="pt-32 pb-12 bg-gray-100 min-h-screen">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 px-4">
-
-            {{-- Header Halaman --}}
-            <div class="mb-6 flex justify-between items-center">
+    @php
+        $platforms = $pendingBounties->flatMap(fn($bounty) => (array) $bounty->platform)->filter()->unique()->sort()->values();
+    @endphp
+    <div class="ck-review-page" x-data="{ query: '', platform: '', detail: null, reject: null, reason: '', visible: {{ $pendingBounties->count() }}, matches(row) { return (!this.platform || row.platforms.includes(this.platform)) && (!this.query.trim() || row.search.includes(this.query.trim().toLowerCase())); }, refreshCount() { this.$nextTick(() => { this.visible = [...this.$root.querySelectorAll('[data-review-row]')].filter(row => row.style.display !== 'none').length; }); }, openDetail(data) { this.detail = data; this.$nextTick(() => this.$refs.detailClose.focus()); }, openReject(data) { this.detail = null; this.reject = data; this.reason = ''; this.$nextTick(() => this.$refs.reason.focus()); }, closeDetail() { this.detail = null; }, closeReject() { this.reject = null; } }" x-effect="query; platform; refreshCount()" @keydown.escape.window="if (reject) closeReject(); else if (detail) closeDetail()">
+        <div class="ck-review-inner">
+            <header class="ck-heading">
                 <div>
-                    <h2 class="text-3xl font-black text-gray-900 tracking-tight">Moderasi Campaign</h2>
-                    <p class="text-sm text-gray-500">Tinjau dan setujui campaign baru dari Publisher.</p>
+                    <p class="ck-eyebrow">WORKSPACE / CAMPAIGN</p>
+                    <h1>Moderasi Campaign</h1>
+                    <p class="ck-subtitle">Tinjau materi, persyaratan dan anggaran sebelum campaign diterbitkan.</p>
                 </div>
-                <div
-                    class="bg-white px-4 py-2 rounded-xl shadow-sm text-xs font-bold text-gray-600 border border-gray-100">
-                    Pending: <span class="text-indigo-600">{{ $pendingBounties->count() }} Campaign</span>
+                <a href="{{ route('admin.dashboard') }}" class="ck-review-button"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Dashboard</a>
+            </header>
+
+            <section class="ck-review-metrics" aria-label="Ringkasan antrian moderasi">
+                <div class="ck-stat"><div class="ck-stat-head"><span>Menunggu review</span><span class="ck-stat-icon {{ $pendingBounties->isNotEmpty() ? 'ck-stat-attention' : '' }}"><i class="fa-regular fa-clock" aria-hidden="true"></i></span></div><div class="ck-stat-value"><strong>{{ number_format($pendingBounties->count(), 0, ',', '.') }}</strong></div><span class="ck-stat-caption">Campaign belum diterbitkan</span></div>
+                <div class="ck-stat"><div class="ck-stat-head"><span>Anggaran dalam review</span><span class="ck-stat-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span></div><div class="ck-stat-value"><strong class="ck-review-money">Rp {{ number_format($pendingBounties->sum('remaining_budget'), 0, ',', '.') }}</strong></div><span class="ck-stat-caption">Sisa anggaran campaign dalam antrian</span></div>
+                <div class="ck-stat"><div class="ck-stat-head"><span>Publisher dalam antrian</span><span class="ck-stat-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span></div><div class="ck-stat-value"><strong>{{ number_format($pendingBounties->pluck('publisher_id')->filter()->unique()->count(), 0, ',', '.') }}</strong></div><span class="ck-stat-caption">Publisher unik yang menunggu review</span></div>
+            </section>
+
+            <section class="ck-panel ck-review-list">
+                <div class="ck-review-list-head">
+                    <div><h2>Antrian moderasi</h2><p class="ck-subtitle">Campaign dengan status pending review, terbaru terlebih dahulu.</p></div>
+                    <span class="ck-review-tag {{ $pendingBounties->isNotEmpty() ? 'ck-review-pending' : '' }}">{{ $pendingBounties->count() }} pending</span>
                 </div>
-            </div>
-
-            {{-- 
-            |--------------------------------------------------------------------------
-            | ALPINE JS STATE MANAGEMENT
-            |--------------------------------------------------------------------------
-            --}}
-            <div class="bg-white overflow-hidden shadow-xl sm:rounded-[1.5rem] border border-gray-100"
-                x-data="{
-                    // State Modal Reject
-                    showRejectModal: false,
-                    rejectAction: '',
-                    selectedTitle: '',
-                
-                    // State Modal Detail (Wide)
-                    showDetailModal: false,
-                    detail: {
-                        title: '',
-                        category: '',
-                        description: '',
-                        source_link: '',
-                        publisher_name: '',
-                        publisher_avatar_url: '',
-                        publisher_email: '',
-                        publisher_join: '',
-                        budget: '',
-                        platform: [],
-                        image_url: '',
-                
-                        // [DATA BARU UNTUK MODAL]
-                        deadline: '',
-                        hashtags: '',
-                        mentions: '',
-                        strategy: '',
-                        rate: '',
-                        tiers: []
-                    }
-                }">
-
-                @if ($pendingBounties->isEmpty())
-                    {{-- State Kosong --}}
-                    <div class="p-12 text-center">
-                        <div class="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-bold text-gray-900">Semua Bersih!</h3>
-                        <p class="text-gray-500 text-sm mt-1">Tidak ada campaign yang perlu ditinjau saat ini.</p>
-                    </div>
+                <div class="ck-review-toolbar">
+                    <label class="ck-review-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" x-model="query" placeholder="Cari campaign atau publisher..." aria-label="Cari campaign atau publisher"></label>
+                    <label class="ck-review-filter"><span class="sr-only">Filter platform</span><select x-model="platform"><option value="">Semua platform</option>@foreach($platforms as $plat)<option value="{{ $plat }}">{{ Str::headline($plat) }}</option>@endforeach</select></label>
+                    <button type="button" class="ck-review-button" @click="query = ''; platform = ''"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Reset</button>
+                </div>
+                @if($pendingBounties->isEmpty())
+                    <div class="ck-review-empty"><div class="ck-review-empty-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></div><h3>Tidak ada campaign menunggu review</h3><p>Pengajuan baru dari Publisher akan tampil di sini.</p></div>
                 @else
-                    {{-- Table List --}}
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr
-                                    class="bg-gray-50/50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-100">
-                                    <th class="px-6 py-4 font-bold">Campaign Info</th>
-                                    <th class="px-6 py-4 font-bold">Publisher</th>
-                                    <th class="px-6 py-4 font-bold">Budget & Platform</th>
-                                    <th class="px-6 py-4 font-bold text-center">Aksi</th>
+                    <div class="ck-review-table-wrap">
+                        <table class="ck-review-table">
+                            <thead><tr><th>Campaign</th><th>Publisher</th><th>Anggaran &amp; platform</th><th>Deadline</th><th>Aksi</th></tr></thead>
+                            <tbody>
+                            @foreach($pendingBounties as $bounty)
+                                @php
+                                    $publisher = $bounty->publisher;
+                                    $avatar = $publisher?->avatar_url;
+                                    $avatar = $avatar ? (Str::startsWith($avatar, ['https://','http://']) ? $avatar : Storage::url($avatar)) : null;
+                                    $source = preg_match('~^https?://~i', (string) $bounty->source_link) ? $bounty->source_link : null;
+                                    $image = $bounty->image_url;
+                                    $image = preg_match('~^https?://~i', (string) $image) ? $image : null;
+                                    $deadline = $bounty->deadline_at?->format('d M Y') ?? 'Tidak ditentukan';
+                                    $payload = [
+                                        'title' => $bounty->title, 'category' => $bounty->category, 'description' => (string) $bounty->description,
+                                        'source' => $source, 'image' => $image, 'publisher' => $publisher?->name ?? 'Publisher tidak tersedia',
+                                        'email' => $publisher?->email ?? '—', 'joined' => $publisher?->created_at?->format('d M Y') ?? '—', 'avatar' => $avatar,
+                                        'budget' => number_format($bounty->remaining_budget, 0, ',', '.'), 'platforms' => array_values((array) $bounty->platform),
+                                        'deadline' => $deadline, 'hashtags' => $bounty->required_hashtags ?: '—', 'mentions' => $bounty->required_mentions ?: '—',
+                                        'strategy' => strtolower((string) $bounty->distribution_strategy), 'rate' => number_format($bounty->rate_per_view ?? 0, 2, ',', '.'),
+                                        'tiers' => array_values((array) ($bounty->rules['tiers'] ?? [])), 'minViews' => number_format($bounty->actual_min_views, 0, ',', '.'),
+                                        'rejectAction' => route('admin.bounties.reject', $bounty->id), 'hasPublisher' => $publisher !== null,
+                                    ];
+                                    $search = Str::lower(implode(' ', [$bounty->title, $bounty->category, $publisher?->name, $publisher?->email]));
+                                    $filterRow = ['search' => $search, 'platforms' => $payload['platforms']];
+                                @endphp
+                                <tr data-review-row x-show="matches(@js($filterRow))">
+                                    <td><div class="ck-review-campaign"><div class="ck-review-thumb">@if($image)<img src="{{ $image }}" alt="" loading="lazy" onerror="this.style.display='none'">@endif<i class="fa-regular fa-image" aria-hidden="true"></i></div><div class="ck-review-text"><strong>{{ $bounty->title }}</strong><span>{{ $bounty->category ?: 'Tanpa kategori' }}</span><span class="ck-review-tag ck-review-pending">Pending review</span></div></div></td>
+                                    <td><div class="ck-review-publisher"><span class="ck-review-avatar">{{ mb_substr($payload['publisher'], 0, 1) }}</span><div class="ck-review-text"><strong>{{ $payload['publisher'] }}</strong><span>{{ $payload['email'] }}</span><span>Bergabung {{ $payload['joined'] }}</span></div></div></td>
+                                    <td><strong class="ck-review-amount">Rp {{ $payload['budget'] }}</strong><div class="ck-review-platforms">@foreach($payload['platforms'] as $plat)<span class="ck-review-tag">{{ Str::headline($plat) }}</span>@endforeach</div></td>
+                                    <td><span class="ck-review-deadline">{{ $deadline }}</span></td>
+                                    <td><div class="ck-review-actions">
+                                        <button type="button" class="ck-review-button" @click="openDetail(@js($payload))"><i class="fa-regular fa-eye" aria-hidden="true"></i> Detail</button>
+                                        @if($publisher)
+                                            <form action="{{ route('admin.bounties.approve', $bounty->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menerbitkan campaign ini?')">@csrf<button type="submit" class="ck-review-button ck-review-approve"><i class="fa-solid fa-check" aria-hidden="true"></i> Setujui</button></form>
+                                            <button type="button" class="ck-review-button ck-review-reject" @click="openReject(@js($payload))"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Tolak &amp; refund</button>
+                                        @endif
+                                    </div></td>
                                 </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100">
-                                @foreach ($pendingBounties as $bounty)
-                                    <tr class="hover:bg-gray-50/50 transition duration-150">
-
-                                        {{-- Kolom 1: Info Campaign --}}
-                                        <td class="px-6 py-4 align-top w-1/3">
-                                            <div class="flex gap-4">
-                                                <div
-                                                    class="flex-shrink-0 w-20 h-20 bg-gray-200 rounded-xl overflow-hidden shadow-sm border border-gray-200">
-                                                    <img src="{{ $bounty->image_url }}"
-                                                        class="w-full h-full object-cover">
-                                                </div>
-                                                <div>
-                                                    <h4 class="font-bold text-gray-900 line-clamp-1">
-                                                        {{ $bounty->title }}</h4>
-                                                    <div class="flex items-center gap-2 mt-1 mb-2">
-                                                        <span
-                                                            class="px-2 py-0.5 bg-yellow-100 text-yellow-700 text-[10px] font-bold uppercase rounded-md tracking-wide">
-                                                            Pending Review
-                                                        </span>
-                                                        <span
-                                                            class="text-[10px] text-gray-400 font-medium bg-gray-100 px-2 py-0.5 rounded-md">
-                                                            {{ $bounty->category }}
-                                                        </span>
-                                                    </div>
-                                                    <a href="{{ $bounty->source_link }}" target="_blank"
-                                                        class="text-xs text-indigo-600 hover:underline flex items-center gap-1 font-medium">
-                                                        <svg class="w-3 h-3" fill="none" stroke="currentColor"
-                                                            viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                                stroke-width="2"
-                                                                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14">
-                                                            </path>
-                                                        </svg>
-                                                        Cek Link Sumber
-                                                    </a>
-                                                </div>
-                                            </div>
-
-                                            {{-- Tombol Buka Modal --}}
-                                            <div class="mt-3">
-                                                <button
-                                                    @click="
-                                                    showDetailModal = true;
-                                                    detail = {
-                                                        title: '{{ addslashes($bounty->title) }}',
-                                                        category: '{{ $bounty->category }}',
-                                                        description: `{{ nl2br(e($bounty->description)) }}`, 
-                                                        source_link: '{{ $bounty->source_link }}',
-                                                        publisher_name: '{{ addslashes($bounty->publisher->name) }}',
-                                                        publisher_email: '{{ $bounty->publisher->email }}',
-                                                        publisher_join: '{{ $bounty->publisher->created_at->format('d M Y') }}',
-                                                        budget: '{{ number_format($bounty->remaining_budget, 0, ',', '.') }}',
-                                                        platform: {{ json_encode($bounty->platform) }},
-                                                        image_url: @js($bounty->image_url),
-                                                        publisher_avatar_url: '{{ !empty($bounty->publisher->avatar_url)
-                                                            ? (Str::startsWith($bounty->publisher->avatar_url, ['http', 'https'])
-                                                                ? $bounty->publisher->avatar_url
-                                                                : Storage::url($bounty->publisher->avatar_url))
-                                                            : '' }}',
-                                                        
-                                                        // [UPDATE] Mengisi Data Baru
-                                                        deadline: '{{ \Carbon\Carbon::parse($bounty->deadline_at)->format('d F Y') }}',
-                                                        hashtags: '{{ $bounty->required_hashtags ?? '-' }}',
-                                                        mentions: '{{ $bounty->required_mentions ?? '-' }}',
-                                                        strategy: '{{ strtolower($bounty->distribution_strategy) }}', 
-                                                        rate: '{{ number_format($bounty->rate_per_view ?? 0, 2, ',', '.') }}', 
-                                                        tiers: {{ json_encode($bounty->rules['tiers'] ?? []) }}
-                                                    }
-                                                "
-                                                    class="w-full text-left px-3 py-2 bg-indigo-50 hover:bg-indigo-100 rounded-lg text-xs font-bold text-indigo-600 border border-indigo-100 transition flex items-center justify-between group">
-                                                    <span>Lihat Detail Lengkap</span>
-                                                    <svg class="w-4 h-4 transform group-hover:translate-x-1 transition"
-                                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2" d="M9 5l7 7-7 7"></path>
-                                                    </svg>
-                                                </button>
-                                            </div>
-                                        </td>
-
-                                        {{-- Kolom 2: Publisher --}}
-                                        <td class="px-6 py-4 align-top">
-                                            <div class="flex items-center gap-3">
-                                                <img class="w-8 h-8 rounded-full object-cover border border-white shadow-sm"
-                                                 src="{{ $bounty->publisher->avatar_url ? (str_starts_with($bounty->publisher->avatar_url, 'http') ? $bounty->publisher->avatar_url : asset('storage/' . $bounty->publisher->avatar_url)) : 'https://ui-avatars.com/api/?name=' . urlencode($bounty->publisher->name) . '&background=random&color=fff' }}"
-                                                 alt="{{ $bounty->publisher->name }}">
-                                                <div>
-                                                    <p class="text-sm font-bold text-gray-900">
-                                                        {{ $bounty->publisher->name }}</p>
-                                                    <p class="text-xs text-gray-400">{{ $bounty->publisher->email }}
-                                                    </p>
-                                                    <p class="text-[10px] text-gray-400 mt-1">Join:
-                                                        {{ $bounty->publisher->created_at->format('d M Y') }}</p>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        {{-- Kolom 3: Budget --}}
-                                        <td class="px-6 py-4 align-top">
-                                            <div class="space-y-2">
-                                                <div>
-                                                    <p
-                                                        class="text-[10px] text-gray-400 uppercase font-bold tracking-wider">
-                                                        Total Budget</p>
-                                                    <p class="text-sm font-black text-green-600 font-mono">
-                                                        Rp {{ number_format($bounty->remaining_budget, 0, ',', '.') }}
-                                                    </p>
-                                                </div>
-                                                <div>
-                                                    <p
-                                                        class="text-[10px] text-gray-400 uppercase font-bold tracking-wider">
-                                                        Platform</p>
-                                                    <div class="flex gap-1 mt-1">
-                                                        @foreach ($bounty->platform as $plat)
-                                                            <span
-                                                                class="px-2 py-1 bg-gray-100 border border-gray-200 rounded text-[10px] font-bold text-gray-600 capitalize">
-                                                                {{ str_replace('_', ' ', $plat) }}
-                                                            </span>
-                                                        @endforeach
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </td>
-
-                                        {{-- Kolom 4: Aksi --}}
-                                        <td class="px-6 py-4 align-middle text-center">
-                                            <div class="flex flex-col gap-2">
-                                                <form action="{{ route('admin.bounties.approve', $bounty->id) }}"
-                                                    method="POST">
-                                                    @csrf
-                                                    <button type="submit"
-                                                        onclick="return confirm('Yakin ingin menerbitkan campaign ini?')"
-                                                        class="w-full py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-bold shadow-lg shadow-green-200 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                                            viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                                stroke-width="2" d="M5 13l4 4L19 7"></path>
-                                                        </svg>
-                                                        Approve
-                                                    </button>
-                                                </form>
-                                                <button type="button"
-                                                    @click="
-                                                    showRejectModal = true; 
-                                                    rejectAction = '{{ route('admin.bounties.reject', $bounty->id) }}';
-                                                    selectedTitle = '{{ addslashes($bounty->title) }}';
-                                                "
-                                                    class="w-full py-2 bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                                        viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                                    </svg>
-                                                    Tolak & Refund
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforeach
+                            @endforeach
                             </tbody>
                         </table>
                     </div>
+                    <div x-cloak x-show="visible === 0" class="ck-review-empty"><div class="ck-review-empty-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div><h3>Campaign tidak ditemukan</h3><p>Coba kata kunci atau platform lain.</p><button type="button" class="ck-review-button" @click="query = ''; platform = ''">Hapus filter</button></div>
                 @endif
-
-                {{-- MODAL REJECT (TIDAK BERUBAH) --}}
-                <div x-show="showRejectModal" style="display: none;"
-                    class="fixed inset-0 z-[60] flex items-center justify-center px-4" x-transition.opacity>
-                    <div class="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" @click="showRejectModal = false">
-                    </div>
-                    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 relative z-10 transform transition-all"
-                        x-transition:enter="transition ease-out duration-300"
-                        x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100">
-                        <div class="flex justify-between items-center mb-4">
-                            <h3 class="text-lg font-black text-gray-900">Tolak Campaign</h3>
-                            <button @click="showRejectModal = false" class="text-gray-400 hover:text-gray-600">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M6 18L18 6M6 6l12 12"></path>
-                                </svg>
-                            </button>
-                        </div>
-                        <div class="bg-rose-50 border border-rose-100 p-3 rounded-lg mb-4 text-xs text-rose-700">
-                            <strong>Perhatian:</strong> Menolak campaign akan otomatis mengembalikan seluruh saldo
-                            (Refund) ke Publisher. Tindakan ini tidak dapat dibatalkan.
-                        </div>
-                        <form :action="rejectAction" method="POST">
-                            @csrf
-                            <div class="mb-4">
-                                <label
-                                    class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Alasan
-                                    Penolakan (Wajib)</label>
-                                <textarea name="reason" rows="4" required
-                                    placeholder="Contoh: Video mengandung unsur kekerasan / Link tidak valid..."
-                                    class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none transition placeholder-gray-400"></textarea>
-                            </div>
-                            <div class="flex gap-3">
-                                <button type="button" @click="showRejectModal = false"
-                                    class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold rounded-xl text-xs uppercase tracking-wider transition">Batal</button>
-                                <button type="submit"
-                                    class="flex-1 py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-rose-200 transition">Tolak
-                                    & Refund</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                {{-- 
-                |--------------------------------------------------------------------------
-                | MODAL DETAIL CAMPAIGN (UPDATED)
-                |--------------------------------------------------------------------------
-                --}}
-                <div x-show="showDetailModal" style="display: none;"
-                    class="fixed inset-0 z-[60] flex items-center justify-center px-4" x-transition.opacity>
-
-                    <div class="absolute inset-0 bg-gray-900/60 backdrop-blur-sm" @click="showDetailModal = false">
-                    </div>
-
-                    <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl p-0 relative z-10 transform transition-all overflow-hidden flex flex-col max-h-[90vh]"
-                        x-transition:enter="transition ease-out duration-300"
-                        x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100">
-
-                        {{-- Header Modal --}}
-                        <div class="px-8 py-6 border-b border-gray-100 flex justify-between items-start bg-gray-50/30">
-                            <div class="flex gap-5">
-                                <img :src="detail.image_url"
-                                    class="w-16 h-16 rounded-xl object-cover shadow-sm border border-gray-200">
-                                <div>
-                                    <h3 class="text-2xl font-black text-gray-900" x-text="detail.title"></h3>
-                                    <div class="flex items-center gap-2 mt-1">
-                                        <span
-                                            class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700 uppercase tracking-wide"
-                                            x-text="detail.category"></span>
-                                        <span class="text-xs text-gray-500">| Detail Review</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <button @click="showDetailModal = false"
-                                class="text-gray-400 hover:text-gray-600 p-2 hover:bg-gray-100 rounded-full transition">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M6 18L18 6M6 6l12 12"></path>
-                                </svg>
-                            </button>
-                        </div>
-
-                        {{-- Body Modal (Grid Layout) --}}
-                        <div class="flex-1 overflow-y-auto custom-scrollbar p-8">
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-
-                                {{-- KOLOM KIRI (2/3): Deskripsi, Link, Syarat --}}
-                                <div class="md:col-span-2 space-y-6">
-
-                                    {{-- INSTRUKSI --}}
-                                    <div>
-                                        <h4
-                                            class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                                            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
-                                                </path>
-                                            </svg>
-                                            Instruksi Lengkap
-                                        </h4>
-                                        <div class="text-gray-600 text-sm leading-snug font-light p-5 bg-gray-50 rounded-2xl shadow-lg border border-gray-200 whitespace-pre-wrap max-h-64 overflow-y-auto pr-2 custom-scrollbar"
-                                            x-html="detail.description">
-                                        </div>
-                                    </div>
-
-                                    {{-- [UPDATE] Skema Pembayaran / Reward --}}
-                                    <div>
-                                        <div class="flex justify-between items-center mb-2">
-                                            <label
-                                                class="block text-xs font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
-                                                    </path>
-                                                </svg>
-                                                Skema Hadiah (Reward)
-                                            </label>
-
-                                            {{-- Badge Penanda Jenis Strategi --}}
-                                            <span
-                                                class="text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wide border"
-                                                :class="detail.strategy === 'cpm' ?
-                                                    'bg-blue-50 text-blue-600 border-blue-100' :
-                                                    'bg-purple-50 text-purple-600 border-purple-100'"
-                                                x-text="detail.strategy === 'cpm' ? 'STRATEGI: CPM (PAY PER VIEW)' : 'STRATEGI: PERFORMANCE TIERED'">
-                                            </span>
-                                        </div>
-
-                                        {{-- Tampilan CPM --}}
-                                        <template x-if="detail.strategy === 'cpm'">
-                                            <div
-                                                class="p-4 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center justify-between">
-                                                <span class="text-sm font-medium text-emerald-800">Rate per 1
-                                                    View</span>
-                                                <span class="text-lg font-black text-emerald-600">Rp <span
-                                                        x-text="detail.rate"></span></span>
-                                            </div>
-                                        </template>
-
-                                        {{-- Tampilan Tiered (Performance) --}}
-                                        <template x-if="detail.strategy === 'performance_tiered'">
-                                            <div class="border border-gray-200 rounded-xl overflow-hidden">
-                                                <table class="w-full text-sm text-left">
-                                                    <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
-                                                        <tr>
-                                                            <th class="px-4 py-2">Target Views</th>
-                                                            <th class="px-4 py-2 text-right">Hadiah</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody class="divide-y divide-gray-100">
-                                                        <template x-for="tier in detail.tiers ">
-                                                            <tr>
-                                                                {{-- Format Angka Ribuan untuk Target Views --}}
-                                                                <td class="px-4 py-2 font-bold text-gray-800"><span
-                                                                        x-text="parseInt(tier.target_views).toLocaleString('id-ID')"></span>
-                                                                    Views</td>
-                                                                {{-- Format Rupiah untuk Reward --}}
-                                                                <td
-                                                                    class="px-4 py-2 text-right font-bold text-emerald-600">
-                                                                    Rp <span
-                                                                        x-text="parseInt(tier.reward).toLocaleString('id-ID')"></span>
-                                                                </td>
-                                                            </tr>
-                                                        </template>
-                                                        {{-- Jika Data Tier Kosong --}}
-                                                        <template x-if="!detail.tiers || detail.tiers.length === 0">
-                                                            <tr>
-                                                                <td colspan="2"
-                                                                    class="px-4 py-2 text-center text-gray-400 italic text-xs">
-                                                                    Belum ada data tier</td>
-                                                            </tr>
-                                                        </template>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </template>
-                                    </div>
-
-                                    {{-- [UPDATE] Wajib Hashtag & Mention --}}
-                                    <div class="grid grid-cols-2 gap-4">
-                                        <div class="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100">
-                                            <label
-                                                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Wajib
-                                                Hashtag</label>
-                                            <p class="text-sm font-bold text-gray-800 font-mono break-words"
-                                                x-text="detail.hashtags || '-'"></p>
-                                        </div>
-                                        <div class="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100">
-                                            <label
-                                                class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Wajib
-                                                Mention</label>
-                                            <p class="text-sm font-bold text-gray-800 font-mono break-words"
-                                                x-text="detail.mentions || '-'"></p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- KOLOM KANAN (1/3): Info Publisher & Budget --}}
-                                <div class="space-y-6">
-                                    {{-- Card Budget --}}
-                                    <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-100 text-center">
-                                        <p class="text-xs font-bold text-emerald-600 uppercase tracking-widest mb-1">
-                                            Total Budget</p>
-                                        <p class="text-2xl font-black text-emerald-700">Rp <span
-                                                x-text="detail.budget"></span></p>
-                                    </div>
-
-                                    {{-- [UPDATE] Deadline Info --}}
-                                    <div
-                                        class="p-4 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-between">
-                                        <span
-                                            class="text-xs font-bold text-amber-700 uppercase tracking-wide">Deadline</span>
-                                        <span
-                                            class="text-gray-900 font-bold text-sm" x-text="detail.deadline"></span>
-                                    </div>
-
-                                    {{-- Info Publisher --}}
-                                    <div>
-                                        <label
-                                            class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Publisher
-                                            Info</label>
-                                        <div class="p-4 rounded-2xl border border-gray-100 bg-gray-50/50">
-                                            <div class="flex items-center gap-3 mb-3">
-                                                <div
-                                                    class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center font-bold text-indigo-600 overflow-hidden relative border border-indigo-200">
-                                                    {{-- A. Jika ada URL gambar (http/storage) --}}
-                                                    <template x-if="detail.publisher_avatar_url">
-                                                        <img :src="detail.publisher_avatar_url"
-                                                            class="w-full h-full object-cover">
-                                                    </template>
-                                                    {{-- B. Jika tidak ada, pakai inisial --}}
-                                                    <template x-if="!detail.publisher_avatar_url">
-                                                        <span x-text="detail.publisher_name.charAt(0)"></span>
-                                                    </template>
-                                                </div>
-                                                <div>
-                                                    <p class="text-sm font-bold text-gray-900"
-                                                        x-text="detail.publisher_name"></p>
-                                                    <p class="text-[10px] text-gray-500 uppercase">Verified Publisher
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div class="space-y-2 text-xs text-gray-600">
-                                                <div class="flex justify-between border-b border-gray-200 pb-2">
-                                                    <span>Email</span>
-                                                    <span class="font-medium" x-text="detail.publisher_email"></span>
-                                                </div>
-                                                <div class="flex justify-between">
-                                                    <span>Bergabung</span>
-                                                    <span class="font-medium" x-text="detail.publisher_join"></span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {{-- Platform Badges --}}
-                                    <div>
-                                        <label
-                                            class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Platform
-                                            Target</label>
-                                        <div class="flex flex-wrap gap-2">
-                                            <template x-for="plat in detail.platform">
-                                                <span
-                                                    class="px-3 py-1.5 bg-gray-100 border border-gray-200 rounded-lg text-xs font-bold text-gray-600 capitalize"
-                                                    x-text="plat.replace('_', ' ')"></span>
-                                            </template>
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label
-                                            class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                                viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1">
-                                                </path>
-                                            </svg>
-                                            Link Materi
-                                        </label>
-                                        <a :href="detail.source_link" target="_blank"
-                                            class="flex items-center gap-3 p-3 rounded-xl border border-indigo-100 bg-indigo-50/50 hover:bg-indigo-50 transition group cursor-pointer">
-                                            <div
-                                                class="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center text-gray-600 group-hover:bg-indigo-200 transition">
-                                                <svg class="w-5 h-5" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2"
-                                                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14">
-                                                    </path>
-                                                </svg>
-                                            </div>
-                                            <div class="overflow-hidden">
-                                                <p class="text-xs font-bold text-gray-500 uppercase">Klik untuk membuka
-                                                </p>
-                                                <p class="text-sm font-bold text-gray-800 truncate"
-                                                    x-text="detail.source_link"></p>
-                                            </div>
-                                        </a>
-                                    </div>
-                                </div>
-
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- Footer Modal --}}
-                        <div class="p-6 border-t border-gray-100 bg-gray-50/30 flex justify-end gap-3">
-                            <button @click="showDetailModal = false"
-                                class="px-6 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl text-sm font-bold transition shadow-sm">
-                                Tutup
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
+                <div class="ck-review-list-foot"><span>Menampilkan <strong x-text="visible">{{ $pendingBounties->count() }}</strong> dari {{ $pendingBounties->count() }} campaign</span><span>Data antrian saat halaman dimuat</span></div>
+            </section>
         </div>
+
+        <template x-if="detail">
+            <div class="ck-review-overlay" @click.self="closeDetail()" role="presentation">
+                <section class="ck-review-dialog ck-review-detail" role="dialog" aria-modal="true" aria-labelledby="ck-detail-title">
+                    <header class="ck-review-dialog-head"><div><p class="ck-eyebrow">DETAIL MODERASI</p><h2 id="ck-detail-title" x-text="detail.title"></h2><span class="ck-review-tag ck-review-pending">Pending review</span></div><button type="button" class="ck-icon-button" x-ref="detailClose" @click="closeDetail()" aria-label="Tutup detail"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+                    <div class="ck-review-dialog-body ck-review-detail-grid">
+                        <div class="ck-review-detail-main">
+                            <template x-if="detail.image"><img class="ck-review-cover" :src="detail.image" alt="Materi campaign" onerror="this.style.display='none'"></template>
+                            <article class="ck-review-detail-card"><h3>Instruksi lengkap</h3><p class="ck-review-description" x-text="detail.description || 'Tidak ada deskripsi.'"></p></article>
+                            <article class="ck-review-detail-card"><h3>Skema hadiah</h3>
+                                <template x-if="detail.strategy === 'cpm'"><div class="ck-review-reward"><span>CPM · rate per view</span><strong x-text="'Rp ' + detail.rate"></strong></div></template>
+                                <template x-if="detail.strategy === 'performance_tiered'"><div><p class="ck-subtitle">Performance tiered</p><table class="ck-review-tier"><thead><tr><th>Target views</th><th>Hadiah</th></tr></thead><tbody><template x-for="(tier, index) in detail.tiers" :key="index"><tr><td x-text="Number(tier.target_views).toLocaleString('id-ID')"></td><td x-text="'Rp ' + Number(tier.reward).toLocaleString('id-ID')"></td></tr></template></tbody></table><p class="ck-subtitle" x-show="detail.tiers.length === 0">Belum ada data tier.</p></div></template>
+                                <template x-if="!['cpm','performance_tiered'].includes(detail.strategy)"><p class="ck-subtitle" x-text="detail.strategy || 'Skema tidak tersedia'"></p></template>
+                            </article>
+                            <div class="ck-review-detail-pair"><article class="ck-review-detail-card"><h3>Wajib hashtag</h3><p x-text="detail.hashtags"></p></article><article class="ck-review-detail-card"><h3>Wajib mention</h3><p x-text="detail.mentions"></p></article></div>
+                        </div>
+                        <aside class="ck-review-detail-side">
+                            <article class="ck-review-detail-card"><h3>Anggaran tersisa</h3><strong class="ck-review-detail-money" x-text="'Rp ' + detail.budget"></strong><dl><div><dt>Deadline</dt><dd x-text="detail.deadline"></dd></div><div><dt>Minimum views</dt><dd x-text="detail.minViews"></dd></div><div><dt>Kategori</dt><dd x-text="detail.category || '—'"></dd></div></dl></article>
+                            <article class="ck-review-detail-card"><h3>Publisher</h3><div class="ck-review-publisher"><span class="ck-review-avatar"><template x-if="detail.avatar"><img :src="detail.avatar" alt=""></template><template x-if="!detail.avatar"><span x-text="detail.publisher.charAt(0)"></span></template></span><strong x-text="detail.publisher"></strong></div><dl><div><dt>Email</dt><dd x-text="detail.email"></dd></div><div><dt>Bergabung</dt><dd x-text="detail.joined"></dd></div></dl></article>
+                            <article class="ck-review-detail-card"><h3>Platform target</h3><div class="ck-review-platforms"><template x-for="plat in detail.platforms" :key="plat"><span class="ck-review-tag" x-text="plat.replaceAll('_', ' ')"></span></template></div></article>
+                            <article class="ck-review-detail-card"><h3>Link materi</h3><template x-if="detail.source"><a class="ck-review-source" :href="detail.source" target="_blank" rel="noopener noreferrer"><span>Buka materi sumber</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></template><p class="ck-subtitle" x-show="!detail.source">Link tidak tersedia atau tidak valid.</p></article>
+                        </aside>
+                    </div>
+                    <footer class="ck-review-dialog-foot"><button type="button" class="ck-review-button" @click="closeDetail()">Tutup</button><button x-show="detail.hasPublisher" type="button" class="ck-review-button ck-review-reject" @click="openReject(detail)">Tolak &amp; refund</button></footer>
+                </section>
+            </div>
+        </template>
+
+        <template x-if="reject">
+            <div class="ck-review-overlay" @click.self="closeReject()" role="presentation">
+                <section class="ck-review-dialog ck-review-reject-dialog" role="dialog" aria-modal="true" aria-labelledby="ck-reject-title">
+                    <header class="ck-review-dialog-head"><div><p class="ck-eyebrow">KONFIRMASI MODERASI</p><h2 id="ck-reject-title">Tolak campaign</h2></div><button type="button" class="ck-icon-button" @click="closeReject()" aria-label="Tutup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+                    <form :action="reject.rejectAction" method="POST" onsubmit="return confirm('Tolak campaign dan kembalikan anggaran kepada Publisher?')">
+                        @csrf
+                        <div class="ck-review-dialog-body"><strong x-text="reject.title"></strong><div class="ck-review-warning"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><p>Penolakan akan mengembalikan sisa anggaran sebesar <strong x-text="'Rp ' + reject.budget"></strong> ke wallet Publisher. Tindakan ini tidak dapat dibatalkan.</p></div><label for="ck-reason">Alasan penolakan (wajib)</label><textarea id="ck-reason" name="reason" x-ref="reason" x-model="reason" rows="4" required minlength="5" placeholder="Jelaskan alasan penolakan kepada Publisher."></textarea></div>
+                        <footer class="ck-review-dialog-foot"><button type="button" class="ck-review-button" @click="closeReject()">Batal</button><button type="submit" class="ck-review-button ck-review-danger" :disabled="reason.trim().length < 5">Tolak &amp; refund</button></footer>
+                    </form>
+                </section>
+            </div>
+        </template>
     </div>
 </x-app-layout>
