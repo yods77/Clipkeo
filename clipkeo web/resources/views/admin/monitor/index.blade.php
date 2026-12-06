@@ -1,198 +1,64 @@
 <x-app-layout>
-    <div class="pt-32 pb-12 bg-gray-100 min-h-screen">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8 px-4">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-                <div>
-                    <h2 class="text-3xl font-black text-gray-900 tracking-tight">Mission Control Center</h2>
-                    <p class="text-sm text-gray-500 mt-1">Pantau aktivitas sistem secara real-time.</p>
-                </div>
-
-                <a href="{{ route('dashboard') }}"
-                    class="inline-flex items-center px-5 py-2.5 bg-white border border-gray-200 rounded-2xl text-sm font-bold text-gray-600 hover:text-indigo-600 hover:border-indigo-200 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                    </svg>
-                    Kembali
-                </a>
-            </div>
-            {{-- 
-            |--------------------------------------------------------------------------
-            | BAGIAN 1: KARTU STATISTIK (OVERVIEW)
-            |--------------------------------------------------------------------------
-            --}}
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                {{-- Active Bounties --}}
-                <div class="block bg-white p-6 rounded-2xl shadow-lg shadow-gray-500/50 border border-gray-100 hover:scale-[1.02] transition-transform duration-200 cursor-pointer group">
-                    <div class="text-xs font-bold text-gray-400 uppercase tracking-widest">Misi Aktif</div>
-                    <div class="text-2xl font-black text-gray-900 mt-2">{{ number_format($stats['active_bounties']) }}
-                    </div>
-                    <div class="text-xs text-green-500 mt-1">Sedang berjalan</div>
-                </div>
-                {{-- Pending Reviews --}}
-                {{-- CARD ANTRIAN REVIEW (LINK KE MONITORING) --}}
-                <a href="{{ route('admin.monitoring') }}"
-                    class="block bg-white p-6 rounded-2xl shadow-lg shadow-gray-500/50 border border-gray-100 hover:scale-[1.02] transition-transform duration-200 cursor-pointer group">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <div
-                                class="text-xs font-bold text-gray-400 uppercase tracking-widest group-hover:text-amber-500 transition-colors">
-                                Antrian Review
-                            </div>
-                            <div class="text-2xl font-black text-amber-500 mt-2">
-                                {{ number_format($stats['pending_reviews']) }}
-                            </div>
-                            <div class="text-xs text-gray-400 mt-1">Video menunggu dicek</div>
-                        </div>
-                        {{-- Ikon Panah Kecil (Opsional, biar makin jelas kalau ini link) --}}
-                        <div class="bg-amber-50 p-2 rounded-lg group-hover:bg-amber-100 transition">
-                            <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
-                            </svg>
-                        </div>
-                    </div>
-                </a>
-                {{-- Escrow Money --}}
-                <div class="bg-white p-6 rounded-2xl shadow-lg shadow-gray-500/50 border border-gray-100">
-                    <div class="text-xs font-bold text-gray-400 uppercase tracking-widest">Dana Tertahan (Escrow)</div>
-                    <div class="text-2xl font-black text-indigo-600 mt-2">Rp
-                        {{ number_format($stats['money_in_escrow']) }}</div>
-                    <div class="text-xs text-gray-400 mt-1">Aman di sistem</div>
-                </div>
-                {{-- Total Paid --}}
-                <div class="bg-white p-6 rounded-2xl shadow-lg shadow-gray-500/50 border border-gray-100">
-                    <div class="text-xs font-bold text-gray-400 uppercase tracking-widest">Reward Cair</div>
-                    <div class="text-2xl font-black text-green-600 mt-2">Rp
-                        {{ number_format($stats['total_paid_reward']) }}</div>
-                    <div class="text-xs text-gray-400 mt-1">Total pendapatan clipper</div>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-                {{-- 
-                |--------------------------------------------------------------------------
-                | BAGIAN 2: RED FLAG MONITOR (PUBLISHER MENCURIGAKAN)
-                |--------------------------------------------------------------------------
-                | Menampilkan daftar Bounty dengan tingkat penolakan > 50%.
-                | Admin bisa memantau jika ada publisher yang menyalahgunakan sistem.
-                --}}
-                <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg shadow-gray-500/50 overflow-hidden">
-                    <div class="px-6 py-4 border-b border-red-50 bg-red-50/30 flex items-center justify-between">
-                        <h3 class="font-bold text-red-700 flex items-center gap-2">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
-                                </path>
-                            </svg>
-                            High Rejection Watchlist (>50%)
-                        </h3>
-                        <span class="text-xs font-medium text-red-500 bg-red-100 px-2 py-1 rounded">Potensi Fraud</span>
-                    </div>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-                            <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
-                                <tr>
-                                    <th class="px-6 py-3">Publisher / Misi</th>
-                                    <th class="px-6 py-3 text-center">Masuk</th>
-                                    <th class="px-6 py-3 text-center">Ditolak</th>
-                                    <th class="px-6 py-3 text-center">Rate</th>
-                                    <th class="px-6 py-3 text-right">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100">
-                                @forelse($suspiciousBounties as $bounty)
-                                    <tr class="hover:bg-gray-50 transition">
-                                        <td class="px-6 py-4">
-                                            <div class="font-bold text-gray-900">{{ $bounty->publisher->name }}</div>
-                                            <div class="text-xs text-gray-500 truncate w-48">{{ $bounty->title }}</div>
-                                        </td>
-                                        <td class="px-6 py-4 text-center font-medium">{{ $bounty->submissions_count }}
-                                        </td>
-                                        <td class="px-6 py-4 text-center font-bold text-red-600">
-                                            {{ $bounty->rejected_count }}</td>
-                                        <td class="px-6 py-4 text-center">
-                                            <span
-                                                class="px-2 py-1 rounded text-xs font-bold {{ $bounty->rejection_rate > 75 ? 'bg-red-100 text-red-600' : 'bg-orange-100 text-orange-600' }}">
-                                                {{ number_format($bounty->rejection_rate, 1) }}%
-                                            </span>
-                                        </td>
-                                        <td class="px-6 py-4 text-right">
-                                            <a href="{{ route('bounties.show', $bounty->id) }}" target="_blank"
-                                                class="text-indigo-600 hover:text-indigo-900 font-bold text-xs">Cek</a>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5" class="px-6 py-8 text-center text-gray-400 text-xs">
-                                            Aman! Belum ada misi dengan tingkat penolakan mencurigakan.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                {{-- 
-                |--------------------------------------------------------------------------
-                | BAGIAN 3: LIVE FEED (AKTIVITAS TERBARU)
-                |--------------------------------------------------------------------------
-                | Stream aktivitas real-time dari seluruh user.
-                --}}
-                <div class="bg-white rounded-2xl shadow-lg shadow-gray-500/50 border border-gray-100 overflow-hidden">
-                    <div class="px-6 py-4 border-b border-gray-50 bg-gray-50/50">
-                        <h3 class="font-bold text-gray-900">Live Activity Feed</h3>
-                    </div>
-                    <div class="divide-y divide-gray-50 max-h-[500px] overflow-y-auto">
-                        @foreach ($recentActivities as $activity)
-                            <div class="px-6 py-4 flex items-start gap-3 hover:bg-gray-50 transition">
-                                {{-- Icon Status --}}
-                                <div class="mt-1">
-                                    @if ($activity->status == 'pending')
-                                        <div class="w-2 h-2 rounded-full bg-amber-500"></div>
-                                    @elseif($activity->status == 'approved')
-                                        <div
-                                            class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]">
-                                        </div>
-                                    @elseif($activity->status == 'rejected')
-                                        <div class="w-2 h-2 rounded-full bg-red-500"></div>
-                                    @endif
-                                </div>
-
-                                <div class="flex-1">
-                                    <p class="text-xs text-gray-500 mb-0.5">
-                                        {{ $activity->updated_at->diffForHumans() }}
-                                    </p>
-                                    <p class="text-sm text-gray-800 leading-snug">
-                                        <span class="font-bold text-gray-900">{{ $activity->user->name }}</span>
-
-                                        @if ($activity->status == 'pending')
-                                            <span class="text-gray-500">menyetor link untuk</span>
-                                        @elseif($activity->status == 'approved')
-                                            <span class="text-green-600 font-bold">menerima reward</span> dari
-                                        @elseif($activity->status == 'rejected')
-                                            <span class="text-red-600 font-bold">ditolak</span> pada misi
-                                        @endif
-
-                                        <span
-                                            class="font-medium text-indigo-600">"{{ Str::limit($activity->bounty->title, 20) }}"</span>
-                                    </p>
-
-                                    @if ($activity->status == 'approved')
-                                        <p class="text-xs font-bold text-green-600 mt-1">+ Rp
-                                            {{ number_format($activity->prize_amount) }}</p>
-                                    @endif
-                                </div>
-                            </div>
+    @php
+        $feedCounts = $recentActivities->countBy('status');
+        $feedStatuses = ['pending' => 'Menunggu review', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'];
+    @endphp
+    <div class="ck-review-page ck-monitor-page">
+        <div class="ck-review-inner">
+            <header class="ck-heading">
+                <div><p class="ck-eyebrow">WORKSPACE / MONITORING</p><h1>Monitoring</h1><p class="ck-subtitle">Pantau aktivitas campaign, antrian submission dan indikator risiko.</p></div>
+                <a href="{{ route('admin.monitoring') }}" class="ck-pill ck-primary"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Buka antrian review</a>
+            </header>
+            <section class="ck-metrics" aria-label="Ringkasan monitoring">
+                <div class="ck-stat"><div class="ck-stat-head"><span>Campaign aktif</span><span class="ck-stat-icon"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i></span></div><div class="ck-stat-value"><strong>{{ number_format($stats['active_bounties'], 0, ',', '.') }}</strong></div><span class="ck-stat-caption">Campaign sedang berjalan</span></div>
+                <a class="ck-stat" href="{{ route('admin.monitoring') }}"><div class="ck-stat-head"><span>Antrian review</span><span class="ck-stat-icon {{ $stats['pending_reviews'] > 0 ? 'ck-stat-attention' : '' }}"><i class="fa-regular fa-clock" aria-hidden="true"></i></span></div><div class="ck-stat-value"><strong>{{ number_format($stats['pending_reviews'], 0, ',', '.') }}</strong><i class="fa-solid fa-chevron-right ck-stat-arrow" aria-hidden="true"></i></div><span class="ck-stat-caption">Submission menunggu review</span></a>
+                <div class="ck-stat"><div class="ck-stat-head"><span>Dana escrow aktif</span><span class="ck-stat-icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span></div><div class="ck-stat-value"><strong class="ck-review-money">Rp {{ number_format($stats['money_in_escrow'], 0, ',', '.') }}</strong></div><span class="ck-stat-caption">Sisa anggaran campaign aktif</span></div>
+                <div class="ck-stat"><div class="ck-stat-head"><span>Reward tercatat</span><span class="ck-stat-icon"><i class="fa-solid fa-coins" aria-hidden="true"></i></span></div><div class="ck-stat-value"><strong class="ck-review-money">Rp {{ number_format($stats['total_paid_reward'], 0, ',', '.') }}</strong></div><span class="ck-stat-caption">Akumulasi hadiah submission approved</span></div>
+            </section>
+            <section class="ck-monitor-grid">
+                <div class="ck-panel ck-monitor-watch">
+                    <header class="ck-review-list-head"><div><h2>Watchlist penolakan</h2><p class="ck-subtitle">Campaign dengan tingkat penolakan di atas 50% dan minimal 5 submission.</p></div><span class="ck-review-tag {{ $suspiciousBounties->isNotEmpty() ? 'ck-review-pending' : '' }}">{{ $suspiciousBounties->count() }} ditampilkan</span></header>
+                    @if($suspiciousBounties->isEmpty())
+                        <div class="ck-review-empty"><div class="ck-review-empty-icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div><h3>Tidak ada campaign dalam watchlist</h3><p>Belum ada campaign yang memenuhi ambang penolakan tersebut.</p></div>
+                    @else
+                        <div class="ck-review-table-wrap"><table class="ck-review-table ck-monitor-watch-table"><thead><tr><th>Campaign / Publisher</th><th>Submission</th><th>Ditolak</th><th>Rasio</th><th>Aksi</th></tr></thead><tbody>
+                        @foreach($suspiciousBounties as $bounty)
+                            <tr><td><div class="ck-review-text"><strong>{{ $bounty->title }}</strong><span>{{ $bounty->publisher?->name ?? 'Publisher tidak tersedia' }}</span></div></td><td>{{ number_format($bounty->submissions_count, 0, ',', '.') }}</td><td>{{ number_format($bounty->rejected_count, 0, ',', '.') }}</td><td><div class="ck-monitor-ratio"><strong>{{ number_format($bounty->rejection_rate, 1, ',', '.') }}%</strong><div aria-hidden="true"><span style="width: {{ min(100, max(0, $bounty->rejection_rate)) }}%"></span></div></div></td><td><a class="ck-review-button" href="{{ route('bounties.show', $bounty->id) }}" target="_blank" rel="noopener noreferrer">Cek <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></td></tr>
                         @endforeach
-                    </div>
+                        </tbody></table></div>
+                    @endif
+                    <footer class="ck-review-list-foot"><span>Indikator untuk pemeriksaan manual, bukan bukti pelanggaran.</span><span>Maks. 10 campaign</span></footer>
                 </div>
-
-            </div>
+                <article class="ck-panel ck-monitor-summary">
+                    <header class="ck-panel-heading"><div><h2>Status aktivitas terakhir</h2><p>Distribusi dari {{ $recentActivities->count() }} submission terbaru</p></div><i class="fa-solid fa-chart-simple ck-monitor-muted" aria-hidden="true"></i></header>
+                    <div class="ck-monitor-count"><strong>{{ $recentActivities->count() }}</strong><span>Aktivitas tercatat</span></div>
+                    <div class="ck-monitor-stack" aria-hidden="true">@foreach($feedCounts as $status => $count)<span class="ck-monitor-segment ck-monitor-{{ in_array($status, ['pending','approved','rejected'], true) ? $status : 'other' }}" style="width: {{ $recentActivities->count() ? $count / $recentActivities->count() * 100 : 0 }}%"></span>@endforeach</div>
+                    <div class="ck-monitor-legend">@foreach($feedStatuses as $status => $label)<div><span><i class="ck-monitor-segment ck-monitor-{{ $status }}"></i>{{ $label }}</span><strong>{{ $feedCounts->get($status, 0) }}</strong></div>@endforeach @php($otherCount = $recentActivities->count() - $feedCounts->only(array_keys($feedStatuses))->sum()) @if($otherCount > 0)<div><span><i class="ck-monitor-segment ck-monitor-other"></i>Status lain</span><strong>{{ $otherCount }}</strong></div>@endif</div>
+                    <p class="ck-fund-note">Sampel aktivitas terbaru, bukan statistik seluruh submission.</p>
+                </article>
+            </section>
+            <section class="ck-panel ck-review-list" x-data="{ status: 'all' }">
+                <header class="ck-review-list-head"><div><h2>Aktivitas submission</h2><p class="ck-subtitle">Pembaruan terakhir dari seluruh pengguna.</p></div><a href="{{ route('admin.monitor.index') }}" class="ck-review-button"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Muat ulang</a></header>
+                <div class="ck-monitor-tabs" aria-label="Filter aktivitas"><button type="button" @click="status = 'all'" :class="{ 'ck-monitor-tab-active': status === 'all' }" :aria-pressed="(status === 'all').toString()">Semua <span>{{ $recentActivities->count() }}</span></button>@foreach($feedStatuses as $key => $label)<button type="button" @click="status = @js($key)" :class="{ 'ck-monitor-tab-active': status === @js($key) }" :aria-pressed="(status === @js($key)).toString()">{{ $label }} <span>{{ $feedCounts->get($key, 0) }}</span></button>@endforeach</div>
+                @if($recentActivities->isEmpty())
+                    <div class="ck-review-empty"><div class="ck-review-empty-icon"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></div><h3>Belum ada aktivitas</h3><p>Submission terbaru akan tampil di sini.</p></div>
+                @else
+                    <div class="ck-review-table-wrap"><table class="ck-review-table ck-monitor-feed-table"><thead><tr><th>Clipper</th><th>Campaign</th><th>Status</th><th>Reward tercatat</th><th>Pembaruan</th></tr></thead><tbody>
+                    @foreach($recentActivities as $activity)
+                        @php($tone = in_array($activity->status, ['pending','approved','rejected'], true) ? $activity->status : 'other')
+                        <tr x-show="status === 'all' || status === @js($activity->status)">
+                            <td><div class="ck-review-publisher"><span class="ck-review-avatar">{{ mb_substr($activity->user?->name ?? '?', 0, 1) }}</span><div class="ck-review-text"><strong>{{ $activity->user?->name ?? 'Pengguna tidak tersedia' }}</strong><span>#{{ $activity->id }}</span></div></div></td>
+                            <td><div class="ck-review-text"><strong>{{ $activity->bounty?->title ?? 'Campaign tidak tersedia' }}</strong><span>{{ $activity->bounty?->publisher?->name ?? '—' }}</span></div></td>
+                            <td><span class="ck-review-tag ck-monitor-status-{{ $tone }}"><i class="fa-solid fa-circle" aria-hidden="true"></i>{{ $feedStatuses[$activity->status] ?? Str::headline($activity->status ?? 'Tidak diketahui') }}</span></td>
+                            <td class="ck-review-amount">{{ $activity->status === 'approved' ? 'Rp '.number_format($activity->prize_amount ?? 0, 0, ',', '.') : '—' }}</td>
+                            <td><div class="ck-review-text"><strong>{{ $activity->updated_at?->format('d M Y, H:i') ?? '—' }}</strong><span>{{ $activity->updated_at?->diffForHumans() ?? '' }}</span></div></td>
+                        </tr>
+                    @endforeach
+                    </tbody></table></div>
+                    @foreach($feedStatuses as $key => $label) @if($feedCounts->get($key, 0) === 0)<div x-cloak x-show="status === @js($key)" class="ck-review-empty"><h3>Tidak ada aktivitas dengan status ini</h3><p>Pilih Semua untuk melihat aktivitas lainnya.</p></div>@endif @endforeach
+                @endif
+                <footer class="ck-review-list-foot"><span>Maks. 15 aktivitas terbaru · saat halaman dimuat</span><span>{{ now()->format('d M Y, H:i') }}</span></footer>
+            </section>
         </div>
     </div>
 </x-app-layout>

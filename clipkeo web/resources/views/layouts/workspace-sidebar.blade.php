@@ -6,7 +6,7 @@
     <nav class="ck-side-links" aria-label="Menu utama">
         <x-workspace-nav :href="route('admin.dashboard')" icon="fa-table-cells-large" :active="request()->routeIs('admin.dashboard')">Dashboard</x-workspace-nav>
         <x-workspace-nav :href="route('admin.bounties.review')" icon="fa-shield-halved" :active="request()->routeIs('admin.bounties.*')">Moderasi campaign</x-workspace-nav>
-        <x-workspace-nav :href="route('admin.monitor.index')" icon="fa-chart-line" :active="request()->routeIs('admin.monitor.index')">Monitoring</x-workspace-nav>
+        <x-workspace-nav :href="route('admin.monitor.index')" icon="fa-chart-line" :active="request()->routeIs('admin.monitor.index', 'admin.monitoring')">Monitoring</x-workspace-nav>
         <x-workspace-nav :href="route('wallet.index')" icon="fa-wallet" :active="request()->routeIs('wallet.index')">Keuangan</x-workspace-nav>
         <x-workspace-nav :href="route('admin.users.index')" icon="fa-users" :active="request()->routeIs('admin.users.*')">Pengguna</x-workspace-nav>
     </nav>

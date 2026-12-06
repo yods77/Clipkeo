@@ -217,3 +217,44 @@ html[data-ck-theme="light"] .ck-review-warning{color:#855b12}
 .ck-review-dialog textarea{width:100%;resize:vertical}
 @media(max-width:1200px){.ck-review-table{min-width:850px}}
 @media(max-width:650px){.ck-review-page{padding:20px 14px 30px}.ck-review-inner{gap:18px}.ck-review-metrics{grid-template-columns:1fr}.ck-review-list-head,.ck-review-toolbar,.ck-review-list-foot{padding:14px}.ck-review-search{max-width:none;flex-basis:100%}.ck-review-detail-grid{grid-template-columns:1fr}.ck-review-overlay{padding:8px}.ck-review-dialog{max-height:calc(100dvh - 16px)}.ck-review-dialog-body,.ck-review-dialog-head,.ck-review-dialog-foot{padding:14px}.ck-review-detail-pair{grid-template-columns:1fr}}
+
+/* Monitoring workspace: neutral finance tokens, semantic status accents. */
+.ck-monitor-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}
+.ck-monitor-watch{overflow:hidden}
+.ck-monitor-watch-table{min-width:590px}
+.ck-monitor-watch-table td{padding:15px}
+.ck-monitor-ratio{display:grid;gap:7px;min-width:66px;color:var(--ck-muted);font-variant-numeric:tabular-nums}
+.ck-monitor-ratio strong{font-weight:650;color:#e9b859}
+html[data-ck-theme="light"] .ck-monitor-ratio strong{color:#855b12}
+.ck-monitor-ratio>div{height:4px;background:var(--ck-track);border-radius:3px;overflow:hidden}
+.ck-monitor-ratio>div span{display:block;height:100%;background:#bc9045;border-radius:3px}
+.ck-monitor-summary{padding:22px}
+.ck-monitor-muted{color:var(--ck-muted)}
+.ck-monitor-count{display:flex;align-items:baseline;gap:10px;margin:0 0 16px;color:var(--ck-muted);font-size:12px}
+.ck-monitor-count strong{color:var(--ck-ink);font-size:32px;font-weight:650;font-variant-numeric:tabular-nums}
+.ck-monitor-stack{height:10px;display:flex;overflow:hidden;border-radius:4px;background:var(--ck-track)}
+.ck-monitor-segment{height:100%;display:block}
+.ck-monitor-pending{background:#c69b54}.ck-monitor-approved{background:#80aa66}.ck-monitor-rejected{background:#b97378}.ck-monitor-other{background:var(--ck-secondary)}
+.ck-monitor-legend{display:grid;gap:12px;margin:20px 0}
+.ck-monitor-legend>div{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px}
+.ck-monitor-legend>div>span{display:flex;gap:8px;align-items:center;color:var(--ck-muted)}
+.ck-monitor-legend i{width:8px;height:8px;border-radius:2px}
+.ck-monitor-legend strong{font-weight:650;font-variant-numeric:tabular-nums}
+.ck-monitor-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 22px;border-top:1px solid var(--ck-border);border-bottom:1px solid var(--ck-border)}
+.ck-monitor-tabs button{display:inline-flex;gap:7px;align-items:center;font-size:12px;padding:7px 10px;border-radius:7px;color:var(--ck-muted);border:1px solid transparent}
+.ck-monitor-tabs button:hover{background:var(--ck-hover)}
+.ck-monitor-tabs .ck-monitor-tab-active{color:var(--ck-ink);background:var(--ck-icon-bg);border-color:var(--ck-border)}
+.ck-monitor-tabs button span{font-size:10px;color:var(--ck-muted);font-variant-numeric:tabular-nums}
+.ck-monitor-feed-table{min-width:760px}
+.ck-monitor-queue-table{min-width:960px}
+.ck-monitor-page .ck-review-tag i{font-size:6px;margin-right:5px}
+.ck-monitor-status-pending{color:#e9b859;background:#bd8c2818;border-color:#bd8c2835}
+.ck-monitor-status-approved{color:#a5ce8b;background:#80aa6618;border-color:#80aa6635}
+.ck-monitor-status-rejected{color:#e78484;background:#b9737818;border-color:#b9737835}
+html[data-ck-theme="light"] .ck-monitor-status-pending{color:#855b12}
+html[data-ck-theme="light"] .ck-monitor-status-approved{color:#3d6c32}
+html[data-ck-theme="light"] .ck-monitor-status-rejected{color:#a72f3b}
+.ck-monitor-pagination{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ck-pagination-disabled{opacity:.45;cursor:default}
+@media(max-width:1200px){.ck-monitor-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.ck-monitor-tabs{padding:12px 14px}.ck-monitor-summary{padding:16px}.ck-monitor-pagination{justify-content:flex-start}}
