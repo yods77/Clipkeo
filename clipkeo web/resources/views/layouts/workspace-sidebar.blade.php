@@ -1,6 +1,6 @@
 <button type="button" x-cloak x-show="sidebarOpen" @click="sidebarOpen = false" class="ck-sidebar-overlay" aria-label="Tutup navigasi"></button>
 <aside class="ck-sidebar" :class="{ 'ck-sidebar-open': sidebarOpen }" aria-label="Navigasi Admin">
-    <a href="{{ route('admin.dashboard') }}" class="ck-sidebar-brand"><x-clipkeo-brand tone="light" size="nav" /></a>
+    <a href="{{ route('admin.dashboard') }}" class="ck-sidebar-brand"><span class="ck-brand-dark"><x-clipkeo-brand tone="light" size="nav" /></span><span class="ck-brand-light"><x-clipkeo-brand tone="dark" size="nav" /></span></a>
     <div class="ck-sidebar-account"><span class="ck-avatar">{{ mb_substr(auth()->user()->name ?? 'A', 0, 1) }}</span><div><strong>{{ auth()->user()->name }}</strong><small>Administrator</small></div></div>
     <p class="ck-nav-label">WORKSPACE</p>
     <nav class="ck-side-links" aria-label="Menu utama">

@@ -1,90 +1,7 @@
 <x-app-layout>
 
 
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
-    {{-- ======================================================================= --}}
-    {{-- BAGIAN 1: ALERT / FLASH MESSAGE (Floating Top Right - Modern Style)     --}}
-    {{-- ======================================================================= --}}
-    <div class="fixed top-24 right-4 sm:right-8 z-[100] w-full max-w-sm space-y-4 pointer-events-none">
-
-        {{-- SUCCESS ALERT --}}
-        @if (session('success'))
-            <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)"
-                x-transition:enter="transform ease-out duration-300 transition"
-                x-transition:enter-start="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
-                x-transition:enter-end="translate-y-0 opacity-100 sm:translate-x-0"
-                x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-x-0"
-                x-transition:leave-end="opacity-0 translate-x-2"
-                class="pointer-events-auto relative bg-white/90 backdrop-blur-md border border-green-100 border-l-4 border-l-green-500 p-4 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] shadow-green-100/50 flex items-start gap-4 group hover:shadow-lg transition-all duration-300">
-
-                {{-- Ikon Sukses --}}
-                <div class="shrink-0">
-                    <div
-                        class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600 group-hover:scale-110 transition duration-300">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7">
-                            </path>
-                        </svg>
-                    </div>
-                </div>
-
-                {{-- Konten Teks --}}
-                <div class="flex-1 pt-0.5">
-                    <h4 class="font-bold text-sm text-gray-800 leading-none mb-1">Berhasil!</h4>
-                    <p class="text-xs text-gray-500 leading-relaxed font-medium">{{ session('success') }}</p>
-                </div>
-
-                {{-- Tombol Close --}}
-                <button @click="show = false"
-                    class="text-gray-400 hover:text-gray-600 transition -mt-1 -mr-1 p-1 rounded-md hover:bg-gray-100">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
-                        </path>
-                    </svg>
-                </button>
-            </div>
-        @endif
-
-        {{-- ERROR ALERT --}}
-        @if (session('error'))
-            <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 8000)"
-                x-transition:enter="transform ease-out duration-300 transition"
-                x-transition:enter-start="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
-                x-transition:enter-end="translate-y-0 opacity-100 sm:translate-x-0"
-                x-transition:leave="transition ease-in duration-200"
-                x-transition:leave-start="opacity-100 translate-x-0" x-transition:leave-end="opacity-0 translate-x-2"
-                class="pointer-events-auto relative bg-white/90 backdrop-blur-md border border-red-100 border-l-4 border-l-red-500 p-4 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] shadow-red-100/50 flex items-start gap-4 group hover:shadow-lg transition-all duration-300">
-
-                {{-- Ikon Error --}}
-                <div class="shrink-0">
-                    <div
-                        class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600 group-hover:scale-110 transition duration-300">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
-                            </path>
-                        </svg>
-                    </div>
-                </div>
-
-                {{-- Konten Teks --}}
-                <div class="flex-1 pt-0.5">
-                    <h4 class="font-bold text-sm text-gray-800 leading-none mb-1">Aksi Ditolak!</h4>
-                    <p class="text-xs text-gray-500 leading-relaxed font-medium">{{ session('error') }}</p>
-                </div>
-
-                {{-- Tombol Close --}}
-                <button @click="show = false"
-                    class="text-gray-400 hover:text-gray-600 transition -mt-1 -mr-1 p-1 rounded-md hover:bg-gray-100">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
-                        </path>
-                    </svg>
-                </button>
-            </div>
-        @endif
-    </div>
 
     {{-- 
     |--------------------------------------------------------------------------
@@ -97,84 +14,72 @@
         <div class="ck-admin-inner">
             <header class="ck-heading">
                 <div>
-                    <p class="ck-eyebrow"><span class="ck-dot"></span> CLIPKEO / ADMIN CONSOLE</p>
+                    <p class="ck-eyebrow">WORKSPACE / OVERVIEW</p>
                     <h1>Dashboard Admin</h1>
-                    <p class="ck-subtitle">Ringkasan operasional dan keuangan platform.</p>
+                    <p class="ck-subtitle">Pantau keuangan dan aktivitas operasional Clipkeo.</p>
                 </div>
-                <div class="ck-heading-actions">
-                    <span class="ck-date">{{ now()->format('d M Y') }}</span>
-                    <a class="ck-pill ck-primary" href="#withdrawals">Lihat penarikan <span aria-hidden="true">↗</span></a>
-                </div>
+                <a class="ck-pill ck-primary" href="#withdrawals"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Lihat antrian penarikan</a>
             </header>
 
             <section class="ck-metrics" aria-label="Statistik operasional">
                 <x-workspace-stat label="Penarikan pending" :value="$pendingWithdrawalsCount" icon="fa-arrow-up-right-from-square" variant="amber" href="#withdrawals" />
-                <x-workspace-stat label="Deposit pending" :value="$pendingDepositsCount" icon="fa-arrow-down" variant="green" />
-                <x-workspace-stat label="Total pengguna" :value="$totalUsers" icon="fa-users" variant="violet" :href="route('admin.users.index')" />
-                <x-workspace-stat label="Campaign aktif" :value="$activeBounties" icon="fa-bullhorn" variant="blue" :href="route('bounties.index')" />
+                <x-workspace-stat label="Deposit pending" :value="$pendingDepositsCount" icon="fa-arrow-down" variant="amber" />
+                <x-workspace-stat label="Total pengguna" :value="$totalUsers" icon="fa-users" :href="route('admin.users.index')" />
+                <x-workspace-stat label="Campaign aktif" :value="$activeBounties" icon="fa-bullhorn" :href="route('bounties.index')" />
             </section>
 
-            <section class="ck-finance" aria-label="Ringkasan keuangan">
-                <div class="ck-panel ck-funds">
-                    <div class="ck-panel-top"><span>Ringkasan dana</span><span class="ck-meta">IDR</span></div>
-                    <div class="ck-funds-grid">
-                        <div><p>Total dana terendap</p><strong>Rp {{ number_format($totalEscrowFunds, 0, ',', '.') }}</strong><small>Kewajiban dana platform</small></div>
-                        <div><p>Total saldo pengguna</p><strong>Rp {{ number_format($totalUserBalances, 0, ',', '.') }}</strong><small>Saldo dompet pengguna</small></div>
-                        <div><p>Dana escrow campaign</p><strong>Rp {{ number_format($totalEscrowBounties, 0, ',', '.') }}</strong><small>Anggaran campaign aktif</small></div>
+            @php
+                $fundTotal = max(0, (float) $totalUserBalances) + max(0, (float) $totalEscrowBounties);
+                $walletShare = $fundTotal > 0 ? max(0, (float) $totalUserBalances) / $fundTotal * 100 : 0;
+                $ledgerRows = collect($chartLabels)->map(fn($label, $index) => [
+                    'label' => $label, 'amount' => max(0, (float) ($chartSeries[$index] ?? 0)),
+                ])->sortByDesc('amount')->values();
+                $ledgerMax = (float) ($ledgerRows->max('amount') ?? 0);
+                $ledgerNames = ['Deposit' => 'Deposit', 'Bounty Hold' => 'Dana campaign', 'Bounty Prize' => 'Hadiah campaign', 'Bounty Refund' => 'Refund campaign', 'Withdrawal' => 'Penarikan', 'Withdraw' => 'Penarikan', 'Withdrawal Refund' => 'Refund penarikan', 'Platform Fee' => 'Biaya platform'];
+            @endphp
+
+            <section class="ck-analysis" aria-label="Ringkasan keuangan">
+                <article class="ck-panel ck-chart" id="ledgerChart">
+                    <div class="ck-panel-heading">
+                        <div><h2>Volume transaksi</h2><p>Akumulasi nominal ledger berdasarkan jenis</p></div>
+                        <span class="ck-period"><i class="fa-regular fa-calendar" aria-hidden="true"></i> Seluruh riwayat</span>
                     </div>
-                    @php
-                        $fundTotal = max(0, (float) $totalUserBalances) + max(0, (float) $totalEscrowBounties);
-                        $walletShare = $fundTotal > 0 ? max(0, (float) $totalUserBalances) / $fundTotal * 100 : 0;
-                    @endphp
-                    <div class="ck-composition"><div class="ck-donut" style="--ck-share: {{ $walletShare }}%; --ck-has-funds: {{ $fundTotal > 0 ? 1 : 0 }}" role="img" aria-label="{{ $fundTotal > 0 ? 'Saldo pengguna '.round($walletShare).'% dan escrow '.round(100-$walletShare).'%' : 'Tidak ada dana' }}"><span>{{ $fundTotal > 0 ? round($walletShare).'%' : '—' }}<small>Saldo user</small></span></div><div class="ck-composition-detail">
-                    <div class="ck-fund-track" aria-hidden="true">
-                        @if ($fundTotal > 0)
-                            <span style="width: {{ $walletShare }}%"></span>
-                            <span style="width: {{ 100 - $walletShare }}%"></span>
-                        @endif
+                    <div class="ck-ledger-key"><span>Jenis transaksi</span><span>Nominal (IDR)</span></div>
+                    <div class="ck-ledger-rows" role="list" aria-label="Volume per jenis transaksi">
+                        @forelse ($ledgerRows as $row)
+                            <div class="ck-ledger-row" role="listitem">
+                                <div class="ck-ledger-label"><span>{{ $ledgerNames[$row['label']] ?? $row['label'] }}</span><strong>Rp {{ number_format($row['amount'], 0, ',', '.') }}</strong></div>
+                                <div class="ck-ledger-track" aria-hidden="true"><span class="{{ $row['label'] === 'Deposit' ? 'ck-bar-highlight' : '' }}" style="width: {{ $ledgerMax > 0 ? min(100, $row['amount'] / $ledgerMax * 100) : 0 }}%"></span></div>
+                            </div>
+                        @empty
+                            <div class="ck-empty"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><strong>Belum ada transaksi</strong><span>Volume akan tampil setelah transaksi tercatat.</span></div>
+                        @endforelse
                     </div>
-                    <div class="ck-legend"><span><i></i> Saldo pengguna</span><span><i></i> Escrow campaign</span></div></div></div>
-                </div>
-                <div class="ck-panel ck-revenue">
-                    <div class="ck-panel-top"><span>Revenue platform</span><span aria-hidden="true">↗</span></div>
-                    <strong>Rp {{ number_format($platformRevenue, 0, ',', '.') }}</strong>
-                    <p>Akumulasi biaya platform sesuai ledger</p>
-                    <a class="ck-pill ck-primary" href="#ledgerChart">Lihat ledger <span aria-hidden="true">↗</span></a>
+                    <div class="ck-panel-foot"><span>Nominal absolut · semua status</span><a href="{{ route('wallet.index') }}">Lihat transaksi <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></div>
+                </article>
+
+                <div class="ck-finance-stack">
+                    <article class="ck-panel ck-funds">
+                        <div class="ck-panel-heading"><div><h2>Komposisi dana</h2><p>Saldo pengguna dan escrow aktif</p></div><span class="ck-period">IDR</span></div>
+                        <div class="ck-fund-total"><span>Total dana terendap</span><strong>Rp {{ number_format($totalEscrowFunds, 0, ',', '.') }}</strong></div>
+                        <div class="ck-composition">
+                            <div class="ck-donut {{ $fundTotal > 0 ? '' : 'ck-donut-empty' }}" style="--ck-share: {{ $walletShare }}%" role="img" aria-label="{{ $fundTotal > 0 ? 'Saldo pengguna '.round($walletShare).'% dan escrow '.round(100-$walletShare).'%' : 'Tidak ada dana' }}"><span>{{ $fundTotal > 0 ? round(100-$walletShare).'%' : '—' }}<small>Escrow</small></span></div>
+                            <div class="ck-composition-detail">
+                                <div class="ck-fund-item"><span><i class="ck-legend-wallet"></i> Saldo pengguna</span><strong>Rp {{ number_format($totalUserBalances, 0, ',', '.') }}</strong></div>
+                                <div class="ck-fund-item"><span><i class="ck-legend-escrow"></i> Escrow campaign</span><strong>Rp {{ number_format($totalEscrowBounties, 0, ',', '.') }}</strong></div>
+                            </div>
+                        </div>
+                        <p class="ck-fund-note">Kewajiban dana platform, bukan saldo bank atau Xendit.</p>
+                    </article>
+                    <article class="ck-panel ck-revenue">
+                        <div class="ck-revenue-icon"><i class="fa-solid fa-coins" aria-hidden="true"></i></div>
+                        <div><p>Revenue platform</p><strong>Rp {{ number_format($platformRevenue, 0, ',', '.') }}</strong><small>Akumulasi biaya platform pada ledger</small></div>
+                        <a href="#ledgerChart" class="ck-revenue-link" aria-label="Lihat volume ledger"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                    </article>
                 </div>
             </section>
 
-
-
-            {{-- CHART LEDGER --}}
-            <div class="ck-panel ck-chart">
-                <div class="flex justify-between items-center mb-6">
-                    <h3 class="ck-section-title">Statistik Arus Kas (Ledger)</h3>
-                    <span class="ck-meta">Seluruh riwayat · per jenis</span>
-                </div>
-
-                <div id="ledgerChart" class="w-full min-w-0"></div>
-
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 border-t border-white/10 pt-6">
-                    <div class="text-center">
-                        <p class="text-[10px] text-gray-300 uppercase font-bold tracking-wider">Withdraw</p>
-                        <h4 class="text-red-500 font-bold text-sm">Outflow</h4>
-                    </div>
-                    <div class="text-center">
-                        <p class="text-[10px] text-gray-300 uppercase font-bold tracking-wider">Fee</p>
-                        <h4 class="text-green-500 font-bold text-sm">Profit</h4>
-                    </div>
-                    <div class="text-center">
-                        <p class="text-[10px] text-gray-300 uppercase font-bold tracking-wider">Reward</p>
-                        <h4 class="text-amber-500 font-bold text-sm">Distribusi</h4>
-                    </div>
-                    <div class="text-center">
-                        <p class="text-[10px] text-gray-300 uppercase font-bold tracking-wider">Deposit</p>
-                        <h4 class="text-blue-500 font-bold text-sm">Inflow</h4>
-                    </div>
-                </div>
-            </div>
-
-            <div class="ck-ops-title"><div><p class="ck-eyebrow">OPERASIONAL</p><h2>Aktivitas terbaru</h2></div><p class="ck-subtitle">Maks. 10 penarikan &amp; 5 pesan terbaru</p></div>
+            <div class="ck-ops-title"><div><h2>Aktivitas operasional</h2><p class="ck-subtitle">Permintaan terbaru yang membutuhkan perhatian.</p></div><span class="ck-meta">10 penarikan · 5 pesan terbaru (maks.)</span></div>
             <div class="ck-operations" id="withdrawals">
 
                 {{-- 
@@ -294,8 +199,8 @@
                                 @empty
                                     {{-- STATE KOSONG --}}
                                     <tr>
-                                        <td colspan="3" class="px-8 py-16 text-center text-gray-400 text-sm">
-                                            <div class="flex flex-col items-center">
+                                        <td colspan="3" class="ck-empty-cell">
+                                            <div class="ck-empty">
                                                 <div
                                                     class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
                                                     <svg class="w-6 h-6 text-gray-300" fill="none"
@@ -305,7 +210,7 @@
                                                             d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                                     </svg>
                                                 </div>
-                                                Tidak ada penarikan yang menunggu persetujuan.
+                                                <strong>Tidak ada antrian</strong><span>Penarikan baru akan tampil di sini.</span>
                                             </div>
                                         </td>
                                     </tr>
@@ -356,7 +261,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" class="px-6 py-12 text-center text-gray-500">Belum ada pesan masuk.</td></tr>
+                                <tr><td colspan="4" class="ck-empty-cell"><div class="ck-empty"><i class="fa-regular fa-envelope" aria-hidden="true"></i><strong>Belum ada pesan</strong><span>Pesan pengguna akan tampil di sini.</span></div></td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -657,110 +562,6 @@
                 });
             }
 
-            // === CHART LOGIC (TIDAK BERUBAH) ===
-            var labels = @json($chartLabels);
-            const chartPalette = () => {
-                const light = document.documentElement.dataset.ckTheme === 'light';
-                return { text: light ? '#536174' : '#a6afbd', grid: light ? '#e3e7ed' : '#343645', mode: light ? 'light' : 'dark' };
-            };
-            const initialPalette = chartPalette();
-            var series = @json($chartSeries);
-            var colorMap = {
-                'Deposit': '#3b82f6',
-                'Bounty Hold': '#a855f7',
-                'Platform Fee': '#a3d940',
-                'Payout': '#1e40af',
-                'Reward': '#f59e0b',
-                'Withdraw': '#ef4444',
-                'Withdrawal': '#ef4444',
-                'Bounty Prize': '#f59e0b',
-                'Bounty Refund': '#a855f7',
-                'Withdrawal Refund': '#60a5fa'
-            };
-            var dynamicColors = labels.map(label => colorMap[label] || '#94a3b8');
-
-            var options = {
-                series: [{
-                    name: 'Total Nominal',
-                    data: series
-                }],
-                chart: {
-                    type: 'bar',
-                    height: 300,
-                    background: 'transparent',
-                    toolbar: {
-                        show: false
-                    },
-                    fontFamily: 'Inter, sans-serif',
-                    foreColor: initialPalette.text
-                },
-                colors: dynamicColors,
-                plotOptions: {
-                    bar: {
-                        borderRadius: 8,
-                        columnWidth: '45%',
-                        distributed: true
-                    }
-                },
-                dataLabels: {
-                    enabled: false
-                },
-                xaxis: {
-                    categories: labels,
-                    labels: {
-                        style: {
-                            colors: initialPalette.text,
-                            fontSize: '12px',
-                            fontWeight: 600
-                        }
-                    },
-                    axisBorder: {
-                        show: false
-                    },
-                    axisTicks: {
-                        show: false
-                    }
-                },
-                yaxis: {
-                    labels: {
-                        style: {
-                            colors: initialPalette.text
-                        },
-                        formatter: function(value) {
-                            if (value >= 1000000) return (value / 1000000).toFixed(1) + " Jt";
-                            if (value >= 1000) return (value / 1000).toFixed(0) + " Rb";
-                            return value;
-                        }
-                    }
-                },
-                tooltip: {
-                    theme: initialPalette.mode,
-                    y: {
-                        formatter: function(val) {
-                            return "Rp " + val.toLocaleString('id-ID');
-                        }
-                    }
-                },
-                grid: {
-                    borderColor: initialPalette.grid,
-                    strokeDashArray: 4,
-                    yaxis: {
-                        lines: {
-                            show: true
-                        }
-                    }
-                },
-                legend: {
-                    show: false
-                }
-            };
-
-            var chart = new ApexCharts(document.querySelector("#ledgerChart"), options);
-            chart.render();
-            window.addEventListener('ck-theme-change', function () {
-                const p = chartPalette();
-                chart.updateOptions({ chart: { foreColor: p.text }, xaxis: { labels: { style: { colors: p.text } } }, yaxis: { labels: { style: { colors: p.text } } }, tooltip: { theme: p.mode }, grid: { borderColor: p.grid } });
-            });
         });
     </script>
 </x-app-layout>
