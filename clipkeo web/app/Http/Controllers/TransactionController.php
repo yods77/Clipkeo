@@ -56,6 +56,26 @@ class TransactionController extends Controller
             $query->whereDate('created_at', '<=', $request->end_date);
         }
 
+        // Admin-only ledger presentation. Do not change user wallet scope or balances.
+        if ($user->role === 'admin') {
+            $allowedStatuses = ['success', 'pending', 'processing', 'failed', 'rejected'];
+            $status = $request->query('status');
+            if (is_string($status) && in_array($status, $allowedStatuses, true)) {
+                $query->where('status', $status);
+            }
+
+            // One read-only aggregate over the same filtered ledger as the table.
+            $ledgerGroups = (clone $query)->toBase()
+                ->select('type', 'status')
+                ->selectRaw('COUNT(*) AS record_count, COALESCE(SUM(amount), 0) AS amount_total')
+                ->groupBy('type', 'status')
+                ->get();
+
+            $transactions = $query->latest()->paginate(15)->withQueryString();
+
+            return view('admin.finance.index', compact('transactions', 'ledgerGroups'));
+        }
+
         // 6. Get Data (Paginate)
         // withQueryString() penting agar saat pindah halaman, filternya tidak hilang
         $transactions = $query->latest()->paginate(15)->withQueryString();
