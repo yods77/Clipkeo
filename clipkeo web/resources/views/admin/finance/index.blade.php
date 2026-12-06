@@ -28,7 +28,9 @@
             <section class="ck-metrics ck-finance-metrics" aria-label="Ringkasan ledger">
                 <div class="ck-stat"><div class="ck-stat-head"><span>Total transaksi</span><span class="ck-stat-icon"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span></div><div class="ck-stat-value"><strong>{{ number_format($transactions->total(), 0, ',', '.') }}</strong></div><span class="ck-stat-caption">Seluruh status sesuai filter</span></div>
                 @foreach($metrics as $metric)
-                    @php($rows = $successRows->where('type', $metric['type']))
+                    @php
+                        $rows = $successRows->where('type', $metric['type']);
+                    @endphp
                     <div class="ck-stat"><div class="ck-stat-head"><span>{{ $metric['label'] }}</span><span class="ck-stat-icon"><i class="fa-solid {{ $metric['icon'] }}" aria-hidden="true"></i></span></div><div class="ck-stat-value"><strong class="ck-finance-money">Rp {{ number_format($rows->sum('amount_total'), 0, ',', '.') }}</strong></div><span class="ck-stat-caption">{{ number_format($rows->sum('record_count'), 0, ',', '.') }} transaksi sukses</span></div>
                 @endforeach
             </section>
