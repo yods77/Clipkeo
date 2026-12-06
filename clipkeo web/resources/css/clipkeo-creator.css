@@ -1,6 +1,55 @@
 /* Creator Hub — only enabled on the Clipper dashboard. */
-body.ck-creator,body.ck-creator .ck-creator-frame,body.ck-creator .ck-creator-frame main{background:var(--ck-bg)!important;color:var(--ck-ink)}
-.ck-creator-nav{position:sticky;top:0;z-index:60;background:var(--ck-rail);border-bottom:1px solid var(--ck-border)}
+/* One continuous ambient canvas; nested wrappers must not paint over it. */
+body.ck-creator{
+    --ck-creator-canvas:
+        radial-gradient(ellipse 70% 36% at 4% 0%,rgba(131,181,39,.20),transparent 76%),
+        radial-gradient(ellipse 65% 40% at 100% 13%,rgba(20,133,126,.22),transparent 76%),
+        radial-gradient(ellipse 70% 38% at 20% 62%,rgba(65,86,145,.15),transparent 76%),
+        radial-gradient(ellipse 58% 34% at 92% 88%,rgba(91,134,48,.13),transparent 78%),
+        linear-gradient(150deg,#111711 0%,#10171c 45%,#11151c 75%,#101511 100%);
+    --ck-creator-glass:linear-gradient(135deg,rgba(32,43,43,.78),rgba(21,27,35,.58));
+    --ck-creator-glass-edge:rgba(190,222,211,.16);
+    --ck-creator-glass-edge-hover:rgba(187,231,107,.42);
+    --ck-creator-glass-shadow:0 10px 28px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.055);
+    --ck-creator-nav-glass:rgba(16,23,25,.86);
+    --ck-creator-glass-field:rgba(20,27,32,.54);
+    --ck-creator-wallet-glass:linear-gradient(128deg,rgba(217,255,115,.97) 0%,rgba(191,234,76,.92) 47%,rgba(139,196,77,.90) 100%);
+    --ck-creator-wallet-edge:rgba(231,255,184,.53);
+    --ck-creator-wallet-shadow:0 12px 32px rgba(115,173,36,.12),inset 0 1px 0 rgba(255,255,255,.42);
+    --ck-muted:#b1bcc3;
+    --ck-border:rgba(190,222,211,.16);
+    --ck-icon-bg:rgba(119,151,150,.12);
+    --ck-track:rgba(145,174,169,.18);
+    --ck-hover:rgba(119,151,150,.14);
+    background:var(--ck-creator-canvas)!important;
+    color:var(--ck-ink);
+}
+html[data-ck-theme="light"] body.ck-creator{
+    --ck-creator-canvas:
+        radial-gradient(ellipse 70% 36% at 4% 0%,rgba(175,218,87,.27),transparent 76%),
+        radial-gradient(ellipse 65% 40% at 100% 13%,rgba(99,198,185,.24),transparent 76%),
+        radial-gradient(ellipse 70% 38% at 20% 62%,rgba(144,164,218,.20),transparent 76%),
+        radial-gradient(ellipse 58% 34% at 92% 88%,rgba(178,216,121,.19),transparent 78%),
+        linear-gradient(150deg,#f4f8ee 0%,#edf5f5 45%,#f0f2f8 75%,#f3f7ef 100%);
+    --ck-creator-glass:linear-gradient(135deg,rgba(255,255,255,.84),rgba(255,255,255,.58));
+    --ck-creator-glass-edge:rgba(92,121,112,.23);
+    --ck-creator-glass-edge-hover:rgba(79,121,27,.50);
+    --ck-creator-glass-shadow:0 10px 28px rgba(47,75,72,.065),inset 0 1px 0 rgba(255,255,255,.82);
+    --ck-creator-nav-glass:rgba(247,250,247,.88);
+    --ck-creator-glass-field:rgba(255,255,255,.58);
+    --ck-creator-wallet-glass:linear-gradient(128deg,rgba(217,255,115,.96),rgba(190,235,91,.88) 55%,rgba(155,210,102,.85));
+    --ck-creator-wallet-edge:rgba(93,137,30,.26);
+    --ck-creator-wallet-shadow:0 12px 32px rgba(87,130,31,.10),inset 0 1px 0 rgba(255,255,255,.65);
+    --ck-muted:#4c5f66;
+    --ck-border:rgba(92,121,112,.23);
+    --ck-icon-bg:rgba(103,132,124,.10);
+    --ck-track:rgba(91,121,112,.16);
+    --ck-hover:rgba(103,132,124,.13);
+}
+body.ck-creator .ck-creator-frame,body.ck-creator .ck-creator-frame main{background:transparent!important;color:var(--ck-ink)}
+.ck-creator-nav{position:sticky;top:0;z-index:60;background:var(--ck-creator-nav-glass);border-bottom:1px solid var(--ck-creator-glass-edge);box-shadow:0 4px 20px rgba(0,0,0,.045)}
+/* Blur the decorative layer, not the nav itself: fixed dropdown positioning is preserved. */
+.ck-creator-nav:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .ck-creator-nav-inner{max-width:1480px;margin:auto;min-height:72px;padding:0 32px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .ck-creator-brand{flex:none}
 .ck-creator-links,.ck-creator-nav-actions{display:flex;align-items:center;gap:10px}
@@ -23,9 +72,13 @@ body.ck-creator,body.ck-creator .ck-creator-frame,body.ck-creator .ck-creator-fr
 .ck-creator-primary,.ck-creator-primary:hover{background:var(--ck-lime);border-color:var(--ck-lime);color:#18210c}
 .ck-creator-primary:hover{filter:brightness(.96)}
 .ck-creator-overview{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));gap:16px}
-.ck-creator-panel,.ck-creator-campaign{min-width:0;border:1px solid var(--ck-border);border-radius:15px;background:var(--ck-panel);color:var(--ck-ink)}
-.ck-creator-wallet{position:relative;overflow:hidden;min-width:0;border-radius:15px;background:#c8ff00;color:#1a2209;padding:23px;display:flex;flex-direction:column;gap:9px}
-.ck-creator-wallet:after{content:'';position:absolute;right:-55px;top:-78px;width:240px;height:240px;border:38px solid #293e0b0b;border-radius:50%;pointer-events:none}
+.ck-creator-panel,.ck-creator-campaign{min-width:0;border:1px solid var(--ck-creator-glass-edge);border-radius:16px;background:var(--ck-creator-glass);color:var(--ck-ink);box-shadow:var(--ck-creator-glass-shadow)}
+/* Transparency is applied to the surface, never to the content or text. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .ck-creator-panel,.ck-creator-campaign{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+}
+.ck-creator-wallet{position:relative;overflow:hidden;min-width:0;border-radius:16px;background:var(--ck-creator-wallet-glass);border:1px solid var(--ck-creator-wallet-edge);box-shadow:var(--ck-creator-wallet-shadow);color:#1a2209;padding:23px;display:flex;flex-direction:column;gap:9px}
+.ck-creator-wallet:after{content:'';position:absolute;right:-55px;top:-78px;width:240px;height:240px;border:32px solid #ffffff22;border-radius:50%;box-shadow:0 0 0 22px #ffffff0f,inset 0 0 0 1px #ffffff26;pointer-events:none}
 .ck-creator-wallet>*{position:relative;z-index:1}
 .ck-creator-wallet-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:650}
 .ck-creator-wallet-top i{margin-right:6px}
@@ -57,13 +110,13 @@ body.ck-creator,body.ck-creator .ck-creator-frame,body.ck-creator .ck-creator-fr
 .ck-creator-section{display:grid;gap:16px}
 .ck-creator-section-head h2{font-size:24px;font-weight:650;letter-spacing:-.035em;margin:4px 0}
 .ck-creator-search{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.ck-creator-search label{display:flex;align-items:center;gap:10px;flex:1;max-width:490px;min-width:180px;border:1px solid var(--ck-border);border-radius:9px;padding:0 13px;background:var(--ck-panel);color:var(--ck-muted)}
+.ck-creator-search label{display:flex;align-items:center;gap:10px;flex:1;max-width:490px;min-width:180px;border:1px solid var(--ck-border);border-radius:9px;padding:0 13px;background:var(--ck-creator-glass-field);color:var(--ck-muted)}
 .ck-creator-search input{width:100%;min-width:0;background:transparent;border:0;color:var(--ck-ink);font-size:12px;padding:11px 0;outline:none;box-shadow:none}
 .ck-creator-search input:focus{outline:none;box-shadow:none}
 .ck-creator-search label:focus-within{border-color:var(--ck-accent-text)}
 .ck-creator-campaign-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .ck-creator-campaign{display:flex;flex-direction:column;overflow:hidden;transition:border-color .15s}
-.ck-creator-campaign:hover{border-color:var(--ck-muted)}
+.ck-creator-campaign:hover{border-color:var(--ck-creator-glass-edge-hover)}
 .ck-creator-cover{width:100%;aspect-ratio:16/10;position:relative;display:block;overflow:hidden;background:var(--ck-icon-bg);text-align:left}
 .ck-creator-cover-fallback{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#27302a,#1c2126);color:#a8b39d;font-size:32px}
 .ck-creator-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -79,7 +132,7 @@ body.ck-creator,body.ck-creator .ck-creator-frame,body.ck-creator .ck-creator-fr
 .ck-creator-campaign-cta{justify-content:space-between;margin-top:5px;background:var(--ck-icon-bg);color:var(--ck-accent-text)}
 .ck-creator-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .ck-creator-tool{display:flex;align-items:center;gap:10px;padding:15px;text-decoration:none}
-.ck-creator-tool:hover{border-color:var(--ck-muted)}
+.ck-creator-tool:hover{border-color:var(--ck-creator-glass-edge-hover)}
 .ck-creator-tool-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:9px;background:var(--ck-icon-bg);color:var(--ck-muted)}
 .ck-creator-tool>span:nth-child(2){display:grid;gap:5px;flex:1;min-width:0}
 .ck-creator-tool strong{font-size:13px;font-weight:650}
@@ -100,3 +153,19 @@ body.ck-creator,body.ck-creator .ck-creator-frame,body.ck-creator .ck-creator-fr
 @media(max-width:800px){.ck-creator-nav-inner{padding:0 18px;min-height:64px;gap:12px}.ck-creator-links{display:none}.ck-creator-mobile-toggle{display:grid}.ck-creator-mobile-links{display:flex;gap:5px;flex-wrap:wrap;padding:8px 18px;border-top:1px solid var(--ck-border)}.ck-creator-page{padding:25px 18px 0;gap:26px}.ck-creator-nav-actions{gap:7px}}
 @media(max-width:520px){.ck-creator-page{padding:22px 14px 0}.ck-creator-heading,.ck-creator-section-head{align-items:flex-start;flex-direction:column;gap:10px}.ck-creator-overview,.ck-creator-campaign-grid,.ck-creator-tools{grid-template-columns:1fr}.ck-creator-wallet{grid-column:auto;padding:19px}.ck-creator-level,.ck-creator-activity,.ck-creator-withdrawals{padding:16px}.ck-creator-withdraw-row{grid-template-columns:34px minmax(0,1fr) auto;gap:9px}.ck-creator-withdraw-row>.ck-review-tag{grid-column:2/-1;justify-self:start}.ck-creator-nav-inner{padding:0 12px}.ck-creator-nav-actions .ck-icon-button,.ck-creator-nav-actions .ck-avatar{width:33px;height:33px}.ck-creator-account-menu{position:fixed;right:12px;top:64px}.ck-creator-brand{max-width:125px}.ck-creator-heading h1{font-size:38px}}
 @media(prefers-reduced-motion:reduce){.ck-creator-campaign{transition:none}}
+
+/* Keep text and functional surfaces crisp over the ambient canvas. */
+.ck-creator-campaign-cta:hover{border-color:var(--ck-creator-glass-edge-hover);color:var(--ck-accent-text)}
+.ck-creator .ck-dropdown,.ck-creator .ck-review-dialog{background:var(--ck-panel);border-color:var(--ck-creator-glass-edge)}
+.ck-creator .ck-review-detail-card{background:var(--ck-bg)}
+/* Avoid multiple live blur layers on smaller screens; translucent gradients remain. */
+@media(max-width:800px){
+    .ck-creator-panel,.ck-creator-campaign{-webkit-backdrop-filter:none;backdrop-filter:none}
+    .ck-creator-nav:before{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media(prefers-reduced-transparency:reduce){
+    .ck-creator-panel,.ck-creator-campaign,.ck-creator-search label{background:var(--ck-panel);-webkit-backdrop-filter:none;backdrop-filter:none}
+    .ck-creator-nav{background:var(--ck-rail)}
+    .ck-creator-nav:before{-webkit-backdrop-filter:none;backdrop-filter:none}
+    .ck-creator-wallet{background:var(--ck-lime)}
+}
