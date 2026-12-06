@@ -327,3 +327,56 @@ html[data-ck-theme="light"] .ck-monitor-status-rejected{color:#a72f3b}
 .ck-users-detail-profile>div strong{font-size:15px;font-weight:650;overflow-wrap:anywhere}
 .ck-users-detail-profile>div span{color:var(--ck-muted);font-size:12px;overflow-wrap:anywhere}
 @media(max-width:650px){.ck-users-composition{padding:16px}.ck-users-toolbar .ck-review-search{max-width:none;flex-basis:100%}.ck-users-actions{gap:5px}}
+
+/* Admin profile and security — existing forms in the approved workspace. */
+.ck-profile-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:24px}
+.ck-profile-identity{display:flex;align-items:center;gap:18px;min-width:0}
+.ck-profile-avatar{position:relative;display:grid;place-items:center;width:82px;height:82px;flex:none;overflow:hidden;border-radius:50%;border:1px solid var(--ck-border);background:var(--ck-icon-bg);font-size:29px;font-weight:650;color:var(--ck-accent-text)}
+.ck-profile-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ck-profile-identity-text{display:grid;gap:5px;min-width:0}
+.ck-profile-identity-text h2{font-size:23px;letter-spacing:-.03em;font-weight:650;overflow-wrap:anywhere}
+.ck-profile-identity-text p,.ck-profile-identity-text small,.ck-profile-photo-actions small{color:var(--ck-muted);font-size:12px;overflow-wrap:anywhere}
+.ck-profile-role{font-size:11px;color:var(--ck-accent-text);font-weight:600;display:flex;align-items:center;gap:6px}
+.ck-profile-photo-actions{display:grid;justify-items:end;gap:9px;flex:none}
+.ck-profile-tabs{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--ck-border)}
+.ck-profile-tabs a{display:flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--ck-border);border-radius:7px;color:var(--ck-muted);font-size:12px;text-decoration:none}
+.ck-profile-tabs a:hover{color:var(--ck-accent-text);background:var(--ck-hover)}
+.ck-profile-card{padding:22px;min-width:0}
+.ck-profile-card-head{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--ck-border);padding-bottom:17px;margin-bottom:18px}
+.ck-profile-card-head .ck-stat-icon{width:38px;height:38px;font-size:15px}
+.ck-profile-card-head h2,.ck-profile-danger h2{font-size:17px;font-weight:650;color:var(--ck-ink);letter-spacing:-.02em}
+.ck-profile-card-head p,.ck-profile-danger p{font-size:12px;color:var(--ck-muted);line-height:1.6;margin-top:4px}
+.ck-profile-form{display:grid;gap:15px;min-width:0}
+.ck-profile-fields,.ck-profile-security-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 18px;min-width:0}
+.ck-profile-fields .ck-finance-field,.ck-profile-form .ck-finance-field{align-content:start}
+.ck-profile-form .ck-finance-field input,.ck-profile-form .ck-finance-field select{height:42px;font-size:13px}
+.ck-profile-form-foot{display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap;padding-top:15px;border-top:1px solid var(--ck-border)}
+.ck-profile-form-foot>span{font-size:11px;color:var(--ck-muted);margin-right:auto}
+.ck-profile-form-foot .ck-review-button{min-height:38px}
+.ck-profile-status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ck-profile-security{display:grid;gap:16px;scroll-margin-top:92px}
+#ck-personal,#ck-extra{scroll-margin-top:92px}
+.ck-profile-security-grid{align-items:start}
+.ck-profile-success,.ck-profile-error,.ck-profile-location-note{font-size:12px;line-height:1.5}
+.ck-profile-success{color:#a5ce8b}
+html[data-ck-theme="light"] .ck-profile-success{color:#3d6c32}
+.ck-profile-error,.ck-profile-location-note{color:#e9b859}
+html[data-ck-theme="light"] .ck-profile-error,html[data-ck-theme="light"] .ck-profile-location-note{color:#855b12}
+.ck-profile-location-note{grid-column:1/-1}
+.ck-profile-disclosure summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.ck-profile-disclosure summary::-webkit-details-marker{display:none}
+.ck-profile-disclosure summary>span:nth-child(2){flex:1;display:grid;gap:4px}
+.ck-profile-disclosure summary strong{font-size:14px;font-weight:650}
+.ck-profile-disclosure summary small{font-size:11px;color:var(--ck-muted)}
+.ck-profile-disclosure summary>i{font-size:11px;color:var(--ck-muted)}
+.ck-profile-disclosure[open] summary>i{transform:rotate(180deg)}
+.ck-profile-disclosure[open] summary{margin-bottom:18px;padding-bottom:15px;border-bottom:1px solid var(--ck-border)}
+.ck-profile-danger-row{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.ck-profile-danger-row p{max-width:700px}
+.ck-profile-danger{border-color:#b9737845}
+.ck-profile-danger h2{color:#e78484}
+html[data-ck-theme="light"] .ck-profile-danger h2{color:#a72f3b}
+.ck-profile-crop{height:300px;background:var(--ck-bg);margin-bottom:12px}
+.ck-profile-crop img{display:block;max-width:100%}
+.ck-profile-page button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:650px){.ck-profile-hero{padding:16px;align-items:flex-start;flex-direction:column;gap:16px}.ck-profile-avatar{width:62px;height:62px;font-size:22px}.ck-profile-identity-text h2{font-size:19px}.ck-profile-photo-actions{justify-items:start}.ck-profile-card{padding:16px}.ck-profile-fields,.ck-profile-security-grid,.ck-profile-status-grid{grid-template-columns:1fr}.ck-profile-danger-row{align-items:flex-start;flex-direction:column}.ck-profile-tabs a{font-size:11px;padding:7px 9px}}

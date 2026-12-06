@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 @php
-    $useAdminWorkspace = auth()->check() && auth()->user()->role === 'admin' && request()->routeIs('admin.dashboard', 'admin.bounties.review', 'admin.monitor.index', 'admin.monitoring', 'wallet.index', 'admin.users.index');
+    $useAdminWorkspace = auth()->check() && auth()->user()->role === 'admin' && request()->routeIs('admin.dashboard', 'admin.bounties.review', 'admin.monitor.index', 'admin.monitoring', 'wallet.index', 'admin.users.index', 'profile.edit');
 @endphp
 <head>
     @if ($useAdminWorkspace)

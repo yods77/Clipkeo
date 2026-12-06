@@ -41,7 +41,7 @@ class ProfileController extends Controller
         // Agar di Blade bisa dipanggil dengan panah: $getSosmed->instagram
         $getSosmed = (object) $dataSosmed;
 
-        return view('profile.edit', [
+        return view($user->role === 'admin' ? 'admin.profile.edit' : 'profile.edit', [
             'user' => $user,
             'getSosmed' => $getSosmed,
         ]);
