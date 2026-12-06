@@ -302,3 +302,28 @@ html[data-ck-theme="light"] .ck-monitor-status-rejected{color:#a72f3b}
 @media(max-width:1500px){.ck-finance-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.ck-finance-filter-actions{justify-content:flex-end}}
 @media(max-width:650px){.ck-finance-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px}.ck-finance-search{grid-column:1/-1}.ck-finance-filter-actions{grid-column:1/-1;justify-content:flex-start}.ck-finance-status{padding:16px}.ck-finance-legend{gap:12px}.ck-finance-scope>div>span{width:100%}.ck-finance-detail-total strong{font-size:22px}}
 @media(max-width:350px){.ck-finance-filters{grid-template-columns:1fr}}
+
+/* Admin user management — shared workspace, restrained role accents. */
+.ck-users-composition{padding:20px 22px}
+.ck-users-composition .ck-panel-heading{margin-bottom:18px}
+.ck-users-segment{display:block;height:100%}
+.ck-users-clipper{background:var(--ck-accent-text)}
+.ck-users-publisher{background:var(--ck-secondary)}
+.ck-users-other{background:#c69b54}
+.ck-users-toolbar .ck-review-search{max-width:460px}
+.ck-users-table{min-width:910px}
+.ck-users-table .ck-users-numeric{text-align:right}
+.ck-users-avatar{position:relative;width:36px;height:36px}
+.ck-users-avatar img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;background:var(--ck-icon-bg)}
+.ck-users-email{color:var(--ck-muted);overflow-wrap:anywhere;display:block;max-width:245px}
+.ck-users-role-clipper{color:var(--ck-accent-text);border-color:var(--ck-border)}
+.ck-users-role-publisher{color:var(--ck-ink)}
+.ck-users-role-other{color:var(--ck-muted)}
+.ck-users-table .ck-review-tag i{font-size:6px;margin-right:5px}
+.ck-users-actions{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ck-users-detail-profile{display:flex;align-items:center;gap:12px;min-width:0}
+.ck-users-detail-profile>.ck-review-avatar{width:46px;height:46px;font-size:17px}
+.ck-users-detail-profile>div{display:grid;gap:4px;min-width:0;flex:1}
+.ck-users-detail-profile>div strong{font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.ck-users-detail-profile>div span{color:var(--ck-muted);font-size:12px;overflow-wrap:anywhere}
+@media(max-width:650px){.ck-users-composition{padding:16px}.ck-users-toolbar .ck-review-search{max-width:none;flex-basis:100%}.ck-users-actions{gap:5px}}

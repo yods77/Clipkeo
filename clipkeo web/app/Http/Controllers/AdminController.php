@@ -88,18 +88,41 @@ class AdminController extends Controller
 
     // --- MANAJEMEN USER (CLIPPER & PUBLISHER) ---
 
-    public function usersIndex()
+    public function usersIndex(Request $request)
     {
         if (auth()->user()->role !== 'admin') {
             abort(403);
         }
 
-        // Ambil semua user KECUALI admin sendiri
-        $users = User::where('role', '!=', 'admin')
-            ->latest()
-            ->paginate(10); // Pakai pagination biar gak berat kalau user ribuan
+        // Preserve the existing non-admin / non-deleted account scope.
+        $query = User::query()->where('role', '!=', 'admin');
+        $roleCounts = (clone $query)->toBase()
+            ->select('role')
+            ->selectRaw('COUNT(*) AS total')
+            ->groupBy('role')
+            ->pluck('total', 'role');
 
-        return view('admin.users.index', compact('users'));
+        $rawSearch = $request->query('search');
+        $search = is_string($rawSearch) ? mb_substr(trim($rawSearch), 0, 120) : '';
+        $rawRole = $request->query('role');
+        $role = is_string($rawRole) && in_array($rawRole, ['clipper', 'publisher'], true) ? $rawRole : '';
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('username', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        if ($role !== '') {
+            $query->where('role', $role);
+        }
+
+        $users = $query->latest()->orderByDesc('id')->paginate(10)
+            ->appends(array_filter(['search' => $search, 'role' => $role], fn($value) => $value !== ''));
+
+        return view('admin.users.index', compact('users', 'roleCounts', 'search', 'role'));
     }
 
     public function userDestroy($id)

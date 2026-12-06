@@ -6,7 +6,7 @@
 <header class="ck-topbar">
     <div class="ck-topbar-left">
         <button type="button" class="ck-icon-button ck-mobile-menu" @click="sidebarOpen = !sidebarOpen" :aria-expanded="sidebarOpen.toString()" aria-label="Buka navigasi"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
-        <div class="ck-breadcrumb"><span>Workspace</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><strong>{{ match (request()->route()?->getName()) { 'admin.bounties.review' => 'Moderasi campaign', 'admin.monitor.index' => 'Monitoring', 'admin.monitoring' => 'Antrian submission', 'wallet.index' => 'Keuangan', default => 'Dashboard' } }}</strong></div>
+        <div class="ck-breadcrumb"><span>Workspace</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><strong>{{ match (request()->route()?->getName()) { 'admin.bounties.review' => 'Moderasi campaign', 'admin.monitor.index' => 'Monitoring', 'admin.monitoring' => 'Antrian submission', 'wallet.index' => 'Keuangan', 'admin.users.index' => 'Pengguna', default => 'Dashboard' } }}</strong></div>
     </div>
     <div class="ck-topbar-actions">
         <span class="ck-topbar-date">{{ now()->format('d M Y') }}</span>
