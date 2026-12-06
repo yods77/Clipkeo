@@ -3,9 +3,10 @@
 
 @php
     $useAdminWorkspace = auth()->check() && auth()->user()->role === 'admin' && request()->routeIs('admin.dashboard', 'admin.bounties.review', 'admin.monitor.index', 'admin.monitoring', 'wallet.index', 'admin.users.index', 'profile.edit');
+    $useCreatorWorkspace = auth()->check() && auth()->user()->role === 'clipper' && request()->routeIs('dashboard');
 @endphp
 <head>
-    @if ($useAdminWorkspace)
+    @if ($useAdminWorkspace || $useCreatorWorkspace)
         <script>
             (function () {
                 let theme = 'dark';
@@ -36,8 +37,8 @@
     @stack('styles')
 </head>
 
-<body class="is-dashboard antialiased custom-scrollbar text-gray-900 {{ $useAdminWorkspace ? 'ck-workspace' : '' }}"
-    @if ($useAdminWorkspace) x-data="{ sidebarOpen: false, theme: document.documentElement.dataset.ckTheme || 'dark', toggleTheme() { this.theme = this.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.ckTheme = this.theme; try { localStorage.setItem('clipkeo-workspace-theme', this.theme); } catch (_) {} window.dispatchEvent(new CustomEvent('ck-theme-change')); } }" @keydown.escape.window="sidebarOpen = false" @endif>
+<body class="is-dashboard antialiased custom-scrollbar text-gray-900 {{ $useAdminWorkspace ? 'ck-workspace' : ($useCreatorWorkspace ? 'ck-workspace ck-creator' : '') }}"
+    @if ($useAdminWorkspace || $useCreatorWorkspace) x-data="{ sidebarOpen: false, theme: document.documentElement.dataset.ckTheme || 'dark', toggleTheme() { this.theme = this.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.ckTheme = this.theme; try { localStorage.setItem('clipkeo-workspace-theme', this.theme); } catch (_) {} window.dispatchEvent(new CustomEvent('ck-theme-change')); } }" @keydown.escape.window="sidebarOpen = false" @endif>
 
     {{-- 
     |--------------------------------------------------------------------------
@@ -132,7 +133,7 @@
 </div>
 
 
-    <div class="min-h-screen flex flex-col bg-gray-100 {{ $useAdminWorkspace ? 'ck-workspace-frame' : '' }}">
+    <div class="min-h-screen flex flex-col bg-gray-100 {{ $useAdminWorkspace ? 'ck-workspace-frame' : ($useCreatorWorkspace ? 'ck-creator-frame' : '') }}">
 
         {{-- 
         |--------------------------------------------------------------------------
@@ -142,6 +143,8 @@
         @if ($useAdminWorkspace)
             @include('layouts.workspace-sidebar')
             @include('layouts.workspace-topbar')
+        @elseif ($useCreatorWorkspace)
+            @include('layouts.creator-navigation')
         @else
             @include('layouts.navigation')
         @endif
@@ -173,7 +176,7 @@
         | BAGIAN 5: FOOTER (DARK THEME + GIANT WATERMARK)
         |--------------------------------------------------------------------------
         --}}
-        @unless ($useAdminWorkspace)
+        @unless ($useAdminWorkspace || $useCreatorWorkspace)
         <footer class="bg-[#09090b] border-t border-white/10 mt-12 relative overflow-hidden">
             <div
                 class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full text-center pointer-events-none select-none z-0">

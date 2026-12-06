@@ -1,4 +1,5 @@
 @import "./clipkeo-theme.css";
+@import "./clipkeo-creator.css";
 
 @tailwind base;
 @tailwind components;

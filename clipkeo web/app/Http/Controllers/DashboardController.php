@@ -86,19 +86,15 @@ class DashboardController extends Controller
         | dan Total Submission (untuk statistik profil).
         */
         if ($user->role === 'clipper') {
-            $withdrawals = Transaction::where('user_id', $user->id)
-                ->where('type', 'withdrawal') 
-                ->latest()
-                ->get();
-
             $withdrawals = WithdrawalRequest::where('user_id', $user->id)
                 ->latest()
+                ->limit(5)
                 ->get();
 
             $mySocials = LinkedAccount::where('user_id', $user->id)->get();
 
             // [UPDATE] Menambahkan 'totalSubmissions' ke view agar bisa dibaca di dashboard blade
-            return view('dashboard', compact('withdrawals', 'latestBounties', 'leaderboard', 'totalSubmissions', 'mySocials'));
+            return view('clipper.dashboard', compact('withdrawals', 'latestBounties', 'leaderboard', 'totalSubmissions', 'mySocials'));
         }
 
         /*
@@ -141,7 +137,7 @@ class DashboardController extends Controller
 
             // Kirim data spesifik Publisher ke View
             // [UPDATE] Menambahkan 'totalSubmissions' juga jika Publisher juga bisa submit (opsional)
-            return view('dashboard', compact(
+            return view('publisher.dashboard', compact(
                 'activeCampaigns', 
                 'totalApplicants',
                 'currentBalance',
